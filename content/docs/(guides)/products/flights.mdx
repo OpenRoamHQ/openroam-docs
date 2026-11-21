@@ -14,9 +14,13 @@ envelope are shared by every product:
 [Quickstart](/docs/quickstart), [Authentication](/docs/authentication), [Environments](/docs/environments),
 [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
 
-<Callout type="info">
+<Callout type="warn">
 Flights are not available in Sandbox yet. Sandbox supports airtime, eSIM, gift cards, hotels and utility. See
 [Testing in Sandbox](#testing-in-sandbox).
+
+The examples on this page send to `$OPENROAM_URL` with `$OPENROAM_API_KEY`: set them to the base URL and key of an
+environment where flights are enabled for your account (see [Environments](/docs/environments)). In Production, an
+order is a real booking for named passengers, charged to your wallet.
 </Callout>
 
 ## The flow
@@ -45,7 +49,7 @@ permission and an `Idempotency-Key` header.
 ## Search
 
 ```bash
-curl -X POST https://api.sandbox.openroam.com/v1/flights/search \
+curl -X POST "$OPENROAM_URL/v1/flights/search" \
   -H "X-Partner-Key: $OPENROAM_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -306,8 +310,10 @@ while the fare costs more.
 
 ### Place the order
 
+In Production this books the flight and charges your wallet.
+
 ```bash
-curl -X POST https://api.sandbox.openroam.com/v1/flights/order \
+curl -X POST "$OPENROAM_URL/v1/flights/order" \
   -H "X-Partner-Key: $OPENROAM_API_KEY" \
   -H "Idempotency-Key: 2f6a9d41-7c3b-4b8e-a1d0-5e9f3c7b2a10" \
   -H "Content-Type: application/json" \

@@ -44,7 +44,14 @@ try {
   console.error('The source is not valid JSON.');
   process.exit(1);
 }
-if (typeof document?.openapi !== 'string' || !document.openapi.startsWith('3.') || typeof document.paths !== 'object') {
+// `typeof null` and an array are objects too: paths and each path item must be plain objects.
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+if (
+  typeof document?.openapi !== 'string' ||
+  !document.openapi.startsWith('3.') ||
+  !isObject(document.paths) ||
+  !Object.values(document.paths).every(isObject)
+) {
   console.error('The source is not an OpenAPI 3 document with paths.');
   process.exit(1);
 }

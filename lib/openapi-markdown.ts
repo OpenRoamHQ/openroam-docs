@@ -52,14 +52,32 @@ export function renderOperationMarkdown(url: string, data: OpenAPIPageData): str
   const { bundled } = data.getSchema();
   const document = bundled as unknown as JsonObject;
   const paths = isObject(document.paths) ? document.paths : {};
+  // A webhook page lists its event under `webhooks`, found in the specification's `webhooks` (`x-webhooks` in 3.0).
+  const webhooks = isObject(document.webhooks)
+    ? document.webhooks
+    : isObject(document['x-webhooks'])
+      ? document['x-webhooks']
+      : {};
+  const props = data.getOpenAPIPageProps();
+  const entries = [
+    ...(props.operations ?? []).map((item) => ({
+      title: `\`${item.method.toUpperCase()} ${item.path}\``,
+      pathItem: resolve(document, paths[item.path]),
+      method: item.method,
+    })),
+    ...(props.webhooks ?? []).map((item) => ({
+      title: `Webhook \`${item.name}\`: OpenRoam sends a \`${item.method.toUpperCase()}\` to your endpoint.`,
+      pathItem: resolve(document, webhooks[item.name]),
+      method: item.method,
+    })),
+  ];
   const lines: string[] = [`# ${data.title} (${url})`, ''];
 
-  for (const item of data.getOpenAPIPageProps().operations ?? []) {
-    const pathItem = resolve(document, paths[item.path]);
-    const operation = resolve(document, pathItem?.[item.method]);
+  for (const { title, pathItem, method } of entries) {
+    const operation = resolve(document, pathItem?.[method]);
     if (!pathItem || !operation) continue;
 
-    lines.push(`\`${item.method.toUpperCase()} ${item.path}\``, '');
+    lines.push(title, '');
     if (typeof operation.description === 'string') lines.push(operation.description.trim(), '');
 
     const parameters = [

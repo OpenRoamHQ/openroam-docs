@@ -11,7 +11,22 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const words = ['provider', 'providers', 'supplier', 'suppliers', 'upstream', 'processor', 'processors'];
+// Every word AGENTS.md forbids. "Third party" is matched with a space, a hyphen or neither.
+const words = [
+  'provider',
+  'providers',
+  'supplier',
+  'suppliers',
+  'upstream',
+  'vendor',
+  'vendors',
+  'wholesale',
+  'wholesalers?',
+  'processor',
+  'processors',
+  'third[ -]?party',
+  'third[ -]?parties',
+];
 const pattern = new RegExp(`(?<![A-Za-z])(${words.join('|')})(?![A-Za-z])`, 'gi');
 
 // What readers and agents see: the pages, the specification and, after a build, the rendered

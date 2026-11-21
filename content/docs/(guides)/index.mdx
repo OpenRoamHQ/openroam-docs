@@ -35,7 +35,7 @@ Send the offer with the customer's inputs to the product's `quote` route. The qu
 
 ### Order
 
-Send the same body to the product's `order` route (or to `POST /v1/orders` to mix products in one order) with an `Idempotency-Key`. OpenRoam charges your wallet and delivers the product. You follow delivery with the order read or with the `order.fulfillment.updated` webhook.
+Send the quoted body to the product's `order` route (or to `POST /v1/orders` to mix products in one order) with an `Idempotency-Key`, each item's `publicId` set to the one the quote returned: for hotels, flights and gift cards it can differ from the one you searched with. OpenRoam charges your wallet and delivers the product. You follow delivery with the order read or with the `order.fulfillment.updated` webhook.
 
 </Step>
 </Steps>

@@ -54,7 +54,8 @@ A timeout or a `5xx` does not prove that nothing was bought. Repeat with the sam
 | Route | Repeat with the same key and body, once the first call completed |
 |---|---|
 | Cancel, update, amendment confirm, manual amendment approve, eSIM provisioning, wallet transfer, email resend | `200` with the result of the first call, as it reads now. Nothing runs again: a resend sends no second email |
-| Amendment quote, manual amendment create | `409 / 12000` `IDEMPOTENCY_KEY_ALREADY_USED`. Read the result from the item or amendment routes |
+| Manual amendment create | `409 / 12000` `IDEMPOTENCY_KEY_ALREADY_USED`. Read the request it made with `GET /v1/order-items/{id}/amendments` |
+| Amendment quote | `409 / 12000` `IDEMPOTENCY_KEY_ALREADY_USED`. A quote is not kept, so a lost one cannot be read back: request a new quote with a new key |
 
 On every keyed route, a request still running is `409 / 12002` with `Retry-After`, and a changed body is `409 / 12001`.
 

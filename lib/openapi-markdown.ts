@@ -27,10 +27,14 @@ function resolve(document: JsonObject, value: unknown): JsonObject | undefined {
   return isObject(current) ? current : undefined;
 }
 
-/** The name of a schema: its component name when it is a reference, otherwise its type. */
+/**
+ * The name of a schema: its component name when it is a reference, otherwise its type. A one-entry `allOf`, which
+ * wraps a reference to add a description, is named by that entry.
+ */
 function schemaName(schema: unknown): string {
   if (!isObject(schema)) return 'unknown';
   if (typeof schema.$ref === 'string') return schema.$ref.split('/').pop() ?? 'unknown';
+  if (Array.isArray(schema.allOf) && schema.allOf.length === 1) return schemaName(schema.allOf[0]);
   if (schema.type === 'array') return `${schemaName(schema.items)}[]`;
   if (typeof schema.type === 'string') return schema.type;
   return 'object';

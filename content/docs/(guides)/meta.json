@@ -1,0 +1,24 @@
+{
+  "title": "Guides",
+  "description": "Concepts, quickstart and product guides",
+  "root": true,
+  "icon": "BookOpen",
+  "pages": [
+    "index",
+    "quickstart",
+    "authentication",
+    "environments",
+    "---Core concepts---",
+    "orders",
+    "idempotency",
+    "errors",
+    "webhooks",
+    "---Products---",
+    "...products",
+    "---Tools---",
+    "sdks",
+    "mcp",
+    "---Updates---",
+    "changelog"
+  ]
+}

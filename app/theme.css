@@ -1,0 +1,74 @@
+/*
+ * OpenRoam colours, written as shadcn variables.
+ *
+ * The values are copied from the OpenRoam design tokens (openroam-ui, packages/tokens/src/source.ts:
+ * the neutral palette and the `openroam` brand preset). Keep them in step by hand when the tokens
+ * change; the tokens package is not published, so this site cannot import it.
+ *
+ * Text links and the active sidebar item use --primary, so in the light theme --primary is the
+ * inverse ink (the lime is unreadable as text on the light canvas). The OpenRoam lime is --brand,
+ * used for filled accents, and is --primary in the dark theme, where it reads well.
+ */
+
+:root {
+  --background: #f7f6f1;
+  --foreground: #1a1a13;
+  --card: #ffffff;
+  --card-foreground: #1a1a13;
+  --popover: #f7f6f1;
+  --popover-foreground: #1a1a13;
+  --primary: #16160f;
+  --primary-foreground: #f7f6f1;
+  --secondary: #efede4;
+  --secondary-foreground: #1a1a13;
+  --muted: #efede4;
+  --muted-foreground: #67665a;
+  --accent: #e6e4da;
+  --accent-foreground: #1a1a13;
+  --destructive: #b23a31;
+  --border: #e6e4da;
+  --input: #d3d1c5;
+  --ring: #16160f;
+  --brand: #c6f24e;
+  --brand-foreground: #1a1d07;
+  --sidebar: #efede4;
+  --sidebar-foreground: #1a1a13;
+  --sidebar-primary: #16160f;
+  --sidebar-primary-foreground: #f7f6f1;
+  --sidebar-accent: #e6e4da;
+  --sidebar-accent-foreground: #1a1a13;
+  --sidebar-border: #e6e4da;
+  --sidebar-ring: #16160f;
+  --radius: 0.625rem;
+}
+
+.dark {
+  --background: #141411;
+  --foreground: #f1f0e8;
+  --card: #1e1e18;
+  --card-foreground: #f1f0e8;
+  --popover: #141411;
+  --popover-foreground: #f1f0e8;
+  --primary: #c6f24e;
+  --primary-foreground: #1a1d07;
+  --secondary: #24241d;
+  --secondary-foreground: #f1f0e8;
+  --muted: #24241d;
+  --muted-foreground: #94937f;
+  --accent: #26261f;
+  --accent-foreground: #f1f0e8;
+  --destructive: #f0a79e;
+  --border: #2a2a22;
+  --input: #33332c;
+  --ring: #c6f24e;
+  --brand: #c6f24e;
+  --brand-foreground: #1a1d07;
+  --sidebar: #1e1e18;
+  --sidebar-foreground: #f1f0e8;
+  --sidebar-primary: #c6f24e;
+  --sidebar-primary-foreground: #1a1d07;
+  --sidebar-accent: #26261f;
+  --sidebar-accent-foreground: #f1f0e8;
+  --sidebar-border: #2a2a22;
+  --sidebar-ring: #c6f24e;
+}

@@ -1,45 +1,100 @@
 # openroam-docs
 
-This is a Next.js application generated with
-[Create Fumadocs](https://github.com/fuma-nama/fumadocs).
+The OpenRoam Partner API documentation site, planned for docs.openroam.com. It is built with
+[Fumadocs](https://fumadocs.dev) on Next.js: hand-written guides in MDX, and an API reference generated
+from the published OpenAPI specification.
 
-Run development server:
+The repository is private and nothing deploys it yet.
+
+## Local development
+
+Requirements: Node 22.22 or later (`.nvmrc`) and pnpm 10 (`corepack enable` picks the version in `package.json`).
 
 ```bash
-npm run dev
-# or
-pnpm dev
-# or
-yarn dev
+pnpm install
+pnpm dev                # http://localhost:3000, with hot reload
+pnpm build && pnpm start  # the production build, as it would be served
 ```
 
-Open http://localhost:3000 with your browser to see the result.
+| Command | What it does |
+|---|---|
+| `pnpm typecheck` | Generates the Next.js route types, then runs `tsc --noEmit` |
+| `pnpm lint` | ESLint (Next.js core web vitals, TypeScript and a few house rules) |
+| `pnpm build` | Production build; every guide and API page is prerendered |
+| `pnpm check:words` | Fails on generic words that hint at who OpenRoam buys from (see below) |
+| `pnpm check:links [base-url]` | Crawls a running site (default `http://localhost:3000`) and checks every internal link and `#fragment` |
+| `pnpm sync:spec <path-or-url>` | Replaces `openapi/openapi.json` with the published specification |
 
-## Explore
+Set `OPENROAM_DOCS_URL` to change the absolute site URL used in the sitemap, canonical links and Open
+Graph images. It defaults to `https://docs.openroam.com`.
 
-In the project, you can see:
+## The API specification
 
-- `lib/source.ts`: Code for content source adapter, [`loader()`](https://fumadocs.dev/docs/headless/source-api) provides the interface to access your content.
-- `lib/layout.shared.tsx`: Shared options for layouts, optional but preferred to keep.
+`openapi/openapi.json` is a byte-for-byte copy of `spec/openapi.json` on the `main` branch of
+`OpenRoamHQ/openroam-sdks`, which the backend publishes. The API reference pages, their code samples,
+the Markdown copies and `/openapi.json` are all generated from it.
 
-| Route                     | Description                                            |
-| ------------------------- | ------------------------------------------------------ |
-| `app/(home)`              | The route group for your landing page and other pages. |
-| `app/docs`                | The documentation layout and pages.                    |
-| `app/api/search/route.ts` | The Route Handler for search.                          |
+**Never edit it by hand.** Change the backend, let it publish, then refresh the copy:
 
-### Fumadocs MDX
+```bash
+# from a local clone of openroam-sdks
+git -C ../openroam-sdks fetch origin
+git -C ../openroam-sdks show origin/main:spec/openapi.json | pnpm sync:spec -
 
-Collections are defined with the [Macro API](https://fumadocs.dev/docs/mdx/macro) in `lib/source.ts`.
+# or from a file or a URL
+pnpm sync:spec ../openroam-sdks/spec/openapi.json
+pnpm sync:spec https://example.com/openapi.json
+```
 
-Read the [Introduction](https://fumadocs.dev/docs/mdx) for further details.
+The script refuses anything that is not an OpenAPI 3 document with paths, and prints the number of
+operations it wrote. Rebuild afterwards: new tags need a `meta.json` title in
+`content/docs/api-reference/<tag>/` to read well in the sidebar.
 
-## Learn More
+The site shows the Sandbox and Production servers in the reference without changing the file: they are
+set in memory in `lib/openapi.ts`. The interactive playground is off, so the site never sends requests
+to the API and no keys belong in this repository.
 
-To learn more about Next.js and Fumadocs, take a look at the following
-resources:
+## How the content is organised
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js
-  features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [Fumadocs](https://fumadocs.dev) - learn about Fumadocs
+```text
+content/docs/
+  (guides)/            the "Guides" tab; the folder name in brackets is not part of the URL
+    meta.json          sidebar order and section headings
+    index.mdx          /docs, the introduction
+    quickstart.mdx     authentication, environments, orders, idempotency, errors, webhooks, ...
+    products/          one guide per product: eSIMs, airtime, utility, gift cards, hotels, flights
+  api-reference/       the "API reference" tab
+    meta.json          sections: Shared, Products, Events
+    index.mdx          /docs/api-reference
+    <tag>/meta.json    the sidebar title of each tag; the pages come from the specification
+```
+
+- API pages are one per operation, at `/docs/api-reference/<tag>/<operation>`, and one per webhook
+  event at `/docs/api-reference/webhooks/<event>`. The naming lives in `lib/openapi-names.ts`.
+- Every page has a Markdown copy at the same URL plus `.md`, also served when a client sends
+  `Accept: text/markdown`. `/llms.txt` lists the pages and `/llms-full.txt` holds them all.
+- `/sitemap.xml`, `/robots.txt` and an Open Graph image per page are generated.
+
+| Path | Responsibility |
+|---|---|
+| `lib/source.ts` | Content loader: MDX pages, generated API pages, the llms output |
+| `lib/openapi.ts` | Reads the specification and sets the servers shown |
+| `lib/openapi-markdown.ts` | Markdown copies of API pages for `.md` and the llms files |
+| `components/api-page.tsx` | The API page renderer (code samples on, playground off) |
+| `app/theme.css` | OpenRoam colour tokens, light and dark |
+| `lib/shared.ts` | Site name, URL, environments, routes |
+
+## Theme
+
+`app/theme.css` holds the OpenRoam colours as shadcn variables, which Fumadocs reads through its shadcn
+preset. The values are copied from the `@openroam/tokens` package in `openroam-ui`
+(`packages/tokens/src/source.ts`): the ink, paper and lime palette, lime as the accent in dark mode and
+ink as the primary in light mode. Change them there first, then copy them here. Fonts are Geist, Geist
+Mono and Familjen Grotesk, self-hosted through Fontsource.
+
+## Words partners must not see
+
+Partner-facing text never names or hints at who OpenRoam buys from or pays through. `pnpm check:words`
+covers the generic words (provider, supplier, upstream, processor) in the content, the specification
+and, after a build, the rendered pages. The list of company names is private and is not kept in this
+repository; it will run in CI from a secret.

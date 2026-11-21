@@ -1,6 +1,36 @@
 @import 'tailwindcss';
-@import 'fumadocs-ui/css/neutral.css';
+/* OpenRoam colours as shadcn variables (theme.css); Fumadocs reads them through its shadcn preset. */
+@import './theme.css';
+@import 'fumadocs-ui/css/shadcn.css';
 @import 'fumadocs-ui/css/preset.css';
+@import 'fumadocs-openapi/css/preset.css';
+
+@theme inline {
+  --font-sans: var(--typeface-sans);
+  --font-mono: var(--typeface-mono);
+  --font-heading: var(--typeface-display);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+}
+
+/* The variable fonts, loaded in app/layout.tsx, register under these family names. */
+:root {
+  --typeface-sans: 'Geist Variable', Geist, ui-sans-serif, system-ui, sans-serif;
+  --typeface-display: 'Familjen Grotesk Variable', 'Familjen Grotesk', 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --typeface-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    @apply font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--typeface-display);
+  }
+}
 
 html {
   scrollbar-gutter: stable;

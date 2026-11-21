@@ -1,0 +1,26 @@
+{
+  "title": "API reference",
+  "description": "Every Partner API operation and webhook event",
+  "root": true,
+  "icon": "Braces",
+  "pages": [
+    "index",
+    "---Shared---",
+    "account",
+    "orders",
+    "order-items",
+    "wallets",
+    "currencies",
+    "common",
+    "---Products---",
+    "esims",
+    "airtime",
+    "utility",
+    "gift-cards",
+    "hotels",
+    "hotel-manual-amendments",
+    "flights",
+    "---Events---",
+    "webhooks"
+  ]
+}

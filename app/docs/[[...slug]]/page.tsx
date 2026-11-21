@@ -1,4 +1,4 @@
-import { source } from '@/lib/source';
+import { shortDescription, source } from '@/lib/source';
 import {
   DocsBody,
   DocsDescription,
@@ -9,29 +9,46 @@ import {
 } from 'fumadocs-ui/layouts/docs/page';
 import { notFound } from 'next/navigation';
 import { getMDXComponents } from '@/components/mdx';
+import { OpenAPIPage } from '@/components/api-page';
 import type { Metadata } from 'next';
 import { createRelativeLink } from 'fumadocs-ui/mdx';
-import { getPageImageUrl, gitConfig } from '@/lib/shared';
+import { getPageImageUrl } from '@/lib/shared';
 
 export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   const params = await props.params;
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
-  const MDX = page.data.body;
   const markdownUrl = `${page.url}.md`;
+  // Copy the page as Markdown, or open it in an AI app. The repository is private, so there is
+  // no "edit on GitHub" link.
+  const pageActions = (
+    <div className="flex flex-row gap-2 items-center border-b pb-6">
+      <MarkdownCopyButton markdownUrl={markdownUrl} />
+      <ViewOptionsPopover markdownUrl={markdownUrl} />
+    </div>
+  );
+
+  if (page.type === 'openapi') {
+    return (
+      <DocsPage full>
+        <DocsTitle>{page.data.title}</DocsTitle>
+        <DocsDescription className="mb-0">{shortDescription(page.data.description)}</DocsDescription>
+        {pageActions}
+        <DocsBody>
+          <OpenAPIPage {...page.data.getOpenAPIPageProps()} />
+        </DocsBody>
+      </DocsPage>
+    );
+  }
+
+  const MDX = page.data.body;
 
   return (
     <DocsPage toc={page.data.toc} full={page.data.full}>
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
-      <div className="flex flex-row gap-2 items-center border-b pb-6">
-        <MarkdownCopyButton markdownUrl={markdownUrl} />
-        <ViewOptionsPopover
-          markdownUrl={markdownUrl}
-          githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/content/docs/${encodeURI(page.path)}`}
-        />
-      </div>
+      {pageActions}
       <DocsBody>
         <MDX
           components={getMDXComponents({
@@ -55,7 +72,11 @@ export async function generateMetadata(props: PageProps<'/docs/[[...slug]]'>): P
 
   return {
     title: page.data.title,
-    description: page.data.description,
+    description: page.type === 'openapi' ? shortDescription(page.data.description) : page.data.description,
+    alternates: {
+      canonical: page.url,
+      types: { 'text/markdown': `${page.url}.md` },
+    },
     openGraph: {
       images: getPageImageUrl(page).url,
     },

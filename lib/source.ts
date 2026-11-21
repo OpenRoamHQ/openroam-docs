@@ -1,8 +1,11 @@
 import { llms, loader } from 'fumadocs-core/source';
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
-import { docsRoute } from './shared';
 import { defineDocs } from 'fumadocs-mdx/macro';
 import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
+import { apiReferenceFolder, docsRoute } from './shared';
+import { openapi } from './openapi';
+import { renderOperationMarkdown } from './openapi-markdown';
+import { apiReferencePageName, webhookEventNamesPlugin } from './openapi-names';
 
 const docs = defineDocs({
   dir: 'content/docs',
@@ -18,14 +21,43 @@ const docs = defineDocs({
 });
 
 // See https://fumadocs.dev/docs/headless/source-api for more info
-export const source = loader({
-  baseUrl: docsRoute,
-  source: docs.toFumadocsSource(),
-  plugins: [lucideIconsPlugin()],
-});
+export const source = loader(
+  {
+    docs: docs.toFumadocsSource(),
+    // One page per operation, in a folder per tag: /docs/api-reference/<tag>/<operation>, and
+    // one per webhook event under /docs/api-reference/webhooks.
+    openapi: await openapi.staticSource({
+      baseDir: apiReferenceFolder,
+      per: 'operation',
+      name: apiReferencePageName,
+    }),
+  },
+  {
+    baseUrl: docsRoute,
+    plugins: [lucideIconsPlugin(), openapi.loaderPlugin(), webhookEventNamesPlugin()],
+  },
+);
+
+/**
+ * The first sentence of a description, on one line: for the lists in llms.txt, and for the header and
+ * meta description of API pages, whose full description the page body already shows.
+ */
+export function shortDescription(description: unknown): string {
+  if (typeof description !== 'string') return '';
+  const line = description.split(/\n\s*\n/)[0]?.replace(/\s+/g, ' ').trim() ?? '';
+  const sentence = /^.*?[.!?](?=\s|$)/.exec(line)?.[0] ?? line;
+  return sentence.length > 200 ? `${sentence.slice(0, 197)}...` : sentence;
+}
 
 export const docsLlms = llms(source, {
-  renderPage: async (page) => `# ${page.data.title} (${page.url})
+  renderDescription: (item) => shortDescription(item.description),
+  renderPage: async (page) => {
+    if (page.type === 'openapi') {
+      return renderOperationMarkdown(page.url, page.data);
+    }
 
-${await page.data.getText('processed')}`,
+    return `# ${page.data.title} (${page.url})
+
+${await page.data.getText('processed')}`;
+  },
 });

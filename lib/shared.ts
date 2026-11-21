@@ -1,13 +1,30 @@
 import { createGetUrl } from 'fumadocs-core/source';
 
-export const appName = 'My App';
+export const appName = 'OpenRoam Docs';
+export const appDescription =
+  'Build on the OpenRoam Partner API: one API to search, quote and order eSIMs, airtime, bill payments, gift cards, hotels and flights.';
 export const docsRoute = '/docs';
 export const docsImageRoute = '/og/docs';
 
-// fill this with your actual GitHub info, for example:
+/** The folder of the generated API reference, under `docsRoute`. */
+export const apiReferenceFolder = 'api-reference';
+
+/**
+ * The public origin of the site, used for the sitemap, robots.txt and absolute metadata links.
+ * Set OPENROAM_DOCS_URL at build time for another host, such as a preview deployment.
+ */
+export const siteUrl = (process.env.OPENROAM_DOCS_URL ?? 'https://docs.openroam.com').replace(/\/+$/, '');
+
+/** The Partner API hosts. Every path starts with `/v1`. */
+export const environments = {
+  development: { name: 'Development', apiUrl: 'https://api.develop.openroam.com' },
+  sandbox: { name: 'Sandbox', apiUrl: 'https://api.sandbox.openroam.com' },
+  production: { name: 'Production', apiUrl: 'https://api.openroam.com' },
+} as const;
+
 export const gitConfig = {
-  user: 'fuma-nama',
-  repo: 'fumadocs',
+  user: 'OpenRoamHQ',
+  repo: 'openroam-docs',
   branch: 'main',
 };
 

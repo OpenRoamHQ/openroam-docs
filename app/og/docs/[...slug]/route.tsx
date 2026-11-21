@@ -14,6 +14,9 @@ export async function GET(_req: Request, { params }: RouteContext<'/og/docs/[...
     title: page.data.title,
     description: page.data.description,
     site: appName,
+    // The OpenRoam lime.
+    primaryColor: 'rgba(198, 242, 78, 0.35)',
+    primaryTextColor: 'rgb(198, 242, 78)',
   });
 }
 

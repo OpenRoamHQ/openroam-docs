@@ -8,7 +8,7 @@ The repository is private and nothing deploys it yet.
 
 ## Local development
 
-Requirements: Node 22 (`.nvmrc`) and pnpm 10 (`corepack enable` picks the version in `package.json`).
+Requirements: Node 22.22 or later (`.nvmrc`) and pnpm 10 (`corepack enable` picks the version in `package.json`).
 
 ```bash
 pnpm install

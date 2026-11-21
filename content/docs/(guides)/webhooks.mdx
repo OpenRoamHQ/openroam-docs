@@ -87,9 +87,10 @@ app.post('/webhooks/openroam', express.raw({ type: '*/*' }), (req, res) => {
     .createHmac('sha256', secret)
     .update(`${timestamp}.${eventId}.${req.body.toString('utf8')}`)
     .digest('hex');
+  // A signature is 64 hex characters; anything else is refused before the comparison, which needs equal lengths.
   const valid =
-    expected.length === signature.length &&
-    crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signature));
+    /^[0-9a-f]{64}$/.test(signature) &&
+    crypto.timingSafeEqual(Buffer.from(expected, 'hex'), Buffer.from(signature, 'hex'));
   if (!valid) return res.sendStatus(401);
 
   const event = JSON.parse(req.body.toString('utf8'));

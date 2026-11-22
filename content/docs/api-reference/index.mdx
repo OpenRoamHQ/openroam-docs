@@ -6,7 +6,7 @@ description: Every Partner API operation and webhook event, generated from the O
 This reference is generated from the Partner API [OpenAPI specification](/openapi.json). Each page shows an operation's parameters, request body, responses and code samples.
 
 - **Base URLs:** `https://api.sandbox.openroam.com` (Sandbox) and `https://api.openroam.com` (Production). Every path starts with `/v1`. Code samples use Sandbox.
-- **Authentication:** the `X-Partner-Key` header on every request. See [Authentication](/docs/authentication). A few browse and quote operations also take a [browser session](/docs/browser-sessions) token, `Authorization: Bearer`, from a page of your own website.
+- **Authentication:** the `X-Partner-Key` header on every request from your server. See [Authentication](/docs/authentication). On Development, a page of your own website calls a few browse and quote operations with a [browser session](/docs/browser-sessions) token instead: `Authorization: Bearer` replaces the API key, and the two are never sent together.
 - **Errors:** every error has the body described in [Errors](/docs/errors).
 
 ## Shared

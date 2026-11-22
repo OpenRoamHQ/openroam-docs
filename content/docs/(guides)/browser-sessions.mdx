@@ -13,7 +13,7 @@ A token:
 
 - belongs to **one hosted site** and **one page origin**, and covers some of the site's products;
 - **browses and quotes only**: it cannot place orders, read orders or spend from your wallet;
-- shows the **site's traveller prices**, never your own price;
+- shows the **site's traveller prices**, never the price OpenRoam charges you;
 - lasts **15 minutes** by default, at most an hour, and **cannot be renewed**.
 
 ## Before you start
@@ -151,7 +151,9 @@ const response = await fetch('https://api.develop.openroam.com/v1/esims/destinat
 | `utility` | [`GET /v1/utility/search`](/docs/api-reference/utility/search), [`GET /v1/utility/billers/{id}`](/docs/api-reference/utility/get-biller), [`POST /v1/utility/quote`](/docs/api-reference/utility/quote) |
 | Any; each item's product must be in the session | [`POST /v1/orders/quote`](/docs/api-reference/orders/quote-order), the mixed quote |
 
-Every other route refuses the token, among them orders, order items, wallets, the account, the catalog files and the eSIM reads by ICCID. The OpenAPI specification names the token `browserSession`, an HTTP bearer scheme, and lists it beside `X-Partner-Key` on exactly the routes above.
+Every other route refuses the token, among them orders, order items, wallets, the account, the catalog files and the eSIM reads by ICCID.
+
+The Development API names the token `browserSession`, an HTTP bearer scheme, in its OpenAPI specification, on exactly the routes above. The copy of the specification behind this site's [API reference](/docs/api-reference) does not list it yet, so until it is refreshed, this table is the reference for which routes take the token.
 
 <Callout title="Coming: hotels">
 Hotels come next: search, hotel content, destinations, the amenity list and quote, for a session whose products include `hotel`. Flights are not covered yet.
@@ -189,9 +191,10 @@ Under a session, every price is the site's traveller price: the site's price rul
 | Each site, all its sessions together | 20 a second, 600 a minute, 20,000 an hour. Your hosted site keeps its own budget |
 | Costly calls of each token: every quote, the mixed quote, airtime search and number lookup | 30 over the token's life. A mixed quote counts once |
 | Mints with each API key | 10 a second, 300 a minute, 10,000 an hour |
-| Live sessions of each site | 100 |
 
-Past a limit, the answer is `429 / 10006` with `Retry-After`. The page can read `Retry-After` and the `X-Rate-Limit-Limit`, `X-Rate-Limit-Remaining` and `X-Rate-Limit-Reset` headers, which show the token's budget (the key's budget for a mint).
+Past one of these limits, the answer is `429 / 10006` with `Retry-After`. The page can read `Retry-After` and the `X-Rate-Limit-Limit`, `X-Rate-Limit-Remaining` and `X-Rate-Limit-Reset` headers, which show the token's budget (the key's budget for a mint).
+
+A site also holds at most **100 live sessions** at once. This is a cap, not a rate: a mint beyond it is `409 / 19008`, `BROWSER_SESSION_LIMIT_REACHED`, with no `Retry-After`. Expired sessions do not count, so wait for one to expire, or revoke the site's sessions.
 
 ## Errors
 

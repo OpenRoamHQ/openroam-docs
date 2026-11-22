@@ -1,0 +1,82 @@
+---
+title: Checkout links
+description: Send a traveller from your own page to your hosted site's checkout, with a safe link back to your page.
+---
+
+A [browser session](/docs/browser-sessions) browses and quotes, but never books or takes a payment. When a traveller chooses something on your page, send them to your hosted site with a checkout link. The site prices it again, asks for the traveller's details, takes the payment, and shows the order and its emails.
+
+<Callout title="Pre-release">
+Checkout links are new and run on Development for now, with browser sessions. See [Environments](/docs/environments).
+</Callout>
+
+## Build a link
+
+Start from the site's address, the `siteUrl` of a browser session: its verified custom domain, else its subdomain. Add the product's path:
+
+| Product | Link | Opens |
+|---|---|---|
+| eSIM | `/checkout?destination=<destination id>&offer=<offer publicId>` | The checkout for that plan |
+| Airtime | `/airtime` | The top-up form. The traveller types the phone number on the site |
+| Gift card | `/gift-cards/<card id>` | The card and its amounts |
+| Utility | `/bills/<biller id>` | The biller and its account form |
+| Hotel | `/hotels/<hotel id>?<stay>` | The hotel's rooms for that stay |
+
+- Ids are the ones the Partner API returns: an eSIM destination's `id` and its plan's `publicId`, a gift card's `id`, a biller's `id` and a hotel's `id`.
+- Encode each value, for example with `URLSearchParams`.
+- Open the link at top level, in the same tab or a new one. Not in a frame.
+
+`<stay>` describes the hotel stay:
+
+| Parameter | Value |
+|---|---|
+| `checkIn`, `checkOut` | Dates, such as `2026-12-10` |
+| `rooms` | Rooms separated by `,`; each room is its adults, then each child's age, separated by `-`. `2-7,1` is two adults with a 7-year-old, and one adult in a second room |
+| `destination`, `destinationName` | Optional: the place `id` from [`GET /v1/hotels/destinations`](/docs/api-reference/hotels/get-destinations), and its name |
+
+Flights have no checkout link yet: a fare opens on the site only from the site's own search.
+
+## What a link may hold
+
+- **Catalog ids and search terms only.** Never a name, email address, phone number or account number, and never a token, quote or order.
+- **No prices.** The site shows its own traveller price, which it reads again.
+
+When the site cannot open the link:
+
+- a product the site does not sell now answers `404`;
+- a closed site shows that it takes no orders;
+- an id the site cannot find shows that page's own message.
+
+## Link back to your page
+
+Add `return`, the address of your page, as one encoded query value. The site then shows a **Back to** link with your page's host above its content. It shows the link only when `return`:
+
+- is an absolute `https` address, given once, of at most 2048 characters, with no spaces, control characters, user name or password;
+- has an origin that is **exactly one of the site's allowed embed origins**, the same list browser sessions use.
+
+Otherwise the page shows no back link and says nothing. The back link is a plain link the traveller chooses to follow: the site never redirects to it, and it can only point to an origin you listed, so `return` cannot be used as an open redirect.
+
+- The back link shows on the pages the links above open. The hotel page keeps it when the traveller changes the stay.
+- The order page, the page a traveller returns to after paying on your own payment page, and the traveller emails show no back link.
+- A local origin, such as `http://localhost:3000`, never shows a back link on a hosted site.
+- Send your page's origin and path only. Leave out its query and fragment, which may hold a token or personal data.
+
+## Example
+
+```ts
+// `session` is what your mint route returned: { token, expiresAt, siteUrl }.
+function esimCheckoutLink(siteUrl: string, destinationId: string, offerPublicId: string): string {
+  const link = new URL('/checkout', siteUrl);
+  link.searchParams.set('destination', destinationId);
+  link.searchParams.set('offer', offerPublicId);
+  link.searchParams.set('return', window.location.origin + window.location.pathname);
+  return link.toString();
+}
+
+window.location.assign(esimCheckoutLink(session.siteUrl, destination.id, offer.publicId));
+```
+
+The traveller lands on a link such as:
+
+```text
+https://book.acme-travel.com/checkout?destination=destn_k3m7q2t5w4y6b2d4f6h3j5n7pq&offer=esim_k7m2q4t6v3x5z2b4d6f3h5jn2p&return=https%3A%2F%2Fshop.acme-travel.com%2Fesim
+```

@@ -2595,6 +2595,2337 @@
         "x-apidog-folder": "API reference/Airtime"
       }
     },
+    "/v1/browser-sessions": {
+      "post": {
+        "tags": [
+          "BrowserSessions"
+        ],
+        "summary": "Create a browser session",
+        "description": "Mints a browser session for one of your sites.\n\nSend it from your server, never from a page: a request that carries an `Origin` header comes from a\nbrowser, which means your key is in a page, and is `400` / `10001`, `NOT_ALLOWED` at\n`headers.Origin`.\n            \n`siteId` is one of your sites (another partner's, a deleted one or an unknown id is `404` /\n`10004`), and it must sell now: `live`, with your account allowed to run sites (otherwise\n`403` / `10003`, `SITE_NOT_LIVE` at `siteId`). `origin` is the origin of the page\nthat will use the token, exactly one of the site's `embedOrigins` (otherwise `400` /\n`10001`, `NOT_ALLOWED` at `origin`), so a site that lists none cannot mint. A value that is\nnot one https origin is `INVALID_VALUE` at `origin`. In Development and Sandbox, a local origin\n(`http://localhost`, with or without a port, or a name under `.localhost`) is taken without being\nlisted; production never takes one.\n            \n`productTypes` defaults to every product the site sells to browser sessions now: `esim`,\n`giftCard`, `airtime` and `utility`, those of them the site lists and your account may sell.\nA product it does not sell is `400` / `10001`, `NOT_ALLOWED` at `productTypes[i]`, and a\nsite that sells none of them is `NOT_ALLOWED` at `productTypes`. `ttlSeconds` runs from 60 to\n3600 and defaults to 900 (otherwise `INVALID_VALUE` at `ttlSeconds`).\n            \nA site holds at most 100 live sessions at once. A mint beyond that is `409` / `19008`,\n`BROWSER_SESSION_LIMIT_REACHED`, and makes no token: wait until a token expires, or revoke the site's\nsessions.\n            \nThe answer holds the token, shown this once, and `siteUrl`, where the page can send a traveller to\nbook. Mint a new token before `expiresAt`; a token cannot be renewed. There is no\n`Idempotency-Key`: a retried mint makes a second token, and both expire. The page sends the token as\n`Authorization: Bearer`; for now `/common/*` and `/currencies` take it, and the catalogue and\nquote routes take it from a coming release.",
+        "operationId": "browserSessionsCreate",
+        "requestBody": {
+          "description": "The site, the page origin and, optionally, the products and the lifetime.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BrowserSessionCreateRequest"
+                  }
+                ],
+                "description": "A browser session to mint for one of your sites. Send it from your server, never from a page: the page gets the\ntoken, not your key."
+              },
+              "examples": {
+                "someProducts": {
+                  "summary": "Two products for 15 minutes, for the shop page of your own site.",
+                  "value": {
+                    "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                    "origin": "https://shop.acme-travel.com",
+                    "productTypes": [
+                      "esim",
+                      "airtime"
+                    ],
+                    "ttlSeconds": 900
+                  }
+                },
+                "everyProduct": {
+                  "summary": "Every product the site sells to browser sessions, for the default 15 minutes.",
+                  "value": {
+                    "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                    "origin": "https://shop.acme-travel.com"
+                  }
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BrowserSessionCreateRequest"
+                  }
+                ],
+                "description": "A browser session to mint for one of your sites. Send it from your server, never from a page: the page gets the\ntoken, not your key."
+              },
+              "examples": {
+                "someProducts": {
+                  "summary": "Two products for 15 minutes, for the shop page of your own site.",
+                  "value": {
+                    "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                    "origin": "https://shop.acme-travel.com",
+                    "productTypes": [
+                      "esim",
+                      "airtime"
+                    ],
+                    "ttlSeconds": 900
+                  }
+                },
+                "everyProduct": {
+                  "summary": "Every product the site sells to browser sessions, for the default 15 minutes.",
+                  "value": {
+                    "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                    "origin": "https://shop.acme-travel.com"
+                  }
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BrowserSessionCreateRequest"
+                  }
+                ],
+                "description": "A browser session to mint for one of your sites. Send it from your server, never from a page: the page gets the\ntoken, not your key."
+              },
+              "examples": {
+                "someProducts": {
+                  "summary": "Two products for 15 minutes, for the shop page of your own site.",
+                  "value": {
+                    "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                    "origin": "https://shop.acme-travel.com",
+                    "productTypes": [
+                      "esim",
+                      "airtime"
+                    ],
+                    "ttlSeconds": 900
+                  }
+                },
+                "everyProduct": {
+                  "summary": "Every product the site sells to browser sessions, for the default 15 minutes.",
+                  "value": {
+                    "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                    "origin": "https://shop.acme-travel.com"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserSession"
+                },
+                "examples": {
+                  "created": {
+                    "summary": "The token, shown this once: pass it to the page at that origin.",
+                    "value": {
+                      "token": "orbs_Xb3kQm9vT2pL7wR4nZ8sJ1cF6hD0aY5eU3gK9iO2tVw",
+                      "expiresAt": "2026-11-21T10:15:00Z",
+                      "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                      "origin": "https://shop.acme-travel.com",
+                      "productTypes": [
+                        "esim",
+                        "airtime"
+                      ],
+                      "siteUrl": "https://book.acme-travel.com"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserSession"
+                },
+                "examples": {
+                  "created": {
+                    "summary": "The token, shown this once: pass it to the page at that origin.",
+                    "value": {
+                      "token": "orbs_Xb3kQm9vT2pL7wR4nZ8sJ1cF6hD0aY5eU3gK9iO2tVw",
+                      "expiresAt": "2026-11-21T10:15:00Z",
+                      "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                      "origin": "https://shop.acme-travel.com",
+                      "productTypes": [
+                        "esim",
+                        "airtime"
+                      ],
+                      "siteUrl": "https://book.acme-travel.com"
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserSession"
+                },
+                "examples": {
+                  "created": {
+                    "summary": "The token, shown this once: pass it to the page at that origin.",
+                    "value": {
+                      "token": "orbs_Xb3kQm9vT2pL7wR4nZ8sJ1cF6hD0aY5eU3gK9iO2tVw",
+                      "expiresAt": "2026-11-21T10:15:00Z",
+                      "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                      "origin": "https://shop.acme-travel.com",
+                      "productTypes": [
+                        "esim",
+                        "airtime"
+                      ],
+                      "siteUrl": "https://book.acme-travel.com"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid partner request or model validation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidRequest": {
+                    "summary": "A field is missing or invalid.",
+                    "value": {
+                      "code": 10001,
+                      "name": "INVALID_REQUEST",
+                      "message": "The request is invalid.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e",
+                      "details": [
+                        {
+                          "path": "items[0].publicId",
+                          "reason": "REQUIRED"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "The request is not authenticated.",
+                    "value": {
+                      "code": 10002,
+                      "name": "UNAUTHORIZED",
+                      "message": "Authentication is required.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "The request is not authenticated.",
+                    "value": {
+                      "code": 10002,
+                      "name": "UNAUTHORIZED",
+                      "message": "Authentication is required.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "The request is not authenticated.",
+                    "value": {
+                      "code": 10002,
+                      "name": "UNAUTHORIZED",
+                      "message": "Authentication is required.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "forbidden": {
+                    "summary": "The key is not allowed to do this.",
+                    "value": {
+                      "code": 10003,
+                      "name": "FORBIDDEN",
+                      "message": "Access is denied.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "forbidden": {
+                    "summary": "The key is not allowed to do this.",
+                    "value": {
+                      "code": 10003,
+                      "name": "FORBIDDEN",
+                      "message": "Access is denied.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "forbidden": {
+                    "summary": "The key is not allowed to do this.",
+                    "value": {
+                      "code": 10003,
+                      "name": "FORBIDDEN",
+                      "message": "Access is denied.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "The resource does not exist or is not yours.",
+                    "value": {
+                      "code": 10004,
+                      "name": "NOT_FOUND",
+                      "message": "The requested resource was not found.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "The resource does not exist or is not yours.",
+                    "value": {
+                      "code": 10004,
+                      "name": "NOT_FOUND",
+                      "message": "The requested resource was not found.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "The resource does not exist or is not yours.",
+                    "value": {
+                      "code": 10004,
+                      "name": "NOT_FOUND",
+                      "message": "The requested resource was not found.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "browserSessionLimitReached": {
+                    "summary": "The site holds as many live sessions as a site may; wait until one expires, or revoke them.",
+                    "value": {
+                      "code": 19008,
+                      "name": "BROWSER_SESSION_LIMIT_REACHED",
+                      "message": "The site holds as many live browser sessions as a site may.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "browserSessionLimitReached": {
+                    "summary": "The site holds as many live sessions as a site may; wait until one expires, or revoke them.",
+                    "value": {
+                      "code": 19008,
+                      "name": "BROWSER_SESSION_LIMIT_REACHED",
+                      "message": "The site holds as many live browser sessions as a site may.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "browserSessionLimitReached": {
+                    "summary": "The site holds as many live sessions as a site may; wait until one expires, or revoke them.",
+                    "value": {
+                      "code": 19008,
+                      "name": "BROWSER_SESSION_LIMIT_REACHED",
+                      "message": "The site holds as many live browser sessions as a site may.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this IP address. Wait for Retry-After seconds, then send the same request again; an order keeps its Idempotency-Key and body.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before sending the request again.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "Too many requests from this IP address.",
+                    "value": {
+                      "code": 10006,
+                      "name": "RATE_LIMITED",
+                      "message": "Too many requests. Please retry later.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-apidog-folder": "API reference/Browser sessions"
+      }
+    },
+    "/v1/browser-sessions/revoke": {
+      "post": {
+        "tags": [
+          "BrowserSessions"
+        ],
+        "summary": "Revoke a site's browser sessions",
+        "description": "Ends every browser session of one of your sites.\n\nEvery token minted for the site, by any of your keys, stops working at once and cannot come back. Use it when\na token may have leaked; tokens minted afterwards work as usual. It works whatever the site's status. Send it\nfrom your server: a request with an `Origin` header is `400` / `10001`, `NOT_ALLOWED` at\n`headers.Origin`. A site of another partner, a deleted one or an unknown id is `404` /\n`10004`. The `204` comes once the revoke is saved. If saving cannot be confirmed in time, the\nanswer is `503` / `10011`: send the revoke again.",
+        "operationId": "browserSessionsRevoke",
+        "requestBody": {
+          "description": "The site.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BrowserSessionRevokeRequest"
+                  }
+                ],
+                "description": "Ends every browser session of one of your sites at once."
+              },
+              "examples": {
+                "revoke": {
+                  "summary": "End every browser session of the site.",
+                  "value": {
+                    "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90"
+                  }
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BrowserSessionRevokeRequest"
+                  }
+                ],
+                "description": "Ends every browser session of one of your sites at once."
+              },
+              "examples": {
+                "revoke": {
+                  "summary": "End every browser session of the site.",
+                  "value": {
+                    "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90"
+                  }
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BrowserSessionRevokeRequest"
+                  }
+                ],
+                "description": "Ends every browser session of one of your sites at once."
+              },
+              "examples": {
+                "revoke": {
+                  "summary": "End every browser session of the site.",
+                  "value": {
+                    "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Invalid partner request or model validation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidRequest": {
+                    "summary": "A field is missing or invalid.",
+                    "value": {
+                      "code": 10001,
+                      "name": "INVALID_REQUEST",
+                      "message": "The request is invalid.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e",
+                      "details": [
+                        {
+                          "path": "items[0].publicId",
+                          "reason": "REQUIRED"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "The request is not authenticated.",
+                    "value": {
+                      "code": 10002,
+                      "name": "UNAUTHORIZED",
+                      "message": "Authentication is required.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "The request is not authenticated.",
+                    "value": {
+                      "code": 10002,
+                      "name": "UNAUTHORIZED",
+                      "message": "Authentication is required.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "The request is not authenticated.",
+                    "value": {
+                      "code": 10002,
+                      "name": "UNAUTHORIZED",
+                      "message": "Authentication is required.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "forbidden": {
+                    "summary": "The key is not allowed to do this.",
+                    "value": {
+                      "code": 10003,
+                      "name": "FORBIDDEN",
+                      "message": "Access is denied.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "forbidden": {
+                    "summary": "The key is not allowed to do this.",
+                    "value": {
+                      "code": 10003,
+                      "name": "FORBIDDEN",
+                      "message": "Access is denied.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "forbidden": {
+                    "summary": "The key is not allowed to do this.",
+                    "value": {
+                      "code": 10003,
+                      "name": "FORBIDDEN",
+                      "message": "Access is denied.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "The resource does not exist or is not yours.",
+                    "value": {
+                      "code": 10004,
+                      "name": "NOT_FOUND",
+                      "message": "The requested resource was not found.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "The resource does not exist or is not yours.",
+                    "value": {
+                      "code": 10004,
+                      "name": "NOT_FOUND",
+                      "message": "The requested resource was not found.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "The resource does not exist or is not yours.",
+                    "value": {
+                      "code": 10004,
+                      "name": "NOT_FOUND",
+                      "message": "The requested resource was not found.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this IP address. Wait for Retry-After seconds, then send the same request again; an order keeps its Idempotency-Key and body.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before sending the request again.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "Too many requests from this IP address.",
+                    "value": {
+                      "code": 10006,
+                      "name": "RATE_LIMITED",
+                      "message": "Too many requests. Please retry later.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "temporarilyUnavailable": {
+                    "summary": "A service needed for this request did not answer.",
+                    "value": {
+                      "code": 10007,
+                      "name": "TEMPORARILY_UNAVAILABLE",
+                      "message": "The service is temporarily unavailable.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  },
+                  "serviceUnavailable": {
+                    "summary": "A part of the service is temporarily unavailable.",
+                    "value": {
+                      "code": 10011,
+                      "name": "SERVICE_UNAVAILABLE",
+                      "message": "The service is temporarily unavailable.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "temporarilyUnavailable": {
+                    "summary": "A service needed for this request did not answer.",
+                    "value": {
+                      "code": 10007,
+                      "name": "TEMPORARILY_UNAVAILABLE",
+                      "message": "The service is temporarily unavailable.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  },
+                  "serviceUnavailable": {
+                    "summary": "A part of the service is temporarily unavailable.",
+                    "value": {
+                      "code": 10011,
+                      "name": "SERVICE_UNAVAILABLE",
+                      "message": "The service is temporarily unavailable.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "temporarilyUnavailable": {
+                    "summary": "A service needed for this request did not answer.",
+                    "value": {
+                      "code": 10007,
+                      "name": "TEMPORARILY_UNAVAILABLE",
+                      "message": "The service is temporarily unavailable.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  },
+                  "serviceUnavailable": {
+                    "summary": "A part of the service is temporarily unavailable.",
+                    "value": {
+                      "code": 10011,
+                      "name": "SERVICE_UNAVAILABLE",
+                      "message": "The service is temporarily unavailable.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-apidog-folder": "API reference/Browser sessions"
+      }
+    },
+    "/v1/checkouts/{id}": {
+      "get": {
+        "tags": [
+          "Checkouts"
+        ],
+        "summary": "Get a checkout",
+        "description": "Gets a checkout of one of your sites that takes payment itself.\n\nThe checkout the payment handoff names (`openroam_checkout`): its `status`, items and totals, the money\nit holds in your wallet (`walletHold`), your `confirmation` and, once placed, its `orderId`. Read\nit while a confirmed checkout is `processing`, until it is `ordered` or `completed` (the order was\nplaced and paid: capture the traveller's payment, once) or `failed` (void it). A read can answer\n`completed` without `ordered` ever being seen. An item the order rejects or refunds later is credited\nto your wallet and reported by `order-item.refunded`: refund that part to the traveller. It holds no\ntraveller data.\n            \nA checkout of another partner, of a site whose travellers pay by card, or an unknown id is `404` /\n`10004`.",
+        "operationId": "checkoutsGetById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Checkout id (`openroam_checkout` of the payment handoff).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "01a1432e-7121-7b0e-a0a0-c35454d3b883"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Checkout"
+                },
+                "examples": {
+                  "open": {
+                    "summary": "Waiting for your confirmation; its price is held in your wallet.",
+                    "value": {
+                      "id": "01a1450f-3c2e-7b8d-9a41-6e0f2d7c5b13",
+                      "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                      "status": "open",
+                      "currency": "EUR",
+                      "items": [
+                        {
+                          "index": 0,
+                          "productType": "esim",
+                          "name": "Europe 3 GB, 7 days",
+                          "quantity": 1,
+                          "price": {
+                            "amount": 37.8,
+                            "currency": "EUR"
+                          },
+                          "sellingPrice": {
+                            "amount": 41.5,
+                            "currency": "EUR"
+                          }
+                        }
+                      ],
+                      "priceTotal": {
+                        "amount": 37.8,
+                        "currency": "EUR"
+                      },
+                      "sellingTotal": {
+                        "amount": 41.5,
+                        "currency": "EUR"
+                      },
+                      "expiresAt": "2026-11-20T10:30:00Z",
+                      "walletHold": {
+                        "amount": {
+                          "amount": 37.8,
+                          "currency": "EUR"
+                        },
+                        "status": "held"
+                      },
+                      "confirmation": null,
+                      "orderId": null,
+                      "failure": null,
+                      "createdAt": "2026-11-20T10:00:00Z",
+                      "updatedAt": "2026-11-20T10:00:00Z"
+                    }
+                  },
+                  "ordered": {
+                    "summary": "Confirmed and its order placed: capture the traveller's payment.",
+                    "value": {
+                      "id": "01a1450f-3c2e-7b8d-9a41-6e0f2d7c5b13",
+                      "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                      "status": "ordered",
+                      "currency": "EUR",
+                      "items": [
+                        {
+                          "index": 0,
+                          "productType": "esim",
+                          "name": "Europe 3 GB, 7 days",
+                          "quantity": 1,
+                          "price": {
+                            "amount": 37.8,
+                            "currency": "EUR"
+                          },
+                          "sellingPrice": {
+                            "amount": 41.5,
+                            "currency": "EUR"
+                          }
+                        }
+                      ],
+                      "priceTotal": {
+                        "amount": 37.8,
+                        "currency": "EUR"
+                      },
+                      "sellingTotal": {
+                        "amount": 41.5,
+                        "currency": "EUR"
+                      },
+                      "expiresAt": "2026-11-20T10:30:00Z",
+                      "walletHold": {
+                        "amount": {
+                          "amount": 37.8,
+                          "currency": "EUR"
+                        },
+                        "status": "captured"
+                      },
+                      "confirmation": {
+                        "paymentReference": "pay_9f2c41",
+                        "confirmedAt": "2026-11-20T10:12:31Z"
+                      },
+                      "orderId": "01a1450f-4a71-7e02-b3c5-8d9e0f1a2b3c",
+                      "failure": null,
+                      "createdAt": "2026-11-20T10:00:00Z",
+                      "updatedAt": "2026-11-20T10:12:33Z"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Checkout"
+                },
+                "examples": {
+                  "open": {
+                    "summary": "Waiting for your confirmation; its price is held in your wallet.",
+                    "value": {
+                      "id": "01a1450f-3c2e-7b8d-9a41-6e0f2d7c5b13",
+                      "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                      "status": "open",
+                      "currency": "EUR",
+                      "items": [
+                        {
+                          "index": 0,
+                          "productType": "esim",
+                          "name": "Europe 3 GB, 7 days",
+                          "quantity": 1,
+                          "price": {
+                            "amount": 37.8,
+                            "currency": "EUR"
+                          },
+                          "sellingPrice": {
+                            "amount": 41.5,
+                            "currency": "EUR"
+                          }
+                        }
+                      ],
+                      "priceTotal": {
+                        "amount": 37.8,
+                        "currency": "EUR"
+                      },
+                      "sellingTotal": {
+                        "amount": 41.5,
+                        "currency": "EUR"
+                      },
+                      "expiresAt": "2026-11-20T10:30:00Z",
+                      "walletHold": {
+                        "amount": {
+                          "amount": 37.8,
+                          "currency": "EUR"
+                        },
+                        "status": "held"
+                      },
+                      "confirmation": null,
+                      "orderId": null,
+                      "failure": null,
+                      "createdAt": "2026-11-20T10:00:00Z",
+                      "updatedAt": "2026-11-20T10:00:00Z"
+                    }
+                  },
+                  "ordered": {
+                    "summary": "Confirmed and its order placed: capture the traveller's payment.",
+                    "value": {
+                      "id": "01a1450f-3c2e-7b8d-9a41-6e0f2d7c5b13",
+                      "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                      "status": "ordered",
+                      "currency": "EUR",
+                      "items": [
+                        {
+                          "index": 0,
+                          "productType": "esim",
+                          "name": "Europe 3 GB, 7 days",
+                          "quantity": 1,
+                          "price": {
+                            "amount": 37.8,
+                            "currency": "EUR"
+                          },
+                          "sellingPrice": {
+                            "amount": 41.5,
+                            "currency": "EUR"
+                          }
+                        }
+                      ],
+                      "priceTotal": {
+                        "amount": 37.8,
+                        "currency": "EUR"
+                      },
+                      "sellingTotal": {
+                        "amount": 41.5,
+                        "currency": "EUR"
+                      },
+                      "expiresAt": "2026-11-20T10:30:00Z",
+                      "walletHold": {
+                        "amount": {
+                          "amount": 37.8,
+                          "currency": "EUR"
+                        },
+                        "status": "captured"
+                      },
+                      "confirmation": {
+                        "paymentReference": "pay_9f2c41",
+                        "confirmedAt": "2026-11-20T10:12:31Z"
+                      },
+                      "orderId": "01a1450f-4a71-7e02-b3c5-8d9e0f1a2b3c",
+                      "failure": null,
+                      "createdAt": "2026-11-20T10:00:00Z",
+                      "updatedAt": "2026-11-20T10:12:33Z"
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Checkout"
+                },
+                "examples": {
+                  "open": {
+                    "summary": "Waiting for your confirmation; its price is held in your wallet.",
+                    "value": {
+                      "id": "01a1450f-3c2e-7b8d-9a41-6e0f2d7c5b13",
+                      "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                      "status": "open",
+                      "currency": "EUR",
+                      "items": [
+                        {
+                          "index": 0,
+                          "productType": "esim",
+                          "name": "Europe 3 GB, 7 days",
+                          "quantity": 1,
+                          "price": {
+                            "amount": 37.8,
+                            "currency": "EUR"
+                          },
+                          "sellingPrice": {
+                            "amount": 41.5,
+                            "currency": "EUR"
+                          }
+                        }
+                      ],
+                      "priceTotal": {
+                        "amount": 37.8,
+                        "currency": "EUR"
+                      },
+                      "sellingTotal": {
+                        "amount": 41.5,
+                        "currency": "EUR"
+                      },
+                      "expiresAt": "2026-11-20T10:30:00Z",
+                      "walletHold": {
+                        "amount": {
+                          "amount": 37.8,
+                          "currency": "EUR"
+                        },
+                        "status": "held"
+                      },
+                      "confirmation": null,
+                      "orderId": null,
+                      "failure": null,
+                      "createdAt": "2026-11-20T10:00:00Z",
+                      "updatedAt": "2026-11-20T10:00:00Z"
+                    }
+                  },
+                  "ordered": {
+                    "summary": "Confirmed and its order placed: capture the traveller's payment.",
+                    "value": {
+                      "id": "01a1450f-3c2e-7b8d-9a41-6e0f2d7c5b13",
+                      "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                      "status": "ordered",
+                      "currency": "EUR",
+                      "items": [
+                        {
+                          "index": 0,
+                          "productType": "esim",
+                          "name": "Europe 3 GB, 7 days",
+                          "quantity": 1,
+                          "price": {
+                            "amount": 37.8,
+                            "currency": "EUR"
+                          },
+                          "sellingPrice": {
+                            "amount": 41.5,
+                            "currency": "EUR"
+                          }
+                        }
+                      ],
+                      "priceTotal": {
+                        "amount": 37.8,
+                        "currency": "EUR"
+                      },
+                      "sellingTotal": {
+                        "amount": 41.5,
+                        "currency": "EUR"
+                      },
+                      "expiresAt": "2026-11-20T10:30:00Z",
+                      "walletHold": {
+                        "amount": {
+                          "amount": 37.8,
+                          "currency": "EUR"
+                        },
+                        "status": "captured"
+                      },
+                      "confirmation": {
+                        "paymentReference": "pay_9f2c41",
+                        "confirmedAt": "2026-11-20T10:12:31Z"
+                      },
+                      "orderId": "01a1450f-4a71-7e02-b3c5-8d9e0f1a2b3c",
+                      "failure": null,
+                      "createdAt": "2026-11-20T10:00:00Z",
+                      "updatedAt": "2026-11-20T10:12:33Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid partner request or model validation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidRequest": {
+                    "summary": "A field is missing or invalid.",
+                    "value": {
+                      "code": 10001,
+                      "name": "INVALID_REQUEST",
+                      "message": "The request is invalid.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e",
+                      "details": [
+                        {
+                          "path": "items[0].publicId",
+                          "reason": "REQUIRED"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "The request is not authenticated.",
+                    "value": {
+                      "code": 10002,
+                      "name": "UNAUTHORIZED",
+                      "message": "Authentication is required.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "The request is not authenticated.",
+                    "value": {
+                      "code": 10002,
+                      "name": "UNAUTHORIZED",
+                      "message": "Authentication is required.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "The request is not authenticated.",
+                    "value": {
+                      "code": 10002,
+                      "name": "UNAUTHORIZED",
+                      "message": "Authentication is required.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "forbidden": {
+                    "summary": "The key is not allowed to do this.",
+                    "value": {
+                      "code": 10003,
+                      "name": "FORBIDDEN",
+                      "message": "Access is denied.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "forbidden": {
+                    "summary": "The key is not allowed to do this.",
+                    "value": {
+                      "code": 10003,
+                      "name": "FORBIDDEN",
+                      "message": "Access is denied.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "forbidden": {
+                    "summary": "The key is not allowed to do this.",
+                    "value": {
+                      "code": 10003,
+                      "name": "FORBIDDEN",
+                      "message": "Access is denied.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "The resource does not exist or is not yours.",
+                    "value": {
+                      "code": 10004,
+                      "name": "NOT_FOUND",
+                      "message": "The requested resource was not found.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "The resource does not exist or is not yours.",
+                    "value": {
+                      "code": 10004,
+                      "name": "NOT_FOUND",
+                      "message": "The requested resource was not found.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "The resource does not exist or is not yours.",
+                    "value": {
+                      "code": 10004,
+                      "name": "NOT_FOUND",
+                      "message": "The requested resource was not found.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this IP address. Wait for Retry-After seconds, then send the same request again; an order keeps its Idempotency-Key and body.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before sending the request again.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "Too many requests from this IP address.",
+                    "value": {
+                      "code": 10006,
+                      "name": "RATE_LIMITED",
+                      "message": "Too many requests. Please retry later.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-apidog-folder": "API reference/Checkouts"
+      }
+    },
+    "/v1/checkouts/{id}/confirm": {
+      "post": {
+        "tags": [
+          "Checkouts"
+        ],
+        "summary": "Confirm a checkout payment",
+        "description": "Confirms that the traveller paid for a checkout on your own payment page.\n\nSend it from your server once the traveller's payment is authorised, before you capture it. The body is\n`{ amount, paymentReference }`: `amount` is exactly the checkout's `sellingTotal`, and\n`paymentReference` your own id of the payment (1 to 128 letters, digits and `. _ : -`), which confirms\none checkout of your account only. Use the key the site's own payment settings bind; any other key is\n`403` / `10003`, `KEY_NOT_ALLOWED` at `headers.X-Partner-Key`.\n            \nSign the request: `X-OpenRoam-Timestamp` is the time in unix seconds, and `X-OpenRoam-Signature` the\nlowercase hex HMAC-SHA256 of `{timestamp}.{id}.{body}` (the checkout id in lowercase with hyphens, as\n`openroam_checkout` gives it, and the exact body bytes you send), keyed with the site's signing secret. A\nmissing or malformed header is `400` / `10001`; a timestamp more than 5 minutes from OpenRoam's clock,\nor a signature that does not match, is\n`401` / `10002`, `INVALID_VALUE` at the header. After a secret is replaced, the previous one keeps\nverifying for 24 hours. A body over 16 KB is `413` / `10013`.\n            \nThe answer is the checkout: `ordered` or `completed` with its `orderId` once the order was placed\nand paid (capture the traveller's payment, once; a confirmation sent again can answer `completed`),\n`failed` with `failure.reason` (void it), or `processing` while it is still being placed (read\nthe checkout again). An item the order rejects or refunds later is credited to your wallet and reported by\n`order-item.refunded`: refund that part to the traveller. An amount other than the selling total is\n`400` /\n`10001` at `amount`; a reference that already confirmed another checkout is `409` /\n`10005`, `DUPLICATE` at `paymentReference`. A checkout that cannot be confirmed now is\n`409` / `19000` at `id`: `EXPIRED` (at or after `expiresAt`), `CANCELLED`,\n`FAILED`, `COMPLETED`, or `IN_PROGRESS` (being confirmed or placed now, or confirmed with\nanother reference or amount). A checkout of another partner, of a site whose travellers pay by card, or an\nunknown id is `404` / `10004`. If OpenRoam cannot read one of the site's signing secrets now and the\nothers do not match the signature, it is `503` / `10011`, not `401`; send the same request\nagain later.\n            \nRequires an `Idempotency-Key` header (a UUID). Retry a timeout or a `5xx` with the same key and body,\nsigned again with a new timestamp, never after `expiresAt`. The same confirmation (reference and amount)\nsent again, even with a new `Idempotency-Key`, answers the checkout as it is now and records nothing.",
+        "operationId": "checkoutsConfirm",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Checkout id (`openroam_checkout` of the payment handoff).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "01a1432e-7121-7b0e-a0a0-c35454d3b883"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "UUID idempotency key for safe retries of this operation.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0b8f7f3e-6b7a-4a52-9a5e-3d2f1a9c7e10"
+          },
+          {
+            "name": "X-OpenRoam-Timestamp",
+            "in": "header",
+            "description": "When the request was signed, in unix seconds. A time more than 5 minutes from OpenRoam's clock is refused.",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-OpenRoam-Signature",
+            "in": "header",
+            "description": "Lowercase hex HMAC-SHA256 of `{X-OpenRoam-Timestamp}.{id}.{raw body}`, keyed with the site's signing secret.",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-fA-F]{64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The traveller's payment.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CheckoutConfirmRequest"
+                  }
+                ],
+                "description": "Your server's confirmation that the traveller paid for a checkout on your own payment page. Send it signed, with\n`X-OpenRoam-Timestamp` and `X-OpenRoam-Signature`."
+              },
+              "examples": {
+                "confirm": {
+                  "summary": "The traveller paid the checkout's selling total on your page.",
+                  "value": {
+                    "amount": {
+                      "amount": 41.5,
+                      "currency": "EUR"
+                    },
+                    "paymentReference": "pay_9f2c41"
+                  }
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CheckoutConfirmRequest"
+                  }
+                ],
+                "description": "Your server's confirmation that the traveller paid for a checkout on your own payment page. Send it signed, with\n`X-OpenRoam-Timestamp` and `X-OpenRoam-Signature`."
+              },
+              "examples": {
+                "confirm": {
+                  "summary": "The traveller paid the checkout's selling total on your page.",
+                  "value": {
+                    "amount": {
+                      "amount": 41.5,
+                      "currency": "EUR"
+                    },
+                    "paymentReference": "pay_9f2c41"
+                  }
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CheckoutConfirmRequest"
+                  }
+                ],
+                "description": "Your server's confirmation that the traveller paid for a checkout on your own payment page. Send it signed, with\n`X-OpenRoam-Timestamp` and `X-OpenRoam-Signature`."
+              },
+              "examples": {
+                "confirm": {
+                  "summary": "The traveller paid the checkout's selling total on your page.",
+                  "value": {
+                    "amount": {
+                      "amount": 41.5,
+                      "currency": "EUR"
+                    },
+                    "paymentReference": "pay_9f2c41"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Checkout"
+                },
+                "examples": {
+                  "ordered": {
+                    "summary": "Confirmed and its order placed: capture the traveller's payment.",
+                    "value": {
+                      "id": "01a1450f-3c2e-7b8d-9a41-6e0f2d7c5b13",
+                      "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                      "status": "ordered",
+                      "currency": "EUR",
+                      "items": [
+                        {
+                          "index": 0,
+                          "productType": "esim",
+                          "name": "Europe 3 GB, 7 days",
+                          "quantity": 1,
+                          "price": {
+                            "amount": 37.8,
+                            "currency": "EUR"
+                          },
+                          "sellingPrice": {
+                            "amount": 41.5,
+                            "currency": "EUR"
+                          }
+                        }
+                      ],
+                      "priceTotal": {
+                        "amount": 37.8,
+                        "currency": "EUR"
+                      },
+                      "sellingTotal": {
+                        "amount": 41.5,
+                        "currency": "EUR"
+                      },
+                      "expiresAt": "2026-11-20T10:30:00Z",
+                      "walletHold": {
+                        "amount": {
+                          "amount": 37.8,
+                          "currency": "EUR"
+                        },
+                        "status": "captured"
+                      },
+                      "confirmation": {
+                        "paymentReference": "pay_9f2c41",
+                        "confirmedAt": "2026-11-20T10:12:31Z"
+                      },
+                      "orderId": "01a1450f-4a71-7e02-b3c5-8d9e0f1a2b3c",
+                      "failure": null,
+                      "createdAt": "2026-11-20T10:00:00Z",
+                      "updatedAt": "2026-11-20T10:12:33Z"
+                    }
+                  },
+                  "processing": {
+                    "summary": "Confirmed; the order is still being placed. Read the checkout again for the outcome.",
+                    "value": {
+                      "id": "01a1450f-3c2e-7b8d-9a41-6e0f2d7c5b13",
+                      "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                      "status": "processing",
+                      "currency": "EUR",
+                      "items": [
+                        {
+                          "index": 0,
+                          "productType": "esim",
+                          "name": "Europe 3 GB, 7 days",
+                          "quantity": 1,
+                          "price": {
+                            "amount": 37.8,
+                            "currency": "EUR"
+                          },
+                          "sellingPrice": {
+                            "amount": 41.5,
+                            "currency": "EUR"
+                          }
+                        }
+                      ],
+                      "priceTotal": {
+                        "amount": 37.8,
+                        "currency": "EUR"
+                      },
+                      "sellingTotal": {
+                        "amount": 41.5,
+                        "currency": "EUR"
+                      },
+                      "expiresAt": "2026-11-20T10:30:00Z",
+                      "walletHold": {
+                        "amount": {
+                          "amount": 37.8,
+                          "currency": "EUR"
+                        },
+                        "status": "held"
+                      },
+                      "confirmation": {
+                        "paymentReference": "pay_9f2c41",
+                        "confirmedAt": "2026-11-20T10:12:31Z"
+                      },
+                      "orderId": null,
+                      "failure": null,
+                      "createdAt": "2026-11-20T10:00:00Z",
+                      "updatedAt": "2026-11-20T10:12:31Z"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Checkout"
+                },
+                "examples": {
+                  "ordered": {
+                    "summary": "Confirmed and its order placed: capture the traveller's payment.",
+                    "value": {
+                      "id": "01a1450f-3c2e-7b8d-9a41-6e0f2d7c5b13",
+                      "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                      "status": "ordered",
+                      "currency": "EUR",
+                      "items": [
+                        {
+                          "index": 0,
+                          "productType": "esim",
+                          "name": "Europe 3 GB, 7 days",
+                          "quantity": 1,
+                          "price": {
+                            "amount": 37.8,
+                            "currency": "EUR"
+                          },
+                          "sellingPrice": {
+                            "amount": 41.5,
+                            "currency": "EUR"
+                          }
+                        }
+                      ],
+                      "priceTotal": {
+                        "amount": 37.8,
+                        "currency": "EUR"
+                      },
+                      "sellingTotal": {
+                        "amount": 41.5,
+                        "currency": "EUR"
+                      },
+                      "expiresAt": "2026-11-20T10:30:00Z",
+                      "walletHold": {
+                        "amount": {
+                          "amount": 37.8,
+                          "currency": "EUR"
+                        },
+                        "status": "captured"
+                      },
+                      "confirmation": {
+                        "paymentReference": "pay_9f2c41",
+                        "confirmedAt": "2026-11-20T10:12:31Z"
+                      },
+                      "orderId": "01a1450f-4a71-7e02-b3c5-8d9e0f1a2b3c",
+                      "failure": null,
+                      "createdAt": "2026-11-20T10:00:00Z",
+                      "updatedAt": "2026-11-20T10:12:33Z"
+                    }
+                  },
+                  "processing": {
+                    "summary": "Confirmed; the order is still being placed. Read the checkout again for the outcome.",
+                    "value": {
+                      "id": "01a1450f-3c2e-7b8d-9a41-6e0f2d7c5b13",
+                      "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                      "status": "processing",
+                      "currency": "EUR",
+                      "items": [
+                        {
+                          "index": 0,
+                          "productType": "esim",
+                          "name": "Europe 3 GB, 7 days",
+                          "quantity": 1,
+                          "price": {
+                            "amount": 37.8,
+                            "currency": "EUR"
+                          },
+                          "sellingPrice": {
+                            "amount": 41.5,
+                            "currency": "EUR"
+                          }
+                        }
+                      ],
+                      "priceTotal": {
+                        "amount": 37.8,
+                        "currency": "EUR"
+                      },
+                      "sellingTotal": {
+                        "amount": 41.5,
+                        "currency": "EUR"
+                      },
+                      "expiresAt": "2026-11-20T10:30:00Z",
+                      "walletHold": {
+                        "amount": {
+                          "amount": 37.8,
+                          "currency": "EUR"
+                        },
+                        "status": "held"
+                      },
+                      "confirmation": {
+                        "paymentReference": "pay_9f2c41",
+                        "confirmedAt": "2026-11-20T10:12:31Z"
+                      },
+                      "orderId": null,
+                      "failure": null,
+                      "createdAt": "2026-11-20T10:00:00Z",
+                      "updatedAt": "2026-11-20T10:12:31Z"
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Checkout"
+                },
+                "examples": {
+                  "ordered": {
+                    "summary": "Confirmed and its order placed: capture the traveller's payment.",
+                    "value": {
+                      "id": "01a1450f-3c2e-7b8d-9a41-6e0f2d7c5b13",
+                      "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                      "status": "ordered",
+                      "currency": "EUR",
+                      "items": [
+                        {
+                          "index": 0,
+                          "productType": "esim",
+                          "name": "Europe 3 GB, 7 days",
+                          "quantity": 1,
+                          "price": {
+                            "amount": 37.8,
+                            "currency": "EUR"
+                          },
+                          "sellingPrice": {
+                            "amount": 41.5,
+                            "currency": "EUR"
+                          }
+                        }
+                      ],
+                      "priceTotal": {
+                        "amount": 37.8,
+                        "currency": "EUR"
+                      },
+                      "sellingTotal": {
+                        "amount": 41.5,
+                        "currency": "EUR"
+                      },
+                      "expiresAt": "2026-11-20T10:30:00Z",
+                      "walletHold": {
+                        "amount": {
+                          "amount": 37.8,
+                          "currency": "EUR"
+                        },
+                        "status": "captured"
+                      },
+                      "confirmation": {
+                        "paymentReference": "pay_9f2c41",
+                        "confirmedAt": "2026-11-20T10:12:31Z"
+                      },
+                      "orderId": "01a1450f-4a71-7e02-b3c5-8d9e0f1a2b3c",
+                      "failure": null,
+                      "createdAt": "2026-11-20T10:00:00Z",
+                      "updatedAt": "2026-11-20T10:12:33Z"
+                    }
+                  },
+                  "processing": {
+                    "summary": "Confirmed; the order is still being placed. Read the checkout again for the outcome.",
+                    "value": {
+                      "id": "01a1450f-3c2e-7b8d-9a41-6e0f2d7c5b13",
+                      "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
+                      "status": "processing",
+                      "currency": "EUR",
+                      "items": [
+                        {
+                          "index": 0,
+                          "productType": "esim",
+                          "name": "Europe 3 GB, 7 days",
+                          "quantity": 1,
+                          "price": {
+                            "amount": 37.8,
+                            "currency": "EUR"
+                          },
+                          "sellingPrice": {
+                            "amount": 41.5,
+                            "currency": "EUR"
+                          }
+                        }
+                      ],
+                      "priceTotal": {
+                        "amount": 37.8,
+                        "currency": "EUR"
+                      },
+                      "sellingTotal": {
+                        "amount": 41.5,
+                        "currency": "EUR"
+                      },
+                      "expiresAt": "2026-11-20T10:30:00Z",
+                      "walletHold": {
+                        "amount": {
+                          "amount": 37.8,
+                          "currency": "EUR"
+                        },
+                        "status": "held"
+                      },
+                      "confirmation": {
+                        "paymentReference": "pay_9f2c41",
+                        "confirmedAt": "2026-11-20T10:12:31Z"
+                      },
+                      "orderId": null,
+                      "failure": null,
+                      "createdAt": "2026-11-20T10:00:00Z",
+                      "updatedAt": "2026-11-20T10:12:31Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid partner request or model validation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "amountNotSellingTotal": {
+                    "summary": "The amount is not the checkout's selling total.",
+                    "value": {
+                      "code": 10001,
+                      "name": "INVALID_REQUEST",
+                      "message": "The request is invalid.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e",
+                      "details": [
+                        {
+                          "path": "amount",
+                          "reason": "INVALID_VALUE"
+                        }
+                      ]
+                    }
+                  },
+                  "signatureMissing": {
+                    "summary": "The signature header is missing.",
+                    "value": {
+                      "code": 10001,
+                      "name": "INVALID_REQUEST",
+                      "message": "The request is invalid.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e",
+                      "details": [
+                        {
+                          "path": "headers.X-OpenRoam-Signature",
+                          "reason": "REQUIRED"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "signatureMismatch": {
+                    "summary": "The signature does not match the request.",
+                    "value": {
+                      "code": 10002,
+                      "name": "UNAUTHORIZED",
+                      "message": "Authentication is required.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e",
+                      "details": [
+                        {
+                          "path": "headers.X-OpenRoam-Signature",
+                          "reason": "INVALID_VALUE"
+                        }
+                      ]
+                    }
+                  },
+                  "timestampOutsideWindow": {
+                    "summary": "The timestamp is more than 5 minutes from OpenRoam's clock.",
+                    "value": {
+                      "code": 10002,
+                      "name": "UNAUTHORIZED",
+                      "message": "Authentication is required.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e",
+                      "details": [
+                        {
+                          "path": "headers.X-OpenRoam-Timestamp",
+                          "reason": "INVALID_VALUE"
+                        }
+                      ]
+                    }
+                  },
+                  "unauthorized": {
+                    "summary": "The request is not authenticated.",
+                    "value": {
+                      "code": 10002,
+                      "name": "UNAUTHORIZED",
+                      "message": "Authentication is required.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "signatureMismatch": {
+                    "summary": "The signature does not match the request.",
+                    "value": {
+                      "code": 10002,
+                      "name": "UNAUTHORIZED",
+                      "message": "Authentication is required.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e",
+                      "details": [
+                        {
+                          "path": "headers.X-OpenRoam-Signature",
+                          "reason": "INVALID_VALUE"
+                        }
+                      ]
+                    }
+                  },
+                  "timestampOutsideWindow": {
+                    "summary": "The timestamp is more than 5 minutes from OpenRoam's clock.",
+                    "value": {
+                      "code": 10002,
+                      "name": "UNAUTHORIZED",
+                      "message": "Authentication is required.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e",
+                      "details": [
+                        {
+                          "path": "headers.X-OpenRoam-Timestamp",
+                          "reason": "INVALID_VALUE"
+                        }
+                      ]
+                    }
+                  },
+                  "unauthorized": {
+                    "summary": "The request is not authenticated.",
+                    "value": {
+                      "code": 10002,
+                      "name": "UNAUTHORIZED",
+                      "message": "Authentication is required.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "signatureMismatch": {
+                    "summary": "The signature does not match the request.",
+                    "value": {
+                      "code": 10002,
+                      "name": "UNAUTHORIZED",
+                      "message": "Authentication is required.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e",
+                      "details": [
+                        {
+                          "path": "headers.X-OpenRoam-Signature",
+                          "reason": "INVALID_VALUE"
+                        }
+                      ]
+                    }
+                  },
+                  "timestampOutsideWindow": {
+                    "summary": "The timestamp is more than 5 minutes from OpenRoam's clock.",
+                    "value": {
+                      "code": 10002,
+                      "name": "UNAUTHORIZED",
+                      "message": "Authentication is required.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e",
+                      "details": [
+                        {
+                          "path": "headers.X-OpenRoam-Timestamp",
+                          "reason": "INVALID_VALUE"
+                        }
+                      ]
+                    }
+                  },
+                  "unauthorized": {
+                    "summary": "The request is not authenticated.",
+                    "value": {
+                      "code": 10002,
+                      "name": "UNAUTHORIZED",
+                      "message": "Authentication is required.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "keyNotAllowed": {
+                    "summary": "The key is not the one the site binds for confirmations.",
+                    "value": {
+                      "code": 10003,
+                      "name": "FORBIDDEN",
+                      "message": "Access is denied.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e",
+                      "details": [
+                        {
+                          "path": "headers.X-Partner-Key",
+                          "reason": "KEY_NOT_ALLOWED"
+                        }
+                      ]
+                    }
+                  },
+                  "forbidden": {
+                    "summary": "The key may not manage orders.",
+                    "value": {
+                      "code": 10003,
+                      "name": "FORBIDDEN",
+                      "message": "Access is denied.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "keyNotAllowed": {
+                    "summary": "The key is not the one the site binds for confirmations.",
+                    "value": {
+                      "code": 10003,
+                      "name": "FORBIDDEN",
+                      "message": "Access is denied.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e",
+                      "details": [
+                        {
+                          "path": "headers.X-Partner-Key",
+                          "reason": "KEY_NOT_ALLOWED"
+                        }
+                      ]
+                    }
+                  },
+                  "forbidden": {
+                    "summary": "The key may not manage orders.",
+                    "value": {
+                      "code": 10003,
+                      "name": "FORBIDDEN",
+                      "message": "Access is denied.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "keyNotAllowed": {
+                    "summary": "The key is not the one the site binds for confirmations.",
+                    "value": {
+                      "code": 10003,
+                      "name": "FORBIDDEN",
+                      "message": "Access is denied.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e",
+                      "details": [
+                        {
+                          "path": "headers.X-Partner-Key",
+                          "reason": "KEY_NOT_ALLOWED"
+                        }
+                      ]
+                    }
+                  },
+                  "forbidden": {
+                    "summary": "The key may not manage orders.",
+                    "value": {
+                      "code": 10003,
+                      "name": "FORBIDDEN",
+                      "message": "Access is denied.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "The resource does not exist or is not yours.",
+                    "value": {
+                      "code": 10004,
+                      "name": "NOT_FOUND",
+                      "message": "The requested resource was not found.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "The resource does not exist or is not yours.",
+                    "value": {
+                      "code": 10004,
+                      "name": "NOT_FOUND",
+                      "message": "The requested resource was not found.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "The resource does not exist or is not yours.",
+                    "value": {
+                      "code": 10004,
+                      "name": "NOT_FOUND",
+                      "message": "The requested resource was not found.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The idempotency key: a request with this key is still running (12002): send the same request, key and body again after Retry-After seconds; or it was used for a different request (12001). A finished request sent again with the same key and body returns 200 with the result of the first call, rebuilt from the record that call created as it reads now: nothing runs again, and a status that has moved on since shows its current value.",
+            "headers": {
+              "Retry-After": {
+                "description": "Sent with 12002: seconds to wait before sending the same request again.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "checkoutExpired": {
+                    "summary": "The checkout expired before the confirmation; void the payment.",
+                    "value": {
+                      "code": 19000,
+                      "name": "CHECKOUT_NOT_AVAILABLE",
+                      "message": "This checkout cannot be changed right now.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e",
+                      "details": [
+                        {
+                          "path": "id",
+                          "reason": "EXPIRED"
+                        }
+                      ]
+                    }
+                  },
+                  "paymentReferenceUsed": {
+                    "summary": "The reference already confirmed another checkout.",
+                    "value": {
+                      "code": 10005,
+                      "name": "CONFLICT",
+                      "message": "The request conflicts with the current state.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e",
+                      "details": [
+                        {
+                          "path": "paymentReference",
+                          "reason": "DUPLICATE"
+                        }
+                      ]
+                    }
+                  },
+                  "idempotencyKeyRequestMismatch": {
+                    "summary": "The key was used for a different request.",
+                    "value": {
+                      "code": 12001,
+                      "name": "IDEMPOTENCY_KEY_REQUEST_MISMATCH",
+                      "message": "This idempotency key was used for a different request.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Content Too Large",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "payloadTooLarge": {
+                    "summary": "The body is over 16 KB.",
+                    "value": {
+                      "code": 10013,
+                      "name": "PAYLOAD_TOO_LARGE",
+                      "message": "The request payload is too large.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "payloadTooLarge": {
+                    "summary": "The body is over 16 KB.",
+                    "value": {
+                      "code": 10013,
+                      "name": "PAYLOAD_TOO_LARGE",
+                      "message": "The request payload is too large.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "payloadTooLarge": {
+                    "summary": "The body is over 16 KB.",
+                    "value": {
+                      "code": 10013,
+                      "name": "PAYLOAD_TOO_LARGE",
+                      "message": "The request payload is too large.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this IP address. Wait for Retry-After seconds, then send the same request again; an order keeps its Idempotency-Key and body.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before sending the request again.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "Too many requests from this IP address.",
+                    "value": {
+                      "code": 10006,
+                      "name": "RATE_LIMITED",
+                      "message": "Too many requests. Please retry later.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Idempotency state is temporarily unavailable; retry the same request and key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "temporarilyUnavailable": {
+                    "summary": "A service needed for this request did not answer.",
+                    "value": {
+                      "code": 10007,
+                      "name": "TEMPORARILY_UNAVAILABLE",
+                      "message": "The service is temporarily unavailable.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  },
+                  "serviceUnavailable": {
+                    "summary": "The signature cannot be checked now; send the same request again.",
+                    "value": {
+                      "code": 10011,
+                      "name": "SERVICE_UNAVAILABLE",
+                      "message": "The service is temporarily unavailable.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-apidog-folder": "API reference/Checkouts"
+      }
+    },
     "/v1/common/countries": {
       "get": {
         "tags": [
@@ -14623,7 +16954,7 @@
           "OrderItems"
         ],
         "summary": "Preview an item cancellation",
-        "description": "Previews the cancellation penalty and expected refund for an order item.\n\nRequires the `read` order permission. Returns `penaltyAmount`, the `cancellationFee` kept in\naddition to it (`null` when none applies) and the expected `refundAmount`, all in the order\ncurrency, `isRefundable`, the cancellation band in effect, priced at the penalty\n(`appliedPenalties`: at most one `{ from, penaltyAmount }`), `effectiveCancellationDate` and\n`checkInDate`, calculated with the same rules as the partner portal. The fee comes out of what the\npenalty leaves, so the refund is never negative. `isRefundable: false` means the penalty alone keeps\nthe whole price, so the item cannot be cancelled; it is not an error. A fee that takes what the penalty leaves\ndoes not make it false: the item can still be cancelled, with a refund of 0. The preview does\nnot cancel the item or change its state, and it does not lock the penalty: the cancel call recalculates it,\nso a later cancellation band may apply.\n            \nThe preview refuses what the cancel refuses. A delivered item of a kind that cannot take back a delivery\n(airtime, utility, gift cards, eSIMs) can never be cancelled and returns `422` with code `18000`\n(`CANCELLATION_NOT_SUPPORTED`). Otherwise, when the item's `actions.cancellation` is not\n`available`, it returns `409` with code `18001` (`CANCELLATION_NOT_AVAILABLE`), and\n`details[0].reason` repeats `actions.cancellation.availability`. A refund started by OpenRoam\nsupport returns the same `409` with `MANUAL_REVIEW`. A delivered item is priced with its product's\ncancellation rules. An item that\nwas not delivered has no cancellation to price: a rejected item whose automatic refund has not started\npreviews a full refund of what was paid (after a failed refund, the amounts that refund is retried with), with a `penaltyAmount`\nof 0 and no `cancellationFee` or `appliedPenalties`. A cancellation the product refuses, for\nexample after check-out, returns `400` with code `10001`. An item of another partner, or an unknown\nid, returns `404` with code `10004`.",
+        "description": "Previews the cancellation penalty and expected refund for an order item.\n\nRequires the `read` order permission. Returns `penaltyAmount`, the `cancellationFee` kept in\naddition to it (`null` when none applies) and the expected `refundAmount`, all in the order\ncurrency, `isRefundable`, the cancellation band in effect, priced at the penalty\n(`appliedPenalties`: at most one `{ from, penaltyAmount }`), `effectiveCancellationDate` and\n`checkInDate`, calculated with the same rules as the partner portal. The fee comes out of what the\npenalty leaves, so the refund is never negative. `isRefundable: false` means the penalty alone keeps\nthe whole price, so the item cannot be cancelled; it is not an error. A fee that takes what the penalty leaves\ndoes not make it false: the item can still be cancelled, with a refund of 0. The preview does\nnot cancel the item or change its state, and it does not lock the penalty: the cancel call recalculates it,\nso a later cancellation band may apply.\n            \nThe preview refuses what the cancel refuses. A delivered item of a kind that cannot take back a delivery\n(airtime, utility, gift cards, eSIMs) can never be cancelled and returns `422` with code `18000`\n(`CANCELLATION_NOT_SUPPORTED`). Otherwise, when the item's `actions.cancellation` is not\n`available`, it returns `409` with code `18001` (`CANCELLATION_NOT_AVAILABLE`), and\n`details[0].reason` repeats `actions.cancellation.availability`. A refund started by OpenRoam\nsupport returns the same `409` with `MANUAL_REVIEW`. A delivered item is priced with its product's\ncancellation rules. An item that\nwas not delivered has no cancellation to price: a rejected item whose automatic refund has not started\npreviews a full refund of what was paid (after a failed refund, the amounts that refund is retried with), with a `penaltyAmount`\nof 0 and no `cancellationFee` or `appliedPenalties`. A cancellation the product refuses, for\nexample after check-out, returns `400` with code `10001`. An item of another partner, or an unknown\nid, returns `404` with code `10004`. With the site credential of a site that takes payment on its\nown page, every preview returns `409` with code `18001` and `NOT_AVAILABLE`, as the cancel does.",
         "operationId": "orderItemsGetCancellationPreview",
         "parameters": [
           {
@@ -15670,7 +18001,7 @@
           "OrderItems"
         ],
         "summary": "Cancel an item",
-        "description": "Cancels an order item and refunds what was paid for it, less any cancellation penalty.\n\nAvailable when the item's `actions.cancellation` is `available`; while a refund is running it shows\n`inProgress`, and `manualReview` means support must handle it. A rejected item is refunded in full\nautomatically and reported by `order-item.refunded`; the `fulfillmentFailed` reason then returns\nthat refund. The `fulfillmentFailed` reason is accepted only for a rejected item; a\ncancellation that is not valid for the item returns `400` with code `10001`. A delivered item of a\nkind that cannot take back a delivery (airtime, utility, gift cards, eSIMs) can never be cancelled and\nreturns `422` with code `18000` (`CANCELLATION_NOT_SUPPORTED`). Otherwise a cancellation that\nis not allowed now, for example while the item is still being delivered, returns `409` with code\n`18001` (`CANCELLATION_NOT_AVAILABLE`), and `details[0].reason` repeats\n`actions.cancellation.availability` (`IN_PROGRESS`, `MANUAL_REVIEW` or `NOT_AVAILABLE`).\nThe same `409` with `IN_PROGRESS` answers a cancel that meets a refund, a delivery or a change of\nthe same order still running; send it again shortly. The amount is recalculated at this point, so it can\ndiffer from an earlier cancellation preview. A refund started by OpenRoam support returns the same\n`409` with `MANUAL_REVIEW`. An item of another partner, or an unknown id, returns `404` with\ncode `10004`.\n            \nReturns the `orderItemId`, the refund `amount`, the `method` it is returned to and its\n`status`. A balance payment is refunded to the wallet that paid it. Refund progress is also reported\nby the `order-item.refunded` webhook.\n            \nRequires an `Idempotency-Key` header (a UUID). Repeating a completed request with the same key and body\nreturns `200` with the refund that request started, as it reads now, and refunds nothing again. One\nstill running returns `409` with code `12002` (`IDEMPOTENCY_KEY_IN_PROGRESS`) and a\n`Retry-After` header, and a different body with the same key `409` with code `12001`. A\nrequest that ended in an error can be sent again with the same key and body.",
+        "description": "Cancels an order item and refunds what was paid for it, less any cancellation penalty.\n\nAvailable when the item's `actions.cancellation` is `available`; while a refund is running it shows\n`inProgress`, and `manualReview` means support must handle it. A rejected item is refunded in full\nautomatically and reported by `order-item.refunded`; the `fulfillmentFailed` reason then returns\nthat refund. The `fulfillmentFailed` reason is accepted only for a rejected item; a\ncancellation that is not valid for the item returns `400` with code `10001`. A delivered item of a\nkind that cannot take back a delivery (airtime, utility, gift cards, eSIMs) can never be cancelled and\nreturns `422` with code `18000` (`CANCELLATION_NOT_SUPPORTED`). Otherwise a cancellation that\nis not allowed now, for example while the item is still being delivered, returns `409` with code\n`18001` (`CANCELLATION_NOT_AVAILABLE`), and `details[0].reason` repeats\n`actions.cancellation.availability` (`IN_PROGRESS`, `MANUAL_REVIEW` or `NOT_AVAILABLE`).\nThe same `409` with `IN_PROGRESS` answers a cancel that meets a refund, a delivery or a change of\nthe same order still running; send it again shortly. The amount is recalculated at this point, so it can\ndiffer from an earlier cancellation preview. A refund started by OpenRoam support returns the same\n`409` with `MANUAL_REVIEW`. An item of another partner, or an unknown id, returns `404` with\ncode `10004`. On a site that takes payment on its own page, the partner refunds the traveller, so only\nthe partner's own key cancels: the site credential gets `409` with code `18001` and\n`NOT_AVAILABLE`, and nothing is cancelled.\n            \nReturns the `orderItemId`, the refund `amount`, the `method` it is returned to and its\n`status`. A balance payment is refunded to the wallet that paid it. Refund progress is also reported\nby the `order-item.refunded` webhook.\n            \nRequires an `Idempotency-Key` header (a UUID). Repeating a completed request with the same key and body\nreturns `200` with the refund that request started, as it reads now, and refunds nothing again. One\nstill running returns `409` with code `12002` (`IDEMPOTENCY_KEY_IN_PROGRESS`) and a\n`Retry-After` header, and a different body with the same key `409` with code `12001`. A\nrequest that ended in an error can be sent again with the same key and body.",
         "operationId": "orderItemsCancel",
         "parameters": [
           {
@@ -22524,7 +24855,7 @@
           "Orders"
         ],
         "summary": "Preview an order cancellation",
-        "description": "Previews cancelling every item of an order now, with the totals.\n\nRequires the `read` order permission. Returns `{ orderId, currency, items, totals }`, every amount\nin the order currency. Each item has `orderItemId`, `productType` and `status`.\n`previewable` items carry `preview`, the same payload as\n`GET order-items/{id}/cancellation-preview` (`isRefundable: false` included). An item whose\n`actions.cancellation` is `available` is `previewable`, unless its refund failed; a rejected\none previews a full refund with no penalty. `notCancellable` items carry a `reason`:\n`notFulfilled` (not delivered: unpaid, still being delivered, or rejected while its outcome is\nconfirmed), `refunded`, `refundInProgress` (a refund was started and has not finished, or it failed\nand cancelling the item retries it), `amendmentInProgress`,\n`manualReview` (contact support) or `notAllowed` (the product's rules do not allow cancelling it\nnow). `totals` sums `penaltyAmount`, `cancellationFee` and `refundAmount` over the\n`previewable` items; `totals.isComplete` is `true` only when every item is\n`previewable`.\n            \nThe preview cancels nothing, changes no state and locks no amount: cancelling an item prices its\ncancellation again. Only an item the item preview refuses is `notAllowed`: a booking system that cannot answer\nright now fails this whole call, with `503` when it is unavailable, as it fails the item preview.\nRetry later. An order of another partner, or an unknown id, returns `404` with code `10004`.",
+        "description": "Previews cancelling every item of an order now, with the totals.\n\nRequires the `read` order permission. Returns `{ orderId, currency, items, totals }`, every amount\nin the order currency. Each item has `orderItemId`, `productType` and `status`.\n`previewable` items carry `preview`, the same payload as\n`GET order-items/{id}/cancellation-preview` (`isRefundable: false` included). An item whose\n`actions.cancellation` is `available` is `previewable`, unless its refund failed; a rejected\none previews a full refund with no penalty. `notCancellable` items carry a `reason`:\n`notFulfilled` (not delivered: unpaid, still being delivered, or rejected while its outcome is\nconfirmed), `refunded`, `refundInProgress` (a refund was started and has not finished, or it failed\nand cancelling the item retries it), `amendmentInProgress`,\n`manualReview` (contact support) or `notAllowed` (the product's rules do not allow cancelling it\nnow). `totals` sums `penaltyAmount`, `cancellationFee` and `refundAmount` over the\n`previewable` items; `totals.isComplete` is `true` only when every item is\n`previewable`.\n            \nThe preview cancels nothing, changes no state and locks no amount: cancelling an item prices its\ncancellation again. Only an item the item preview refuses is `notAllowed`: a booking system that cannot answer\nright now fails this whole call, with `503` when it is unavailable, as it fails the item preview.\nRetry later. An order of another partner, or an unknown id, returns `404` with code `10004`.\n            \nWith the site credential of a site that takes payment on its own page, no item is `previewable`: the\npartner refunds the traveller, so only the partner's own key cancels. An item its state does not explain\notherwise is `notAllowed`.",
         "operationId": "ordersGetCancellationPreview",
         "parameters": [
           {
@@ -22866,7 +25197,7 @@
           "Orders"
         ],
         "summary": "Resend a traveller email",
-        "description": "Sends an email of a hosted-site order to its traveller again.\n\nFor a traveller who did not receive an email. The body names the email: `{\"type\":\"receipt\"}`, the receipt\nof what was charged to the traveller's card, or `{\"type\":\"delivery\",\"orderItemId\":\"...\"}`, one item's\ndelivery email (its codes, eSIM installation, top-up or booking confirmation). The email is built as the order\nreads now, in the site's brand and the traveller's language, and goes only to the address the traveller gave\nat checkout; the body takes no address. Requires the `manage` order permission; a site credential can\nsend its own site's emails.\n            \nReturns `{ orderId, type, orderItemId, recipient }`, the address masked, once the email service took the\nemail. An order of another partner, or an item not in the order, is `404` / `10004`. An order with\nno traveller email address (not placed on a hosted site, or the traveller's details were erased) is\n`422` / `18006` (`EMAIL_NOT_SUPPORTED`), reason `NO_TRAVELLER_EMAIL`. An email that cannot\nbe sent now is `409` / `18007` (`EMAIL_NOT_AVAILABLE`) with `details[0].reason`:\n`NOTHING_TO_SEND` (nothing was charged yet, or the item is not delivered yet), `NOT_ELIGIBLE` (the\nitem was rejected or refunded, its codes are withheld, or what it delivered has ended), `IN_PROGRESS` (a\nrefund or another change of the order is running; try again shortly), `EMAILS_OFF`, or\n`UNSUBSCRIBED` (path `id`: the traveller unsubscribed from the site's emails; it stays so until they\nresubscribe). An order's emails\ncan be sent again five times in any hour, across every credential; past that, `429` / `10006`\n(`RATE_LIMITED`), reason `RATE_LIMITED`, with `Retry-After`. A refusal of the email service\nis `503` / `10007` (with `Retry-After` when known) or `502` / `10008`; nothing was\nsent, so send the same request again.\n            \nRequires an `Idempotency-Key` header (a UUID). The same key and body never send twice: a completed request\nanswers as it did, one still running is `409` / `12002`, and a different body `409` /\n`12001`. Sending the email again later needs a new key.",
+        "description": "Sends an email of a hosted-site order to its traveller again.\n\nFor a traveller who did not receive an email. The body names the email: `{\"type\":\"receipt\"}`, the receipt\nof what was charged to the traveller's card, or `{\"type\":\"delivery\",\"orderItemId\":\"...\"}`, one item's\ndelivery email (its codes, eSIM installation, top-up or booking confirmation). The email is built as the order\nreads now, in the site's brand and the traveller's language, and goes only to the address the traveller gave\nat checkout; the body takes no address. Requires the `manage` order permission; a site credential can\nsend its own site's emails.\n            \nReturns `{ orderId, type, orderItemId, recipient }`, the address masked, once the email service took the\nemail. An order of another partner, or an item not in the order, is `404` / `10004`. An order with\nno traveller email address (not placed on a hosted site, or the traveller's details were erased) is\n`422` / `18006` (`EMAIL_NOT_SUPPORTED`), reason `NO_TRAVELLER_EMAIL`. An email that cannot\nbe sent now is `409` / `18007` (`EMAIL_NOT_AVAILABLE`) with `details[0].reason`:\n`NOTHING_TO_SEND` (nothing was charged yet, or the item is not delivered yet), `NOT_ELIGIBLE` (the\nitem was rejected or refunded, its codes are withheld, or what it delivered has ended; or a receipt of an order\npaid on the site's own page, which has none), `IN_PROGRESS` (a\nrefund or another change of the order is running; try again shortly), `EMAILS_OFF`, or\n`UNSUBSCRIBED` (path `id`: the traveller unsubscribed from the site's emails; it stays so until they\nresubscribe). An order's emails\ncan be sent again five times in any hour, across every credential; past that, `429` / `10006`\n(`RATE_LIMITED`), reason `RATE_LIMITED`, with `Retry-After`. A refusal of the email service\nis `503` / `10007` (with `Retry-After` when known) or `502` / `10008`; nothing was\nsent, so send the same request again.\n            \nRequires an `Idempotency-Key` header (a UUID). The same key and body never send twice: a completed request\nanswers as it did, one still running is `409` / `12002`, and a different body `409` /\n`12001`. Sending the email again later needs a new key.",
         "operationId": "ordersResendEmail",
         "parameters": [
           {
@@ -29497,6 +31828,146 @@
         "additionalProperties": false,
         "description": "How a booked product is paid, what cancelling it gives back and whether it can be changed, in the same shape on\nthe offer, the quote item and the purchased product, for a hotel stay and a flight alike. Every amount is in the\npartner's currency and in what the partner pays; OpenRoam's own fees are already included. The cancellation states\neach instant on the clock of the place the booking is bound to as well."
       },
+      "BrowserSession": {
+        "required": [
+          "expiresAt",
+          "origin",
+          "productTypes",
+          "siteId",
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The token, `orbs_` and 43 more characters. Shown once: OpenRoam keeps only its\n            hash."
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "When the token stops working (UTC).",
+            "format": "date-time"
+          },
+          "siteId": {
+            "type": "string",
+            "description": "The site the token is for.",
+            "format": "uuid"
+          },
+          "origin": {
+            "type": "string",
+            "description": "The page origin the token is bound to, as a browser sends it in `Origin`."
+          },
+          "productTypes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "esim",
+                "hotel",
+                "flight",
+                "carRental",
+                "train",
+                "lounge",
+                "ticket",
+                "tour",
+                "activity",
+                "cruise",
+                "remittance",
+                "vpn",
+                "transportation",
+                "insurance",
+                "billPayment",
+                "giftCard",
+                "loyaltyProgram",
+                "voip",
+                "airtime",
+                "utility"
+              ],
+              "type": "string"
+            },
+            "description": "The products the token may browse."
+          },
+          "siteUrl": {
+            "type": "string",
+            "description": "The site's address, where the page can send a traveller to book: its verified custom\n            domain, else its subdomain. `null` while the site is not published.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "A browser session: a short-lived token for one site and one page origin. Pass it to that page, which sends it as\n`Authorization: Bearer <token>`. It cannot place orders or spend from your wallet, and it cannot be\nrenewed: mint a new one before it expires."
+      },
+      "BrowserSessionCreateRequest": {
+        "required": [
+          "origin",
+          "siteId"
+        ],
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string",
+            "description": "Required. One of your sites, `live` and selling now.",
+            "format": "uuid",
+            "nullable": true
+          },
+          "origin": {
+            "type": "string",
+            "description": "Required. The origin of the page that will use the token, one of the site's\n            `embedOrigins`, such as `https://shop.example.com`.",
+            "nullable": true
+          },
+          "productTypes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "esim",
+                "hotel",
+                "flight",
+                "carRental",
+                "train",
+                "lounge",
+                "ticket",
+                "tour",
+                "activity",
+                "cruise",
+                "remittance",
+                "vpn",
+                "transportation",
+                "insurance",
+                "billPayment",
+                "giftCard",
+                "loyaltyProgram",
+                "voip",
+                "airtime",
+                "utility"
+              ],
+              "type": "string"
+            },
+            "description": "Optional. The products the session may browse, each one the site offers to browser\n            sessions. Left out, every such product of the site.",
+            "nullable": true
+          },
+          "ttlSeconds": {
+            "type": "integer",
+            "description": "Optional. How long the token works, from 60 to 3600 seconds. Left out, 900.",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "A browser session to mint for one of your sites. Send it from your server, never from a page: the page gets the\ntoken, not your key."
+      },
+      "BrowserSessionRevokeRequest": {
+        "required": [
+          "siteId"
+        ],
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string",
+            "description": "Required. One of your sites.",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Ends every browser session of one of your sites at once."
+      },
       "CancellationPenalty": {
         "required": [
           "from",
@@ -29771,6 +32242,419 @@
           }
         },
         "additionalProperties": false
+      },
+      "Checkout": {
+        "required": [
+          "createdAt",
+          "currency",
+          "expiresAt",
+          "id",
+          "items",
+          "priceTotal",
+          "sellingTotal",
+          "siteId",
+          "status",
+          "updatedAt",
+          "walletHold"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The checkout id, as the payment handoff names it (`openroam_checkout`).",
+            "format": "uuid"
+          },
+          "siteId": {
+            "type": "string",
+            "description": "The site the traveller is buying on.",
+            "format": "uuid"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "processing",
+              "ordered",
+              "completed",
+              "expired",
+              "failed",
+              "cancelled"
+            ],
+            "type": "string",
+            "description": "`open` (waiting for your confirmation), `processing` (confirmed; the order is being\n            placed), `ordered` (the order was placed and paid: capture the traveller's payment), `completed` (as\n            `ordered`, and every item has its final outcome; capture the payment if you have not yet, never twice),\n            `expired`, `failed` or `cancelled` (no order was paid: void the traveller's payment)."
+          },
+          "currency": {
+            "type": "string",
+            "description": "The checkout's currency, which the traveller pays in."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckoutItem"
+            },
+            "description": "What the traveller is buying, in the order of the checkout."
+          },
+          "priceTotal": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ],
+            "description": "What OpenRoam charges you for the checkout, in its currency."
+          },
+          "sellingTotal": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ],
+            "description": "What the traveller pays you: the amount to confirm."
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "When an unconfirmed checkout expires (UTC). A confirmation after it is refused; stop taking\n            payment two minutes before it.",
+            "format": "date-time"
+          },
+          "walletHold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CheckoutWalletHold"
+              }
+            ],
+            "description": "The money the checkout holds in your wallet."
+          },
+          "confirmation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CheckoutConfirmation"
+              }
+            ],
+            "description": "Your confirmation; `null` until you confirm.",
+            "nullable": true
+          },
+          "orderId": {
+            "type": "string",
+            "description": "The order placed from the checkout; `null` until it is `ordered`.",
+            "format": "uuid",
+            "nullable": true
+          },
+          "failure": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CheckoutFailure"
+              }
+            ],
+            "description": "Why the checkout `failed`; `null` otherwise.",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the checkout was created (UTC).",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When the checkout last changed (UTC).",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A traveller's checkout on one of your sites that takes payment itself. It holds no traveller data."
+      },
+      "CheckoutConfirmRequest": {
+        "required": [
+          "amount",
+          "paymentReference"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyInput"
+              }
+            ],
+            "description": "Required. What the traveller paid: exactly the checkout's `sellingTotal`, in its\n            currency.",
+            "nullable": true
+          },
+          "paymentReference": {
+            "type": "string",
+            "description": "Required. Your own id of the traveller's payment, 1 to 128 letters, digits and\n            `. _ : -`. One reference confirms one checkout of your account.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Your server's confirmation that the traveller paid for a checkout on your own payment page. Send it signed, with\n`X-OpenRoam-Timestamp` and `X-OpenRoam-Signature`."
+      },
+      "CheckoutConfirmation": {
+        "required": [
+          "confirmedAt",
+          "paymentReference"
+        ],
+        "type": "object",
+        "properties": {
+          "paymentReference": {
+            "type": "string",
+            "description": "The reference you confirmed with."
+          },
+          "confirmedAt": {
+            "type": "string",
+            "description": "When OpenRoam accepted it (UTC).",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Your confirmation of the traveller's payment."
+      },
+      "CheckoutFailure": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "enum": [
+              "paymentMismatch",
+              "offerPriceChanged",
+              "offerUnavailable",
+              "offerExpired",
+              "offerCurrencyMismatch",
+              "offerTermsChanged",
+              "spendLimitReached",
+              "productNotEnabled",
+              "siteNotLive",
+              "velocityLimit",
+              "placementFailed"
+            ],
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Why a checkout failed."
+      },
+      "CheckoutItem": {
+        "required": [
+          "index",
+          "name",
+          "price",
+          "productType",
+          "quantity",
+          "sellingPrice"
+        ],
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "description": "Its position in the checkout, from 0.",
+            "format": "int32"
+          },
+          "productType": {
+            "enum": [
+              "esim",
+              "hotel",
+              "flight",
+              "carRental",
+              "train",
+              "lounge",
+              "ticket",
+              "tour",
+              "activity",
+              "cruise",
+              "remittance",
+              "vpn",
+              "transportation",
+              "insurance",
+              "billPayment",
+              "giftCard",
+              "loyaltyProgram",
+              "voip",
+              "airtime",
+              "utility"
+            ],
+            "type": "string",
+            "description": "The product type."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name the traveller sees."
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "How many units.",
+            "format": "int32"
+          },
+          "price": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ],
+            "description": "What OpenRoam charges you for one unit."
+          },
+          "sellingPrice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ],
+            "description": "What the traveller pays for one unit."
+          }
+        },
+        "additionalProperties": false,
+        "description": "One item of a checkout."
+      },
+      "CheckoutUpdate": {
+        "required": [
+          "id",
+          "siteId",
+          "status",
+          "updatedAt",
+          "walletHold"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The checkout id, as `GET /v1/checkouts/{id}` takes it.",
+            "format": "uuid"
+          },
+          "siteId": {
+            "type": "string",
+            "description": "The site the traveller is buying on.",
+            "format": "uuid"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "processing",
+              "ordered",
+              "completed",
+              "expired",
+              "failed",
+              "cancelled"
+            ],
+            "type": "string",
+            "description": "The status the checkout reached: `ordered` (the order was placed and paid: capture the\n            traveller's payment), `completed` (as `ordered`, and every item has its final outcome; capture the payment if\n            you have not yet, never twice), `expired`, `failed` or `cancelled` (no order was paid: void the\n            traveller's payment)."
+          },
+          "walletHold": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CheckoutWalletHold"
+              }
+            ],
+            "description": "The money the checkout holds in your wallet after the change."
+          },
+          "confirmation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CheckoutConfirmation"
+              }
+            ],
+            "description": "Your confirmation; `null` when you did not confirm.",
+            "nullable": true
+          },
+          "orderId": {
+            "type": "string",
+            "description": "The order placed from the checkout; `null` unless it is `ordered` or\n            `completed`.",
+            "format": "uuid",
+            "nullable": true
+          },
+          "failure": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CheckoutFailure"
+              }
+            ],
+            "description": "Why the checkout `failed`; `null` otherwise.",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When the checkout reached the status (UTC).",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A checkout on one of your sites that takes payment itself, as a status change left it. It holds no traveller data."
+      },
+      "CheckoutUpdatedWebhook": {
+        "required": [
+          "data",
+          "eventId",
+          "eventType",
+          "timestamp"
+        ],
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CheckoutUpdatedWebhookData"
+              }
+            ]
+          },
+          "isTest": {
+            "type": "boolean",
+            "description": "True for a synthetic test delivery. Omitted on live events."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A checkout on one of your sites that takes payment itself reached a new status. Sent for `ordered`,\n`completed`, `expired`, `cancelled` and `failed`; your confirmation's answer already tells you\nabout `processing`. Events can arrive out of order: a checkout only moves forward, so keep the furthest status."
+      },
+      "CheckoutUpdatedWebhookData": {
+        "required": [
+          "checkout"
+        ],
+        "type": "object",
+        "properties": {
+          "checkout": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CheckoutUpdate"
+              }
+            ],
+            "description": "The checkout as the change left it. Read `GET /v1/checkouts/{id}` for its items and\n            totals."
+          }
+        },
+        "additionalProperties": false
+      },
+      "CheckoutWalletHold": {
+        "required": [
+          "amount",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              }
+            ],
+            "description": "The amount held, at the rate fixed when the checkout was created."
+          },
+          "status": {
+            "enum": [
+              "held",
+              "released",
+              "captured"
+            ],
+            "type": "string",
+            "description": "`held` (still yours, set aside), `released` (given back to the wallet) or\n            `captured` (it paid the checkout's order)."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The money a checkout holds in your wallet, in the wallet's currency."
       },
       "Coordinates": {
         "required": [
@@ -33636,7 +36520,7 @@
           },
           "age": {
             "type": "integer",
-            "description": "Age on the travel date, 0–17; required for children and infants.",
+            "description": "Age on the departure date of the trip's last flight, 0–17; required for children and infants.",
             "format": "int32",
             "nullable": true
           }
@@ -41457,6 +44341,14 @@
       "description": "Mobile airtime top-ups: find the operator of a phone number by carrier lookup (detected flow) or let the customer\nchoose it (manual flow), then quote and order a fixed or range top-up for that number."
     },
     {
+      "name": "BrowserSessions",
+      "description": "Browser sessions: short-lived tokens that let a page of your own site browse one of your OpenRoam sites at its\ntraveller prices, without your API key ever reaching the page. Your server mints one with its key and passes the\ntoken to the page. A token is bound to one site, one page origin and a few products, lasts at most an hour, and\ncannot place orders or spend from your wallet. Any active key may mint and revoke; no order permission applies."
+    },
+    {
+      "name": "Checkouts",
+      "description": "Read and confirm the checkouts of your sites that take payment themselves: the traveller pays on your own page, and\nyour server tells OpenRoam the payment was taken. Reads need the `read` order permission; a confirmation needs\nthe site's bound key, which has the `manage` permission."
+    },
+    {
       "name": "Common",
       "description": "Reference data shared by every service: countries and territories, and mobile network codes."
     },
@@ -41857,6 +44749,67 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ManualAmendmentStatusWebhook"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The event was accepted."
+          }
+        }
+      }
+    },
+    "checkout.updated": {
+      "post": {
+        "operationId": "webhooksCheckoutUpdated",
+        "summary": "A checkout on one of your sites that takes payment itself was ordered, completed, expired, cancelled or failed.",
+        "description": "Delivered at least once to your webhook URL. Acknowledge with any `2xx` response. A signed body with `isTest: true` contains synthetic data and should be handled as a connectivity check.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-OpenRoam-Webhook-Id",
+            "in": "header",
+            "required": true,
+            "description": "The id of the webhook subscription that delivers the event.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-OpenRoam-Timestamp",
+            "in": "header",
+            "required": true,
+            "description": "When this delivery attempt was signed, in Unix seconds.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-OpenRoam-Event-Id",
+            "in": "header",
+            "required": true,
+            "description": "The event's unique id, the same as `eventId` in the body. Deduplicate on it.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-OpenRoam-Signature",
+            "in": "header",
+            "required": true,
+            "description": "Lowercase hex HMAC-SHA256 of `{timestamp}.{eventId}.{raw body}`, keyed with your webhook secret.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutUpdatedWebhook"
               }
             }
           }

@@ -92,6 +92,12 @@ A `5xx` or a timeout does not prove that a purchase did not happen. Before buyin
 
 Read an item's `actions` before you call these routes: each action states its `availability` and `reason`. See [Orders](/docs/orders).
 
+## Browser sessions
+
+| Code | Name | HTTP | What to do |
+|---|---|---|---|
+| 19008 | `BROWSER_SESSION_LIMIT_REACHED` | 409 | The site already has 100 live browser sessions. Wait for one to expire, or revoke the site's sessions. See [Browser sessions](/docs/browser-sessions) |
+
 ## Product codes
 
 Some products add their own codes, such as `20000` `AIRTIME_OPERATOR_CHANGED` (search again) and `22000` `ESIM_SMS_NOT_SUPPORTED` (do not retry). Hotels have a range of their own codes. Each [product guide](/docs/products/esims) lists the codes to handle.

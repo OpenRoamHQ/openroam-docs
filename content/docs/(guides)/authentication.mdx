@@ -20,6 +20,8 @@ Treat a key like a password:
 - Read it from a secret store or an environment variable, as the examples on this site do with `$OPENROAM_API_KEY`.
 - Rotate it from the dashboard if it may have leaked, and revoke keys you no longer use.
 
+For a page of your own website, mint a [browser session](/docs/browser-sessions) on your server instead: a short-lived token that browses and quotes one of your sites at its traveller prices, sent as `Authorization: Bearer`. It cannot order or spend.
+
 ## Permissions
 
 Each key has order permissions. They apply to the order and order item routes:

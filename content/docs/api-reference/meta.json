@@ -12,6 +12,8 @@
     "wallets",
     "currencies",
     "common",
+    "browser-sessions",
+    "checkouts",
     "---Products---",
     "esims",
     "airtime",

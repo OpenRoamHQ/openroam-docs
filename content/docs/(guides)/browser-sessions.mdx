@@ -150,7 +150,7 @@ const response = await fetch('https://api.develop.openroam.com/v1/esims/destinat
 | `giftCard` | [`GET /v1/giftcards/categories`](/docs/api-reference/gift-cards/get-categories), [`GET /v1/giftcards/search`](/docs/api-reference/gift-cards/search), [`GET /v1/giftcards/cards/{id}`](/docs/api-reference/gift-cards/get-card), [`POST /v1/giftcards/quote`](/docs/api-reference/gift-cards/quote) |
 | `utility` | [`GET /v1/utility/search`](/docs/api-reference/utility/search), [`GET /v1/utility/billers/{id}`](/docs/api-reference/utility/get-biller), [`POST /v1/utility/quote`](/docs/api-reference/utility/quote) |
 | `hotel` | [`GET /v1/hotels/destinations`](/docs/api-reference/hotels/get-destinations), [`POST /v1/hotels/search`](/docs/api-reference/hotels/search), [`GET /v1/hotels/properties/{id}`](/docs/api-reference/hotels/get-property), [`GET /v1/hotels/amenities/catalog`](/docs/api-reference/hotels/get-amenity-catalog), [`POST /v1/hotels/quote`](/docs/api-reference/hotels/quote) |
-| `flight` | [`POST /v1/flights/search`](/docs/api-reference/flights/search), [`POST /v1/flights/quote`](/docs/api-reference/flights/quote) |
+| `flight` | [`GET /v1/flights/places`](/docs/api-reference/flights/get-places), [`POST /v1/flights/search`](/docs/api-reference/flights/search), [`POST /v1/flights/quote`](/docs/api-reference/flights/quote) |
 | Any; each item's product must be in the session | [`POST /v1/orders/quote`](/docs/api-reference/orders/quote-order), the mixed quote |
 
 Every other route refuses the token, among them orders, order items, wallets, the account, the catalog files, flight seat maps and the eSIM reads by ICCID.

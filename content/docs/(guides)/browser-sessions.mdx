@@ -75,7 +75,7 @@ curl -X POST https://api.develop.openroam.com/v1/browser-sessions \
 |---|---|---|
 | `siteId` | Yes | One of your sites, live and selling now. Its id is in the address of the site's pages in the partner dashboard |
 | `origin` | Yes | The origin of the page that will use the token, exactly as listed in the site's allowed embed origins |
-| `productTypes` | No | Some of `esim`, `giftCard`, `airtime` and `utility`, each one the site sells. Left out, every one of them the site sells |
+| `productTypes` | No | Some of `esim`, `giftCard`, `airtime`, `utility`, `hotel` and `flight`, each one the site sells. Left out, every one of them the site sells |
 | `ttlSeconds` | No | From `60` to `3600`. Left out, `900` |
 
 The answer is `201`:
@@ -149,15 +149,13 @@ const response = await fetch('https://api.develop.openroam.com/v1/esims/destinat
 | `airtime` | [`GET /v1/airtime/search`](/docs/api-reference/airtime/search), [`GET /v1/airtime/number-lookup`](/docs/api-reference/airtime/lookup-number), [`GET /v1/airtime/operators`](/docs/api-reference/airtime/get-operators), [`GET /v1/airtime/operators/{id}`](/docs/api-reference/airtime/get-operator), [`POST /v1/airtime/quote`](/docs/api-reference/airtime/quote) |
 | `giftCard` | [`GET /v1/giftcards/categories`](/docs/api-reference/gift-cards/get-categories), [`GET /v1/giftcards/search`](/docs/api-reference/gift-cards/search), [`GET /v1/giftcards/cards/{id}`](/docs/api-reference/gift-cards/get-card), [`POST /v1/giftcards/quote`](/docs/api-reference/gift-cards/quote) |
 | `utility` | [`GET /v1/utility/search`](/docs/api-reference/utility/search), [`GET /v1/utility/billers/{id}`](/docs/api-reference/utility/get-biller), [`POST /v1/utility/quote`](/docs/api-reference/utility/quote) |
+| `hotel` | [`GET /v1/hotels/destinations`](/docs/api-reference/hotels/get-destinations), [`POST /v1/hotels/search`](/docs/api-reference/hotels/search), [`GET /v1/hotels/properties/{id}`](/docs/api-reference/hotels/get-property), [`GET /v1/hotels/amenities/catalog`](/docs/api-reference/hotels/get-amenity-catalog), [`POST /v1/hotels/quote`](/docs/api-reference/hotels/quote) |
+| `flight` | [`POST /v1/flights/search`](/docs/api-reference/flights/search), [`POST /v1/flights/quote`](/docs/api-reference/flights/quote) |
 | Any; each item's product must be in the session | [`POST /v1/orders/quote`](/docs/api-reference/orders/quote-order), the mixed quote |
 
-Every other route refuses the token, among them orders, order items, wallets, the account, the catalog files and the eSIM reads by ICCID.
+Every other route refuses the token, among them orders, order items, wallets, the account, the catalog files, flight seat maps and the eSIM reads by ICCID.
 
-The Development API names the token `browserSession`, an HTTP bearer scheme, in its OpenAPI specification, on exactly the routes above. The copy of the specification behind this site's [API reference](/docs/api-reference) does not list it yet, so until it is refreshed, this table is the reference for which routes take the token.
-
-<Callout title="Coming: hotels">
-Hotels come next: search, hotel content, destinations, the amenity list and quote, for a session whose products include `hotel`. Flights are not covered yet.
-</Callout>
+The [API reference](/docs/api-reference) names the token `browserSession`, an HTTP bearer scheme, on exactly the routes above. Each of those operations lists it beside the API key.
 
 ### What a page may not send
 
@@ -167,6 +165,8 @@ The page quotes new purchases that the site sells. The site's checkout quotes ag
 |---|---|
 | eSIM search for a top-up | `iccid` |
 | Airtime search or one operator with a price filter | `minPrice`, `maxPrice` |
+| Hotel search with a price filter | `filters.minPrice`, `filters.maxPrice` |
+| Flight search with a price filter | `filters.maxPrice` |
 | Any quote item with a price guard | `items[i].inputs.maxPrice` |
 | eSIM quote item for a top-up, or a deferred eSIM | `items[i].inputs.iccid`, `items[i].inputs.isInstant` set to `false` |
 | A currency the site does not sell in, even for an empty search | `currency` |

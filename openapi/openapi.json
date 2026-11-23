@@ -9926,6 +9926,405 @@
         "x-apidog-folder": "API reference/eSIMs"
       }
     },
+    "/v1/flights/places": {
+      "get": {
+        "tags": [
+          "Flights"
+        ],
+        "summary": "Find flight places",
+        "description": "Finds the cities and airports to search flights between, by name or IATA code.\n\nReturns `{ items }`: at most `limit` places whose names or codes match `q`, most relevant first,\nwithout paging. Send a place's `id`, its three-letter IATA code, as `slices[].origin` or\n`slices[].destination` in a search. `category` is `city`, which a search reads as every airport\nof the city, or `airport`. A city that matches is followed by all its airports; when only some airports\nmatch, for example `LHR` or `heathrow`, only those are listed. A city whose single airport has the\ncity's own code is listed as that airport. `details` holds the city's name and code, the IANA time zone\nand, for a city, its airports. Only cities and airports OpenRoam can book are listed.\n            \n`q` is required: plain text, at most 100 characters, without control characters. `category`\n(`city` or `airport`) keeps the places of that kind; `limit` is 1–100 (default 10). An invalid\nor blank value, or any other query parameter, gives 400 / 10001. 503 / 10007 when the airport list is\nunavailable or does not answer within 5 seconds: retry.",
+        "operationId": "flightsGetPlaces",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Required. Free text over city and airport names and codes, for example `lond` or `LHR`; at most 100 characters, without control characters.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "lond"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Optional: `city` or `airport` keeps only places of that kind.",
+            "schema": {
+              "enum": [
+                "city",
+                "airport"
+              ],
+              "type": "string"
+            },
+            "example": "city"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The most places to return, 1 to 100; default 10.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 10
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlightPlaceList"
+                },
+                "examples": {
+                  "cityAndItsAirports": {
+                    "summary": "A city that matches q, followed by its airports.",
+                    "value": {
+                      "items": [
+                        {
+                          "id": "LON",
+                          "name": "London",
+                          "countryCode": "GB",
+                          "category": "city",
+                          "logoUrl": null,
+                          "details": {
+                            "iataCode": "LON",
+                            "cityName": "London",
+                            "cityIataCode": "LON",
+                            "timezone": "Europe/London",
+                            "airports": [
+                              {
+                                "iataCode": "LGW",
+                                "name": "Gatwick Airport",
+                                "timezone": "Europe/London"
+                              },
+                              {
+                                "iataCode": "LHR",
+                                "name": "Heathrow Airport",
+                                "timezone": "Europe/London"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "id": "LGW",
+                          "name": "Gatwick Airport",
+                          "countryCode": "GB",
+                          "category": "airport",
+                          "logoUrl": null,
+                          "details": {
+                            "iataCode": "LGW",
+                            "cityName": "London",
+                            "cityIataCode": "LON",
+                            "timezone": "Europe/London",
+                            "airports": []
+                          }
+                        },
+                        {
+                          "id": "LHR",
+                          "name": "Heathrow Airport",
+                          "countryCode": "GB",
+                          "category": "airport",
+                          "logoUrl": null,
+                          "details": {
+                            "iataCode": "LHR",
+                            "cityName": "London",
+                            "cityIataCode": "LON",
+                            "timezone": "Europe/London",
+                            "airports": []
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlightPlaceList"
+                },
+                "examples": {
+                  "cityAndItsAirports": {
+                    "summary": "A city that matches q, followed by its airports.",
+                    "value": {
+                      "items": [
+                        {
+                          "id": "LON",
+                          "name": "London",
+                          "countryCode": "GB",
+                          "category": "city",
+                          "logoUrl": null,
+                          "details": {
+                            "iataCode": "LON",
+                            "cityName": "London",
+                            "cityIataCode": "LON",
+                            "timezone": "Europe/London",
+                            "airports": [
+                              {
+                                "iataCode": "LGW",
+                                "name": "Gatwick Airport",
+                                "timezone": "Europe/London"
+                              },
+                              {
+                                "iataCode": "LHR",
+                                "name": "Heathrow Airport",
+                                "timezone": "Europe/London"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "id": "LGW",
+                          "name": "Gatwick Airport",
+                          "countryCode": "GB",
+                          "category": "airport",
+                          "logoUrl": null,
+                          "details": {
+                            "iataCode": "LGW",
+                            "cityName": "London",
+                            "cityIataCode": "LON",
+                            "timezone": "Europe/London",
+                            "airports": []
+                          }
+                        },
+                        {
+                          "id": "LHR",
+                          "name": "Heathrow Airport",
+                          "countryCode": "GB",
+                          "category": "airport",
+                          "logoUrl": null,
+                          "details": {
+                            "iataCode": "LHR",
+                            "cityName": "London",
+                            "cityIataCode": "LON",
+                            "timezone": "Europe/London",
+                            "airports": []
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlightPlaceList"
+                },
+                "examples": {
+                  "cityAndItsAirports": {
+                    "summary": "A city that matches q, followed by its airports.",
+                    "value": {
+                      "items": [
+                        {
+                          "id": "LON",
+                          "name": "London",
+                          "countryCode": "GB",
+                          "category": "city",
+                          "logoUrl": null,
+                          "details": {
+                            "iataCode": "LON",
+                            "cityName": "London",
+                            "cityIataCode": "LON",
+                            "timezone": "Europe/London",
+                            "airports": [
+                              {
+                                "iataCode": "LGW",
+                                "name": "Gatwick Airport",
+                                "timezone": "Europe/London"
+                              },
+                              {
+                                "iataCode": "LHR",
+                                "name": "Heathrow Airport",
+                                "timezone": "Europe/London"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "id": "LGW",
+                          "name": "Gatwick Airport",
+                          "countryCode": "GB",
+                          "category": "airport",
+                          "logoUrl": null,
+                          "details": {
+                            "iataCode": "LGW",
+                            "cityName": "London",
+                            "cityIataCode": "LON",
+                            "timezone": "Europe/London",
+                            "airports": []
+                          }
+                        },
+                        {
+                          "id": "LHR",
+                          "name": "Heathrow Airport",
+                          "countryCode": "GB",
+                          "category": "airport",
+                          "logoUrl": null,
+                          "details": {
+                            "iataCode": "LHR",
+                            "cityName": "London",
+                            "cityIataCode": "LON",
+                            "timezone": "Europe/London",
+                            "airports": []
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid partner request or model validation failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidRequest": {
+                    "summary": "A field is missing or invalid.",
+                    "value": {
+                      "code": 10001,
+                      "name": "INVALID_REQUEST",
+                      "message": "The request is invalid.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e",
+                      "details": [
+                        {
+                          "path": "items[0].publicId",
+                          "reason": "REQUIRED"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for Retry-After seconds, then send the same request again; an order keeps its Idempotency-Key and body.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before sending the request again.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "Too many requests.",
+                    "value": {
+                      "code": 10006,
+                      "name": "RATE_LIMITED",
+                      "message": "Too many requests. Please retry later.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "temporarilyUnavailable": {
+                    "summary": "A service needed for this request did not answer.",
+                    "value": {
+                      "code": 10007,
+                      "name": "TEMPORARILY_UNAVAILABLE",
+                      "message": "The service is temporarily unavailable.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  },
+                  "serviceUnavailable": {
+                    "summary": "A part of the service is temporarily unavailable.",
+                    "value": {
+                      "code": 10011,
+                      "name": "SERVICE_UNAVAILABLE",
+                      "message": "The service is temporarily unavailable.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "temporarilyUnavailable": {
+                    "summary": "A service needed for this request did not answer.",
+                    "value": {
+                      "code": 10007,
+                      "name": "TEMPORARILY_UNAVAILABLE",
+                      "message": "The service is temporarily unavailable.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  },
+                  "serviceUnavailable": {
+                    "summary": "A part of the service is temporarily unavailable.",
+                    "value": {
+                      "code": 10011,
+                      "name": "SERVICE_UNAVAILABLE",
+                      "message": "The service is temporarily unavailable.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "temporarilyUnavailable": {
+                    "summary": "A service needed for this request did not answer.",
+                    "value": {
+                      "code": 10007,
+                      "name": "TEMPORARILY_UNAVAILABLE",
+                      "message": "The service is temporarily unavailable.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  },
+                  "serviceUnavailable": {
+                    "summary": "A part of the service is temporarily unavailable.",
+                    "value": {
+                      "code": 10011,
+                      "name": "SERVICE_UNAVAILABLE",
+                      "message": "The service is temporarily unavailable.",
+                      "requestId": "b7d1c3e4-5a6f-4c8b-9d2e-1f0a3b5c7d9e"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "PartnerApiKey": []
+          },
+          {
+            "browserSession": []
+          }
+        ],
+        "x-apidog-folder": "API reference/Flights"
+      }
+    },
     "/v1/flights/search": {
       "post": {
         "tags": [
@@ -10184,7 +10583,7 @@
           "Flights"
         ],
         "summary": "Quote flights",
-        "description": "Prices flight fares again with the airline, without placing an order.\n\nTakes the same body as order: `{ currency, referenceId, items[] }` with 1 to 5 items, each\n`{ publicId, quantity, inputs }` and `quantity` 1. `inputs` may be left out: the quote then prices\nthe fare alone. Inputs that are sent are checked as the order checks them, and their paid extras are added to\nthe price. Prices are in `currency`, or in the API key's currency when it is omitted. Nothing is charged or\nheld.\n            \nReturns `{ currency, items, total }`. Each item has a new `publicId`: order with it before\n`details.expiresAt`. It keeps the fare's price, which caps an order without `inputs.maxPrice`.\n`details` carries the fare's conditions, included baggage and price breakdown, `hasSeatMaps`, the paid\nextras (`availableServices`) that can be sent in the order's `inputs.selectedServices`, and\n`fareOptions`: the fares for the same flights and airline, cheapest first and including the quoted one, each\nwith its own `publicId` that can be quoted or ordered.\n            \nA higher airline price is returned with 200; only `inputs.maxPrice` stops a quote. Each item is checked\ncompletely, its inputs, its `publicId` and its price, before the next one, and the first failure names its\nitem: an invalid input or a `quantity` other than 1 gives 400 / 10001 at its path under `items[i]`; a\nprice above `inputs.maxPrice` 409 / 11002 at `items[i].inputs.maxPrice`; an offer the airline no\nlonger sells 409 / 11003 at `items[i]`; an unknown, expired or another partner's `publicId`, or a\nsearch itinerary `id`, 400 / 11004 at `items[i]`. An unsupported `currency` gives 400 / 10001 at\n`currency`. A browser session may not send `inputs.maxPrice` (400 / 10001, `NOT_ALLOWED`), and\nits `details` carry no price breakdown.",
+        "description": "Prices flight fares again with the airline, without placing an order.\n\nTakes the same body as order: `{ currency, referenceId, items[] }` with 1 to 5 items, each\n`{ publicId, quantity, inputs }` and `quantity` 1. `inputs` may be left out: the quote then prices\nthe fare alone. Inputs that are sent are checked as the order checks them, and their paid extras are added to\nthe price. Prices are in `currency`, or in the API key's currency when it is omitted. Nothing is charged or\nheld.\n            \nReturns `{ currency, items, total }`. Each item has a new `publicId`: order with it before\n`details.expiresAt`. It keeps the fare's price, which caps an order without `inputs.maxPrice`.\n`details` carries the fare's conditions, included baggage, `hasSeatMaps`, the paid\nextras (`availableServices`) that can be sent in the order's `inputs.selectedServices`, and\n`fareOptions`: the fares for the same flights and airline, cheapest first and including the quoted one, each\nwith its own `publicId` that can be quoted or ordered.\nThe item's sibling `taxes` lists the airline's tax lines and how they relate to the price.\n            \nA higher airline price is returned with 200; only `inputs.maxPrice` stops a quote. Each item is checked\ncompletely, its inputs, its `publicId` and its price, before the next one, and the first failure names its\nitem: an invalid input or a `quantity` other than 1 gives 400 / 10001 at its path under `items[i]`; a\nprice above `inputs.maxPrice` 409 / 11002 at `items[i].inputs.maxPrice`; an offer the airline no\nlonger sells 409 / 11003 at `items[i]`; an unknown, expired or another partner's `publicId`, or a\nsearch itinerary `id`, 400 / 11004 at `items[i]`. An unsupported `currency` gives 400 / 10001 at\n`currency`. A browser session may not send `inputs.maxPrice` (400 / 10001, `NOT_ALLOWED`).",
         "operationId": "flightsQuote",
         "requestBody": {
           "content": {
@@ -37364,6 +37763,131 @@
         "additionalProperties": false,
         "description": "One item of a flight quote or order request: `{ publicId, quantity, inputs }`. The price guard is\n`inputs.maxPrice`; flights sell no monetary value, so there is no `value`."
       },
+      "FlightPlace": {
+        "required": [
+          "category",
+          "countryCode",
+          "details",
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The place's three-letter IATA code, in upper case. Send it as `slices[].origin` or `slices[].destination` in a flight search. A city and one of its airports can share a code."
+          },
+          "name": {
+            "type": "string",
+            "description": "The city's name, for example `London`, or the airport's, for example `Heathrow Airport`."
+          },
+          "countryCode": {
+            "type": "string",
+            "description": "The ISO 3166-1 alpha-2 code of the place's country."
+          },
+          "category": {
+            "enum": [
+              "city",
+              "airport"
+            ],
+            "type": "string",
+            "description": "The place's kind: `city` (every airport of the city) or `airport`."
+          },
+          "logoUrl": {
+            "type": "string",
+            "description": "Always null: places have no image.",
+            "nullable": true
+          },
+          "details": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FlightPlaceDetails"
+              }
+            ],
+            "description": "The place's facts: its city, time zone and, for a city, its airports."
+          }
+        },
+        "additionalProperties": false,
+        "description": "One place a flight can leave from or fly to: a city or an airport."
+      },
+      "FlightPlaceAirport": {
+        "required": [
+          "iataCode",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "iataCode": {
+            "type": "string",
+            "description": "The airport's three-letter IATA code, in upper case."
+          },
+          "name": {
+            "type": "string",
+            "description": "The airport's name."
+          },
+          "timezone": {
+            "type": "string",
+            "description": "The airport's IANA time zone, or null when it is not known.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "One airport of a city."
+      },
+      "FlightPlaceDetails": {
+        "required": [
+          "airports",
+          "cityName",
+          "iataCode"
+        ],
+        "type": "object",
+        "properties": {
+          "iataCode": {
+            "type": "string",
+            "description": "The place's IATA code, the same as its `id`."
+          },
+          "cityName": {
+            "type": "string",
+            "description": "The city's name; for an airport, the city it serves."
+          },
+          "cityIataCode": {
+            "type": "string",
+            "description": "The city's own IATA code, or null when the city has none; for a city, its `id`.",
+            "nullable": true
+          },
+          "timezone": {
+            "type": "string",
+            "description": "The place's IANA time zone, for example `Europe/London`, or null when it is not known.",
+            "nullable": true
+          },
+          "airports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlightPlaceAirport"
+            },
+            "description": "A city's airports, each searchable by its own code; empty for an airport."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The facts of a flight place."
+      },
+      "FlightPlaceList": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlightPlace"
+            },
+            "description": "The matching places; empty when none matches."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The cities and airports that best match `q`, most relevant first: at most `limit`, not paged."
+      },
       "FlightPurchasedDetails": {
         "required": [
           "cabinClass",
@@ -45732,7 +46256,7 @@
     },
     {
       "name": "Flights",
-      "description": "Flights: search airline offers, quote an offer with its fare options, seats and extra baggage, and book it, paid\nfrom your wallet balance."
+      "description": "Flights: search airline offers, quote an offer with its fare options, seats and extra baggage, and book it, paid\nfrom your wallet balance. Also finds the cities and airports to search between."
     },
     {
       "name": "GiftCards",

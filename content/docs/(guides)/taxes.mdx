@@ -23,8 +23,8 @@ Every offer, flight fare option, quote item, order item and checkout item has `t
 - It covers one unit of `price`. Quote and order totals, paid extras, nightly prices and booking-terms amounts have no `taxes`.
 - OpenRoam sets every field. Read them as they are; never work out a treatment or an amount yourself.
 
-<Callout title="API reference">
-`taxes` is a pre-release model, available on Development only. It is not on Sandbox or Production yet, so do not rely on it there. The copy of the specification behind this site's [API reference](/docs/api-reference) does not list `taxes` yet. Until it is refreshed, this page is the reference for the tax fields.
+<Callout title="Pre-release">
+`taxes` is a pre-release model. It is available on Development and is being rolled out to Sandbox. It is not on Production yet, so do not rely on it there. The [API reference](/docs/api-reference) lists it as the `TaxSummary` and `TaxLine` schemas, and the tax a hosted-site card checkout adds as `CheckoutTax`.
 </Callout>
 
 ## The tax summary

@@ -3,7 +3,7 @@ title: Taxes
 description: How every price states its taxes, how to show them, and the tax a hosted-site card checkout adds.
 ---
 
-Every offer, flight fare option, quote item, order item and checkout item has `taxes` beside its `price`. It states the taxes inside one unit of that price, in one shape for every product.
+Every offer, flight fare option, quote item, order item and checkout item has `taxes` beside its `price`. It states the tax treatment of one unit of that price and the tax lines stated for it, in one shape for every product. Some lines can be taxes paid on site, outside the price.
 
 ```json
 "price": { "amount": 642.10, "currency": "USD" },
@@ -24,7 +24,7 @@ Every offer, flight fare option, quote item, order item and checkout item has `t
 - OpenRoam sets every field. Read them as they are; never work out a treatment or an amount yourself.
 
 <Callout title="API reference">
-The copy of the specification behind this site's [API reference](/docs/api-reference) does not list `taxes` yet. Until it is refreshed, this page is the reference for the tax fields.
+`taxes` is a pre-release model, available on Development only. It is not on Sandbox or Production yet, so do not rely on it there. The copy of the specification behind this site's [API reference](/docs/api-reference) does not list `taxes` yet. Until it is refreshed, this page is the reference for the tax fields.
 </Callout>
 
 ## The tax summary
@@ -93,7 +93,7 @@ A deposit is never a tax line.
 ### Real figures
 
 - `amount` and the lines are the real tax figures. They are never scaled to a price.
-- OpenRoam's margin, and yours on your own pages, sit in the rest of the price, never in tax.
+- A change to a selling price does not scale the tax figures returned.
 - A line never carries a rate, a percent, a base or a net amount.
 
 ## Showing taxes
@@ -143,7 +143,7 @@ A checkout item's `taxes` are its product's, as stated when the checkout was cre
 
 ## Checkout tax on hosted sites
 
-A hosted site shows its prices without tax. When a traveller pays by card, the site's checkout can add tax on top of those prices, which OpenRoam charges as the seller. That tax is `checkoutTax`. It is never a product's own tax, which each item states as `taxes`.
+A hosted site shows its prices without checkout tax. When a traveller pays by card, the site's checkout can add tax on top of those prices, which OpenRoam charges as the seller. That tax is `checkoutTax`. It is never a product's own tax, which each item states as `taxes`.
 
 The card checkout states:
 

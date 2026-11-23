@@ -65,6 +65,7 @@ curl "https://api.sandbox.openroam.com/v1/airtime/search?phoneNumber=%2B99450123
           "description": "Top-up for **Example Mobile** numbers.",
           "value": { "type": "fixed", "amount": 40, "currency": "AZN" },
           "price": { "amount": 25.00, "currency": "USD" },
+          "taxes": { "treatment": "notStated", "amount": null, "lines": [] },
           "requiredInputs": [
             { "name": "phoneNumber", "type": "phone", "required": true, "description": "The recipient's mobile number in international format, starting with + or 00." }
           ],
@@ -76,6 +77,7 @@ curl "https://api.sandbox.openroam.com/v1/airtime/search?phoneNumber=%2B99450123
           "description": "Top-up for **Example Mobile** numbers.",
           "value": { "type": "range", "min": 10, "max": 200, "step": 0.01, "currency": "AZN" },
           "price": { "min": 6.25, "max": 125.00, "currency": "USD" },
+          "taxes": { "treatment": "notStated", "amount": null, "lines": [] },
           "requiredInputs": [
             { "name": "phoneNumber", "type": "phone", "required": true, "description": "The recipient's mobile number in international format, starting with + or 00." }
           ],
@@ -190,6 +192,7 @@ Quote response:
       "name": "Example Mobile 40 AZN",
       "value": { "amount": 40, "currency": "AZN" },
       "price": { "amount": 25.00, "currency": "USD" },
+      "taxes": { "treatment": "notStated", "amount": null, "lines": [] },
       "details": { "estimatedDeliveredValue": { "amount": 40, "currency": "AZN" } }
     },
     {
@@ -198,6 +201,7 @@ Quote response:
       "name": "Example Mobile 50 AZN",
       "value": { "amount": 50, "currency": "AZN" },
       "price": { "amount": 31.25, "currency": "USD" },
+      "taxes": { "treatment": "notStated", "amount": null, "lines": [] },
       "details": { "estimatedDeliveredValue": { "amount": 50, "currency": "AZN" } }
     }
   ],
@@ -256,6 +260,7 @@ An airtime item carries `purchasedProduct`, what was bought, and `fulfillment.re
   "orderId": "01a1432e-7121-7b0e-a0a0-c35454d3b883",
   "productType": "airtime",
   "price": { "amount": 31.25, "currency": "USD" },
+  "taxes": { "treatment": "notStated", "amount": null, "lines": [] },
   "purchasedProduct": {
     "name": "Example Mobile 50 AZN",
     "countryCode": "AZ",

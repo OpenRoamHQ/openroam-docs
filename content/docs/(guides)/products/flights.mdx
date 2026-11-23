@@ -109,6 +109,7 @@ cheapest first. Items are ordered by their cheapest fare.
           "name": "Economy Basic, Non-refundable",
           "description": null,
           "price": { "amount": 1184.20, "currency": "USD" },
+          "taxes": { "treatment": "included", "amount": { "amount": 204.20, "currency": "USD" }, "lines": [] },
           "details": {
             "expiresAt": "2027-02-01T10:30:00Z",
             "cabinClass": "economy",
@@ -119,7 +120,6 @@ cheapest first. Items are ordered by their cheapest fare.
               "changes": { "allowed": true, "fee": null }
             },
             "includedBaggage": [ { "type": "carryOn", "quantity": 1, "weightKg": null, "description": null } ],
-            "priceBreakdown": { "base": { "amount": 980.00, "currency": "USD" }, "tax": { "amount": 204.20, "currency": "USD" } },
             "offerPassengers": [
               { "passengerIndex": 1, "type": "adult", "age": null, "fareType": null, "includedBaggage": [], "availableServices": [] },
               { "passengerIndex": 2, "type": "child", "age": 7, "fareType": null, "includedBaggage": [], "availableServices": [] }
@@ -160,6 +160,9 @@ Points to know:
 - An offer's `name` is the brand after its cabin, followed by its cancellation terms: `, Free cancellation` only for a
   `fullyRefundable` fare, `, Non-refundable` for `nonRefundable`, and nothing for `partiallyRefundable`.
 - `price` is the indicative price for all passengers in the search currency. The quote confirms it.
+- `taxes` always has `treatment: included`: the price includes the airline's taxes. `amount` is the airline's own tax
+  figure for all passengers, or null when the airline states none. Search lists no `lines`; the quote does. No base fare
+  is published. See [Taxes](/docs/taxes#flights).
 - Cabin, baggage and fare basis can differ between fares on the same flights, so they are on each offer. `details.segments`
   gives cabin and baggage per segment.
 - `identityDocumentsRequired` says whether every passenger needs an identity document for this fare, and
@@ -256,13 +259,22 @@ under `items[i].inputs`, for example `items[0].inputs.passengers[0].email`. Pass
       "quantity": 1,
       "name": "LHR ⇄ JFK · 12–19 Mar · Economy Basic, Non-refundable",
       "price": { "amount": 1214.20, "currency": "USD" },
+      "taxes": {
+        "treatment": "included",
+        "amount": null,
+        "lines": [
+          { "code": "US", "codeSystem": "iata", "name": "Transportation tax", "kind": "tax", "payableAt": "prepaid", "per": null, "jurisdiction": "US", "amount": { "amount": 47.00, "currency": "USD" }, "approxAmount": null },
+          { "code": "AY", "codeSystem": "iata", "name": "Security fee", "kind": "securityCharge", "payableAt": "prepaid", "per": null, "jurisdiction": "US", "amount": { "amount": 11.20, "currency": "USD" }, "approxAmount": null },
+          { "code": "GB", "codeSystem": "iata", "name": "Tax or fee", "kind": "unknown", "payableAt": "prepaid", "per": null, "jurisdiction": null, "amount": { "amount": 20.45, "currency": "GBP" }, "approxAmount": { "amount": 26.00, "currency": "USD" } },
+          { "code": "YQ", "codeSystem": "iata", "name": "Carrier charge", "kind": "carrierCharge", "payableAt": "prepaid", "per": null, "jurisdiction": null, "amount": { "amount": 120.00, "currency": "USD" }, "approxAmount": null }
+        ]
+      },
       "details": {
         "expiresAt": "2027-02-01T10:30:00Z",
         "quotedAt": "2027-02-01T10:05:12Z",
         "hasSeatMaps": true,
         "terms": { "payment": { "...": "..." }, "cancellation": { "...": "..." }, "changes": { "...": "..." } },
         "includedBaggage": [ { "type": "carryOn", "quantity": 1, "weightKg": null, "description": null } ],
-        "priceBreakdown": { "base": { "amount": 980.00, "currency": "USD" }, "tax": { "amount": 204.20, "currency": "USD" } },
         "availableServices": [
           {
             "id": "flight_service1234567890abcdefg", "type": "baggage", "price": { "amount": 30.00, "currency": "USD" },
@@ -271,7 +283,7 @@ under `items[i].inputs`, for example `items[0].inputs.passengers[0].email`. Pass
           }
         ],
         "fareOptions": [
-          { "publicId": "flight_example3234567890abcdefgh", "name": "Economy Standard", "price": { "amount": 1290.00, "currency": "USD" }, "details": { "...": "the fare's details, as in search" } }
+          { "publicId": "flight_example3234567890abcdefgh", "name": "Economy Standard", "price": { "amount": 1290.00, "currency": "USD" }, "taxes": { "treatment": "included", "amount": { "amount": 204.20, "currency": "USD" }, "lines": [ { "...": "..." } ] }, "details": { "...": "the fare's details, as in search" } }
         ]
       }
     }
@@ -282,6 +294,9 @@ under `items[i].inputs`, for example `items[0].inputs.passengers[0].email`. Pass
 
 - `price` is what the order charges now for all passengers: the fare with its taxes, plus the paid extras in `inputs`
   when you send them. In the example the fare costs 1184.20 USD and the bag 30.00 USD.
+- `taxes` are the fare's taxes, with the airline's tax lines by IATA code when it gives them. `amount` is null here
+  because `price` includes a paid extra, which states no tax of its own, so the whole tax of `price` is not known. Each
+  fare option's `taxes` are its fare's alone, with their `amount`. See [Taxes](/docs/taxes#flights).
 - The new `publicId` keeps the fare's price as the cap of an order without `maxPrice`. Order it before `details.expiresAt`.
 - `terms` are the terms you are buying, on the item's price.
 - `hasSeatMaps` says whether the fare offers seats to choose.
@@ -362,6 +377,7 @@ Read it with [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by
   "orderId": "019a2b5c-4d6a-7c33-9e15-7f2a8b4c6d10",
   "productType": "flight",
   "price": { "amount": 1214.20, "currency": "USD" },
+  "taxes": { "treatment": "included", "amount": null, "lines": [ { "...": "the fare's lines, as on the quote item" } ] },
   "purchasedProduct": {
     "name": "LHR ⇄ JFK · 12–19 Mar · Economy Basic, Non-refundable",
     "countryCode": "US",
@@ -385,8 +401,7 @@ Read it with [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by
       "includedBaggage": [ { "type": "carryOn", "quantity": 1, "weightKg": null, "description": null } ],
       "selectedServices": [ { "type": "baggage", "label": "1 × 23 kg", "passengerIndex": 1, "sliceIndex": 1, "segmentIndex": 1, "quantity": 1 } ],
       "priceLines": [
-        { "description": "Base fare", "amount": { "amount": 980.00, "currency": "USD" }, "quantity": 1, "serviceType": null, "category": "fare" },
-        { "description": "Taxes", "amount": { "amount": 204.20, "currency": "USD" }, "quantity": 1, "serviceType": null, "category": "taxes" },
+        { "description": "Fare", "amount": { "amount": 1184.20, "currency": "USD" }, "quantity": 1, "serviceType": null, "category": "fare" },
         { "description": "Checked bag", "amount": { "amount": 30.00, "currency": "USD" }, "quantity": 1, "serviceType": "baggage", "category": "selectedService" }
       ],
       "totalDurationMinutes": 905,
@@ -422,6 +437,9 @@ Read it with [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by
 - `details` holds the flights as bought (`slices`, with each segment's cabin and baggage), the cabin, the `terms` you
   bought, included baggage, the extras bought with a readable `label` such as `1 × 23 kg`, and `priceLines`. The price
   lines add up to the item's `price`; if rounding leaves a difference, one extra `Rounding adjustment` line carries it.
+  There is no tax line: the `fare` line is the whole fare with its taxes, and the item's `taxes` state them.
+- The item's `taxes` are the fare's, as its quote stated them. `amount` is null when `price` also includes a paid extra,
+  as here. An order placed before tax lines were kept has no lines and no `amount`.
 
 `fulfillment.result.details` is the booking's facts:
 

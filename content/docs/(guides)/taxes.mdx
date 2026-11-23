@@ -1,0 +1,159 @@
+---
+title: Taxes
+description: How every price states its taxes, how to show them, and the tax a hosted-site card checkout adds.
+---
+
+Every offer, flight fare option, quote item, order item and checkout item has `taxes` beside its `price`. It states the taxes inside one unit of that price, in one shape for every product.
+
+```json
+"price": { "amount": 642.10, "currency": "USD" },
+"taxes": {
+  "treatment": "included",
+  "amount": { "amount": 41.20, "currency": "USD" },
+  "lines": [
+    {
+      "code": "3", "codeSystem": "ota", "name": "City tax", "kind": "touristTax", "payableAt": "onSite", "per": "perRoomPerNight",
+      "jurisdiction": null, "amount": { "amount": 60.00, "currency": "AED" }, "approxAmount": { "amount": 16.34, "currency": "USD" }
+    }
+  ]
+}
+```
+
+- `taxes` is a top-level key beside `price`, never under `details`. It is always present and never null.
+- It covers one unit of `price`. Quote and order totals, paid extras, nightly prices and booking-terms amounts have no `taxes`.
+- OpenRoam sets every field. Read them as they are; never work out a treatment or an amount yourself.
+
+<Callout title="API reference">
+The copy of the specification behind this site's [API reference](/docs/api-reference) does not list `taxes` yet. Until it is refreshed, this page is the reference for the tax fields.
+</Callout>
+
+## The tax summary
+
+| Field | Type | Meaning |
+|---|---|---|
+| `treatment` | string, always set | How `price` treats tax. See below. |
+| `amount` | `{ amount, currency }` or null | The complete tax paid with one unit of `price`, in `price`'s currency. |
+| `lines` | array, always set | Every tax and fee stated for this price, paid with the booking or on site. For information only. |
+
+### `treatment`
+
+| Value | Meaning |
+|---|---|
+| `included` | Every tax paid with the booking is in `price`. Nothing is added on top. |
+| `addedOnTop` | The seller adds its own tax when the traveller pays. `price` is before that tax. |
+| `notStated` | Nothing is stated about tax. It does not mean there is no tax. |
+| `notApplicable` | Reserved for later use. |
+
+### `amount`
+
+- `amount` is the complete tax, or null. It is never a partial figure, never derived from the lines, and never 0 standing for an unknown tax.
+- It is null whenever the complete amount is not known: nothing states a total, the total would be more than `price`, or `price` is a range.
+- A tax paid on site never counts in it.
+- Never read null as zero.
+
+### `lines`
+
+- Lines are for information only. They may cover only part of the total and may be in other currencies, so never add them up, and never compare their sum with `amount` or `price`.
+- An empty list means no breakdown was given, not that there is no tax.
+
+## Tax lines
+
+| Field | Type | Meaning |
+|---|---|---|
+| `code`, `codeSystem` | string or null | The tax's code and its system: `iata` (airline ticket tax codes), `ota` (OpenTravel fee and tax type codes), `jurisdiction` (a government's own code) or `other`. Both are null when the tax has no code. |
+| `name` | string | A fixed OpenRoam label chosen by `kind` and `code`, such as `Tourist tax`, `Carrier charge` or `Tax or fee`. Show it as it is. |
+| `kind` | string | What the line is. See the groups below. |
+| `payableAt` | string | `prepaid`: paid with the booking, inside `price`. `onSite`: paid at the hotel, rental counter or venue, never inside `price` or `amount`. |
+| `per` | string or null | How the line is levied, for display only: `perRoomPerNight`, `perPersonPerNight`, `perRoomPerStay`, `perPersonPerStay`, `perPassenger`, `perUnit` or `perBooking`. The line's `amount` is always its total for one unit of `price`. |
+| `jurisdiction` | string or null | The ISO 3166 country or subdivision that levies the line, when known. |
+| `amount` | `{ amount, currency }` | The line's amount as stated, in its own currency, never converted. An `onSite` line states what is asked on site. |
+| `approxAmount` | `{ amount, currency }` or null | `amount` restated in `price`'s currency, as an estimate. Null when the currencies are the same or the amount could not be converted. |
+
+`kind` groups:
+
+| Group | Values |
+|---|---|
+| Government taxes | `tax` (no more specific value fits), `vat`, `gst`, `salesTax`, `occupancyTax`, `touristTax` |
+| Airport and security charges | `airportCharge`, `securityCharge` |
+| Charges the airline sets | `carrierCharge`, `fuelSurcharge` |
+| Fees no government sets | `resortFee`, `serviceCharge`, `bookingFee`, `environmentalFee` |
+| Not classified | `unknown`: the line came without a classification. `other`: classified, but no value fits yet |
+
+A deposit is never a tax line.
+
+### New values
+
+`kind`, `codeSystem`, `payableAt` and `per` are open strings, not enums. A new value is not a breaking change, so your code must accept values it does not know:
+
+- Read a `kind` you do not know as `other`, and show `name`.
+- Read a `payableAt` you do not know as outside `price`.
+
+`treatment` is a closed enum, because a new treatment would change what `price` means.
+
+### Real figures
+
+- `amount` and the lines are the real tax figures. They are never scaled to a price.
+- OpenRoam's margin, and yours on your own pages, sit in the rest of the price, never in tax.
+- A line never carries a rate, a percent, a base or a net amount.
+
+## Showing taxes
+
+- With `included` and an `amount`, you can show `price` minus `amount` and `amount` on two lines that add up to `price`. With `included` and a null `amount`, show `price` alone, as including taxes.
+- With `addedOnTop`, show `price` as a price before tax.
+- With `notStated`, show `price` alone and say nothing about tax.
+- Show each `onSite` line apart from the price, with its `name`, its `amount` in its own currency, and its `approxAmount` labelled as approximate. Never add an `onSite` line to `price` or to a total.
+- Show one line per entry, and never merge lines.
+
+## By product
+
+### Airtime, utility, gift cards and eSIMs
+
+They state nothing about tax:
+
+```json
+"taxes": { "treatment": "notStated", "amount": null, "lines": [] }
+```
+
+### Hotels
+
+- `treatment` is `included`: the taxes paid with the booking are in `price`.
+- `amount` is their total when the rate states it complete, and null otherwise.
+- `lines` lists the taxes the rate states one by one. A `prepaid` line is in `price`. An `onSite` line is a tax the guest pays at the hotel, never in `price` or `amount`.
+- A tax paid at the hotel is an `onSite` line, not a surcharge. A fee paid at the hotel that is not stated as a tax, such as a resort fee or a deposit, is a [surcharge](/docs/products/hotels#surcharges).
+- Never fold `onSite` lines into a total for the stay.
+- A location search keeps every line of an offer's `taxes`, taxes paid at the hotel included.
+- An order item's `taxes` are the rate's taxes as bought. An `onSite` line's `approxAmount` is worked out again on every read, in the order's currency.
+
+See [Hotels](/docs/products/hotels) for the full responses.
+
+### Flights
+
+- `treatment` is `included`: a fare's price always includes the airline's taxes.
+- `amount` is the airline's own tax figure for all passengers, converted with the price. It is null when the airline states none, and on a quote item or order item whose `price` also includes a paid extra, because an extra states no tax of its own.
+- `lines` are the airline's taxes by IATA code (`codeSystem: iata`), each `prepaid` with `per` null. A line the airline marks as its own charge, such as a fuel or carrier surcharge, is a `carrierCharge`.
+- Search lists no lines. Fare options, quote items and order items list them when the airline gives them. An order placed before tax lines were kept has none, and no `amount`.
+- No base fare is published. To show the fare and its taxes apart, show `price` minus `amount` as one line and `amount` as another. When `amount` is null, show `price` alone.
+- An order item's `details.priceLines` has no tax line: the `fare` line is the whole fare with its taxes.
+
+See [Flights](/docs/products/flights) for the full responses.
+
+### Checkout items
+
+A checkout item's `taxes` are its product's, as stated when the checkout was created, without lines.
+
+## Checkout tax on hosted sites
+
+A hosted site shows its prices without tax. When a traveller pays by card, the site's checkout can add tax on top of those prices, which OpenRoam charges as the seller. That tax is `checkoutTax`. It is never a product's own tax, which each item states as `taxes`.
+
+The card checkout states:
+
+- `checkoutTax`, `{ amount, included, jurisdiction, label }`. `amount` is the tax added, in the checkout's currency. `included` is `false`, because selling prices never include it. `jurisdiction` and `label` are null for now. When the checkout charges no tax, `checkoutTax` is null, or has an `amount` of 0 when every line was not taxable or taxed at a zero rate.
+- `chargeTotal`, what the card is charged: `sellingTotal` plus `checkoutTax.amount`, or `sellingTotal` alone when `checkoutTax` is null. The checkout states it, so you never add them up yourself.
+
+On the order of a card checkout:
+
+- `payment.amount` includes the checkout tax.
+- `payment.checkoutTax` is the part of `payment.amount` that is that tax. It is already counted in `payment.amount`, so never add it again.
+- `payment.checkoutTax` is null when the checkout stated no tax, and on every other payment, such as a wallet payment.
+
+Your earnings are counted on selling prices: the checkout tax adds nothing to them, and a release or refund takes no tax back from them.

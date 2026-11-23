@@ -99,7 +99,8 @@ complete page.
 ### Location search and `hotelIds` search
 
 A location search keeps pages small: each hotel has one offer (its cheapest rate that matches), offers have empty
-`nightlyPrices` and `surcharges`, and a hotel has no `description` and at most one image. To see every rate of a hotel
+`nightlyPrices` and `surcharges`, and a hotel has no `description` and at most one image. An offer's `taxes` still keep
+every line, taxes paid at the hotel included. To see every rate of a hotel
 with the full detail, search again with that hotel's `id` in `searchCriteria.hotelIds`, using the same stay, rooms,
 market and currency.
 
@@ -124,6 +125,20 @@ after 30 minutes, so do not store it.
           "name": "Deluxe King, Breakfast, Free cancellation",
           "description": null,
           "price": { "amount": 642.10, "currency": "USD" },
+          "taxes": {
+            "treatment": "included",
+            "amount": { "amount": 41.20, "currency": "USD" },
+            "lines": [
+              {
+                "code": null, "codeSystem": null, "name": "Tax or fee", "kind": "unknown", "payableAt": "prepaid", "per": null,
+                "jurisdiction": null, "amount": { "amount": 151.30, "currency": "AED" }, "approxAmount": { "amount": 41.20, "currency": "USD" }
+              },
+              {
+                "code": "3", "codeSystem": "ota", "name": "City tax", "kind": "touristTax", "payableAt": "onSite", "per": "perRoomPerNight",
+                "jurisdiction": null, "amount": { "amount": 60.00, "currency": "AED" }, "approxAmount": { "amount": 16.34, "currency": "USD" }
+              }
+            ]
+          },
           "details": {
             "expiresAt": "2027-02-01T10:30:00Z",
             "rooms": [
@@ -152,7 +167,6 @@ after 30 minutes, so do not store it.
               },
               "changes": { "allowed": true, "fee": null }
             },
-            "taxes": { "included": true, "totalTaxAmount": 41.20, "items": [] },
             "priceIsBinding": true,
             "nightlyPrices": [],
             "surcharges": [],
@@ -188,11 +202,11 @@ The offer fields partners use most:
 |---|---|
 | `publicId` | The offer id you quote and order with, until `details.expiresAt`. It names the rate, not the hotel. |
 | `price` | The price of the whole stay in the search currency, with your pricing rules applied. It is indicative: quote and order price the rate again. |
+| `taxes` | The taxes of `price`. `treatment` is `included`: the taxes paid with the booking are in `price`. `amount` is their complete total, or null when the rate does not state it. `lines` lists each tax, taxes the guest pays at the hotel (`payableAt: onSite`) included. See [Taxes](/docs/taxes). |
 | `details.rooms` | One room per searched room, with `roomGroupKey`, which is equal for every rate of the same physical room. |
 | `details.board` | `code` (`RO`, `BB`, `HB`, `FB`, `AI` or `OTHER`) and `boardType` (`roomOnly`, `breakfast`, `halfBoard`, `fullBoard`, `allInclusive` or `unknown`). |
 | `details.terms` | The [booking terms](#booking-terms): payment, cancellation and changes. |
-| `details.taxes` | Taxes already included in `price`. |
-| `details.surcharges` | Fees outside the room rate. See [Surcharges](#surcharges). |
+| `details.surcharges` | Fees outside the room rate, such as a resort fee or a deposit. A tax paid at the hotel is an `onSite` line of `taxes` instead. See [Surcharges](#surcharges). |
 | `details.minimumSellingPrice` | When present, the lowest price at which you may resell the stay. See below. |
 | `details.amendabilityStatus` | `yes`, `no` or `unknown`: whether the booking can be amended. |
 | `details.guestNameRules` | What the booking accepts as a first and last name, so your form can validate before ordering. |
@@ -276,6 +290,7 @@ Hotel stays have no monetary value, so `inputs.value` is not accepted.
       "quantity": 1,
       "name": "Hotel Example · Deluxe King, Breakfast, Free cancellation",
       "price": { "amount": 648.90, "currency": "USD" },
+      "taxes": { "treatment": "included", "amount": { "amount": 41.64, "currency": "USD" }, "lines": [ { "...": "..." } ] },
       "details": {
         "expiresAt": "2027-02-01T10:42:00Z",
         "availability": "confirmed",
@@ -283,7 +298,7 @@ Hotel stays have no monetary value, so `inputs.value` is not accepted.
         "checkOutDate": "2027-03-13",
         "requestedRooms": [ { "adults": 2, "children": 1, "childrenAges": [7] } ],
         "terms": { "payment": { "...": "..." }, "cancellation": { "...": "..." }, "changes": { "...": "..." } },
-        "rate": { "rooms": [], "board": {}, "taxes": {}, "surcharges": [], "rateConditions": [], "...": "..." }
+        "rate": { "rooms": [], "board": {}, "surcharges": [], "rateConditions": [], "...": "..." }
       }
     }
   ],
@@ -296,6 +311,7 @@ Hotel stays have no monetary value, so `inputs.value` is not accepted.
 - `details.availability` is `confirmed` when the rate can be booked now, or `onRequest` when it can only be held on
   request. An order refuses an `onRequest` rate with `409 / 11003`.
 - `details.terms` are the terms you are buying, stated at the time of the quote on the quoted `price`.
+- `taxes` are the rate's taxes on the quoted `price`, in the same shape as in search. See [Taxes](/docs/taxes).
 - `details.rate` holds the rate in detail. Its `surcharges` list is the binding one.
 - If the rate is no longer sold, the quote answers `409 / 11003`.
 
@@ -365,8 +381,9 @@ whatever the date has `from` set to `0001-01-01T00:00:00Z` and a null clock.
 
 ### Surcharges
 
-`details.surcharges` lists fees outside the room rate, such as a city tax, a resort fee or a deposit. Each entry is
-`{ type, description, price, approxPrice, includedInTotal, payableAt }`.
+`details.surcharges` lists fees outside the room rate, such as a resort fee or a deposit. Each entry is
+`{ type, description, price, approxPrice, includedInTotal, payableAt }`. A tax that the rate states as paid at the
+hotel is not a surcharge: it is an `onSite` line of the offer's or item's `taxes`.
 
 - Never add a surcharge to the offer's `price`. With `includedInTotal: false` the fee is not money OpenRoam charges, and
   with `true` it is already in the price. Most are paid by the guest at the hotel (`payableAt: property`).
@@ -375,6 +392,11 @@ whatever the date has `from` set to `0001-01-01T00:00:00Z` and a null clock.
 - Show one line per entry. Two rooms with the same deposit mean the guest owes it twice.
 - An empty list does not mean the hotel charges nothing: a location search leaves it empty, and the quote returns the
   binding list. Nothing says whether a fee is refundable, so do not promise money back.
+
+Show the `onSite` lines of `taxes` on their own, whatever `surcharges` holds: a rate with only such taxes, and every
+rate of a location search, has an empty `surcharges` list. Treat them as surcharges are treated above: never add one to
+the price or fold it into a total for the stay, keep its own currency, label `approxAmount` as approximate, and show
+one line per entry. See [Taxes](/docs/taxes#hotels).
 
 ## What the order item contains
 
@@ -387,6 +409,7 @@ Read it with [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by
   "orderId": "019a2b5c-4d6a-7c33-9e15-7f2a8b4c6d10",
   "productType": "hotel",
   "price": { "amount": 642.10, "currency": "USD" },
+  "taxes": { "treatment": "included", "amount": { "amount": 41.20, "currency": "USD" }, "lines": [ { "...": "..." } ] },
   "purchasedProduct": {
     "name": "Hotel Example · Deluxe King, Breakfast, Free cancellation",
     "countryCode": "AE",
@@ -402,7 +425,7 @@ Read it with [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by
       "requestedRooms": [ { "adults": 2, "children": 1, "childrenAges": [7] } ],
       "hotel": { "name": "Hotel Example", "starRating": 5, "address": { "...": "..." }, "coordinates": { "...": "..." }, "description": "<p>...</p>", "imageUrls": [], "amenityGroups": [], "contact": null },
       "terms": { "payment": { "...": "..." }, "cancellation": { "...": "..." }, "changes": { "...": "..." } },
-      "rate": { "rooms": [], "board": {}, "taxes": {}, "nightlyPrices": [], "surcharges": [], "amendabilityStatus": "yes", "...": "..." }
+      "rate": { "rooms": [], "board": {}, "nightlyPrices": [], "surcharges": [], "amendabilityStatus": "yes", "...": "..." }
     }
   },
   "fulfillment": {
@@ -444,8 +467,10 @@ Read it with [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by
   example `a***@example.com` and `+34***3456`): show them as returned and do not use them as contact details. The
   `maxPrice` cap is not echoed.
 - `details` holds the stay dates, `requestedRooms`, the `hotel` content as stored with the purchase, the `terms` you
-  bought and the `rate` (rooms, board, taxes, nightly prices, surcharges and so on). `rate.surcharges[].approxPrice`
+  bought and the `rate` (rooms, board, nightly prices, surcharges and so on). `rate.surcharges[].approxPrice`
   is derived again on every read in the order currency, so it moves with exchange rates.
+- The item's `taxes` are the rate's taxes as bought, in the shape of an offer's `taxes`. An `onSite` line's
+  `approxAmount` is derived again on every read, as a surcharge's `approxPrice` is.
 
 `fulfillment.result.details` is the booking's facts:
 

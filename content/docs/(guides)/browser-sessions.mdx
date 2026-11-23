@@ -177,6 +177,7 @@ Under a session, every price is the site's traveller price: the site's price rul
 
 - Each offer's `price`, and a quote's item `price` and `total`, are traveller prices. A price range is priced bound by bound.
 - `value`, what the traveller receives, does not change. `minimumSellingPrice` is never sent.
+- `taxes` are the figures your server reads, never restated at the traveller price. See [Taxes](/docs/taxes).
 - `currency` defaults to the site's default currency.
 - An offer the site's checkout would refuse is left out of lists, and quoting it is `404 / 10004`. A destination, operator, gift card or biller left with no offer is left out of search, and reading it alone is `404 / 10004`.
 - `pagination.currentCount` counts what a page of search holds, and can be less than `limit`. `totalCount` and the page counts stay those of the whole catalog.

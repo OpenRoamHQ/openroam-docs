@@ -57,10 +57,13 @@ An order of another account answers `404 / 10004`, exactly like an unknown id.
 
 `payment.status` is `pending`, `authorized`, `completed`, `failed`, `partiallyRefunded`, `refunded` or `cancelled`. `total` is what was charged, and `refunded` is what completed refunds returned.
 
+On an order a traveller paid by card on one of your hosted sites, `payment.amount` includes any tax the checkout added, and `payment.checkoutTax` states that tax. It is already counted in `payment.amount`, so never add it again. It is null on every other payment. See [Taxes](/docs/taxes#checkout-tax-on-hosted-sites).
+
 ## Order items
 
 Each item carries:
 
+- `taxes`: the taxes inside the item's `price`, as bought. See [Taxes](/docs/taxes).
 - `purchasedProduct`: what was bought, with the inputs you sent. Customer identifiers are masked: phones as `+<country code>***<last 4>`, emails as `a***@domain`, other identifiers as `***<last 4>`.
 - `fulfillment`: `status` (`pending`, `fulfilled` or `rejected`), `result` (only what was delivered, such as a gift card code or a hotel confirmation) and `failure`. While an outcome is being confirmed, a pending item can also carry `progress` with the code `CONFIRMING_OUTCOME`.
 - `actions`: whether you can cancel, amend or update the item now.

@@ -51,6 +51,7 @@ curl "$OPENROAM_URL/v1/esims/search?countryCode=FR&currency=USD&limit=5" \
           "name": "France 5 GB 30 days",
           "description": null,
           "price": { "amount": 9.5, "currency": "USD" },
+          "taxes": { "treatment": "notStated", "amount": null, "lines": [] },
           "requiredInputs": [
             { "name": "isInstant", "type": "boolean", "required": false, "description": "..." }
           ],
@@ -86,7 +87,7 @@ curl -X POST "$OPENROAM_URL/v1/esims/quote" \
 {
   "currency": "USD",
   "items": [
-    { "publicId": "esim_...", "quantity": 1, "name": "France 5 GB 30 days", "price": { "amount": 9.5, "currency": "USD" }, "details": {} }
+    { "publicId": "esim_...", "quantity": 1, "name": "France 5 GB 30 days", "price": { "amount": 9.5, "currency": "USD" }, "taxes": { "treatment": "notStated", "amount": null, "lines": [] }, "details": {} }
   ],
   "total": { "amount": 9.5, "currency": "USD" }
 }
@@ -137,6 +138,7 @@ The response is the order. OpenRoam charged your wallet and is delivering the it
       "orderId": "04b817c4-05d4-4e06-954b-e2470a87b620",
       "productType": "esim",
       "price": { "amount": 9.5, "currency": "USD" },
+      "taxes": { "treatment": "notStated", "amount": null, "lines": [] },
       "purchasedProduct": { "name": "France 5 GB 30 days", "...": "..." },
       "fulfillment": { "status": "pending", "result": null, "failure": null }
     }

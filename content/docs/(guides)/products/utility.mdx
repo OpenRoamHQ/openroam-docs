@@ -73,6 +73,7 @@ curl "https://api.sandbox.openroam.com/v1/utility/search?countryCode=AZ" \
           "description": null,
           "value": { "type": "fixed", "amount": 40, "currency": "AZN" },
           "price": { "amount": 27.5, "currency": "USD" },
+          "taxes": { "treatment": "notStated", "amount": null, "lines": [] },
           "requiredInputs": [
             { "name": "accountNumber", "type": "text", "required": true, "description": "The customer's account or meter number with the biller." }
           ]
@@ -94,6 +95,7 @@ curl "https://api.sandbox.openroam.com/v1/utility/search?countryCode=AZ" \
           "description": null,
           "value": { "type": "range", "min": 20, "max": 200, "step": 0.01, "currency": "AZN" },
           "price": { "min": 14.38, "max": 132.5, "currency": "USD" },
+          "taxes": { "treatment": "notStated", "amount": null, "lines": [] },
           "requiredInputs": [
             { "name": "accountNumber", "type": "text", "required": true, "description": "The customer's account or meter number with the biller." }
           ]
@@ -210,6 +212,7 @@ Quote response:
       "name": "Fixed postpaid 40 AZN",
       "value": { "amount": 40, "currency": "AZN" },
       "price": { "amount": 27.5, "currency": "USD" },
+      "taxes": { "treatment": "notStated", "amount": null, "lines": [] },
       "details": { "deliveryType": "directCredit" }
     },
     {
@@ -218,6 +221,7 @@ Quote response:
       "name": "Range prepaid 50 AZN",
       "value": { "amount": 50, "currency": "AZN" },
       "price": { "amount": 34.06, "currency": "USD" },
+      "taxes": { "treatment": "notStated", "amount": null, "lines": [] },
       "details": { "deliveryType": "token" }
     }
   ],
@@ -263,6 +267,7 @@ A payment that is confirmed without the token it promised stays `pending` until 
   "orderId": "01a14331-d5d2-7a25-9f98-9bbd58e02e05",
   "productType": "utility",
   "price": { "amount": 34.06, "currency": "USD" },
+  "taxes": { "treatment": "notStated", "amount": null, "lines": [] },
   "purchasedProduct": {
     "name": "Range prepaid 50 AZN",
     "countryCode": "AZ",

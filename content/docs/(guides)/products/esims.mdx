@@ -69,6 +69,7 @@ A destination looks like this (shortened):
       "name": "Europe 3 GB 7 days",
       "description": null,
       "price": { "amount": 25.00, "currency": "USD" },
+      "taxes": { "treatment": "notStated", "amount": null, "lines": [] },
       "requiredInputs": [
         {
           "name": "isInstant",
@@ -169,7 +170,8 @@ The quote response:
       "publicId": "esim_k7m2q4t6v3x5z2b4d6f3h5jn2p",
       "quantity": 1,
       "name": "Europe 3 GB 7 days",
-      "price": { "amount": 25.00, "currency": "USD" }
+      "price": { "amount": 25.00, "currency": "USD" },
+      "taxes": { "treatment": "notStated", "amount": null, "lines": [] }
     }
   ],
   "total": { "amount": 25.00, "currency": "USD" }
@@ -238,6 +240,7 @@ An eSIM order item carries `purchasedProduct`, what was bought, and `fulfillment
   "orderId": "01a14329-9cb7-7b0e-9a28-981df5e29f24",
   "productType": "esim",
   "price": { "amount": 25.00, "currency": "USD" },
+  "taxes": { "treatment": "notStated", "amount": null, "lines": [] },
   "purchasedProduct": {
     "name": "Europe 3 GB 7 days",
     "countryCode": null,

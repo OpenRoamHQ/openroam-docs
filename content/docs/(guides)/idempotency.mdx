@@ -56,7 +56,8 @@ A timeout or a `5xx` does not prove that nothing was bought. Repeat with the sam
 | Cancellation confirm, change confirm, update, amendment confirm, manual amendment approve, eSIM provisioning, wallet transfer, email resend | `200` with the result of the first call, as it reads now. Nothing runs again: a resend sends no second email |
 | Cancellation quote | `200` with a fresh quote. The same key and body price the cancellation again |
 | Manual amendment create | `409 / 12000` `IDEMPOTENCY_KEY_ALREADY_USED`. Read the request it made with `GET /v1/order-items/{id}/amendments` |
-| Change request, amendment quote | `409 / 12000` `IDEMPOTENCY_KEY_ALREADY_USED`. A quote or change request that was not kept cannot be read back from the key alone: quote or request again with a new key, or read the change with `GET /v1/order-items/{id}/changes/{changeId}` when you have its id |
+| Amendment quote | `409 / 12000` `IDEMPOTENCY_KEY_ALREADY_USED`. A quote is not kept, so a lost one cannot be read back: request a new quote with a new key |
+| Change request | After a timeout or `5xx`, resend the **same** key and body. Do not mint a new key until you know no change exists: list with [`GET /v1/order-items/{id}/changes`](/docs/api-reference/order-items/list-item-changes) or read [`GET /v1/order-items/{id}/changes/{changeId}`](/docs/api-reference/order-items/get-change) when you have the id. A completed key that cannot return the change is `409 / 12000`; recover from those routes before starting another request |
 
 On every keyed route, a request still running is `409 / 12002` with `Retry-After`, and a changed body is `409 / 12001`.
 

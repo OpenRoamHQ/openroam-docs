@@ -335,10 +335,12 @@ Gift cards use the shared order-item routes, described in [Orders](/docs/orders)
   the gift email again and starts `delivery.status` at `pending` again. `actions.update` is `available` only for a
   delivered, unrefunded card whose codes can be shown and while no gift email is being sent. Otherwise the update
   returns `409 / 18005` with the reason `IN_PROGRESS` or `NOT_AVAILABLE`.
-- **Cancel and amend.** An issued card cannot be taken back or changed. A
+- **Cancel and amend.** An issued card cannot be cancelled or priced-amended. A
   [cancellation](/docs/api-reference/order-items/cancellation) quote or confirm answers `422 / 18000`
-  (`CANCELLATION_NOT_SUPPORTED`), and amending answers `422 / 18002` (`AMENDMENT_NOT_SUPPORTED`). While the card is
-  still pending, cancellation answers `409 / 18001`.
+  (`CANCELLATION_NOT_SUPPORTED`), and amending answers `422 / 18002` (`AMENDMENT_NOT_SUPPORTED`). Changing the
+  recipient or gift message uses update (above), or [`POST /v1/order-items/{id}/changes`](/docs/api-reference/order-items/change)
+  with the same `inputs` when `actions.change` allows. While the card is still pending, cancellation answers
+  `409 / 18001`.
 - **Rejected cards are refunded.** If fulfillment is rejected, the item is refunded in full automatically and the
   [`order-item.refunded`](/docs/api-reference/webhooks/order-item-refunded) webhook reports it. Confirming a
   cancellation with the reason `fulfillmentFailed` returns that refund.

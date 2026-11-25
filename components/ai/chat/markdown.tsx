@@ -2,9 +2,9 @@
 import { CodeBlock, Pre as CodePre } from '../../codeblock';
 import { DynamicCodeBlock } from 'fumadocs-ui/components/dynamic-codeblock';
 import defaultMdxComponents from 'fumadocs-ui/mdx';
-import type { Element, ElementContent, Root } from 'hast';
+import type { Element, ElementContent, Root, RootContent } from 'hast';
 import { type Components, toJsx } from 'fumadocs-core/utils/hast-to-jsx';
-import { type ComponentProps, memo, useState } from 'react';
+import { type ComponentProps, memo, useMemo, useState, type ReactNode } from 'react';
 import { remark } from 'remark';
 import remarkGfm from 'remark-gfm';
 import remarkRehype from 'remark-rehype';
@@ -22,73 +22,47 @@ const components: Partial<Components> = {
 const liveComponents: Partial<Components> = { ...components, pre: LivePre };
 
 /**
- * An answer in Markdown. While `live`, only its last block re-renders, with unclosed syntax completed.
+ * An answer in Markdown. Parses the full answer once so link and footnote definitions
+ * resolve across blocks, then memoizes settled top-level HAST nodes.
  */
 export function Markdown({ text, live }: { text: string; live: boolean }) {
-  const blocks = splitBlocks(text);
+  const source = live ? remend(text, { linkMode: 'text-only' }) : text;
+  const tree = useMemo(() => {
+    const p = live ? streamProcessor : processor;
+    return p.runSync(p.parse(source)) as Root;
+  }, [source, live]);
 
+  const nodes = tree.children;
   return (
     <div className="prose prose-sm prose-no-margin">
-      {blocks.map((block, i) => (
-        <Block
+      {nodes.map((node, i) => (
+        <HastBlock
           key={i}
-          text={live && i === blocks.length - 1 ? remend(block, { linkMode: 'text-only' }) : block}
-          live={live && i === blocks.length - 1}
+          node={node}
+          live={live && i === nodes.length - 1}
+          components={live && i === nodes.length - 1 ? liveComponents : components}
         />
       ))}
     </div>
   );
 }
 
-const Block = memo(function Block({ text, live }: { text: string; live: boolean }) {
-  // only words that stream in fade, a chat from history renders plain text
+const HastBlock = memo(function HastBlock({
+  node,
+  live,
+  components: comps,
+}: {
+  node: RootContent;
+  live: boolean;
+  components: Partial<Components>;
+}) {
+  // only words that stream in fade; a chat from history renders plain text
   const [streamed] = useState(live);
-  const p = streamed ? streamProcessor : processor;
-
-  return toJsx(p.runSync(p.parse(text)), { components: live ? liveComponents : components });
+  const root: Root = { type: 'root', children: [node] };
+  return toJsx(root, {
+    components: streamed && live ? comps : components,
+  }) as ReactNode;
 });
-
-const listItem = /^(?:[-*+]|\d{1,9}[.)])\s/;
-
-/** top-level blocks split at blank lines, a block continues through code fences, indented lines and list items */
-export function splitBlocks(text: string): string[] {
-  const blocks: string[] = [];
-  let block = '';
-  let fence: string | undefined;
-  let blank = false;
-  let inList = false;
-
-  for (const line of text.split('\n')) {
-    if (fence) {
-      block += `\n${line}`;
-      const close = /^ {0,3}(`{3,}|~{3,})\s*$/.exec(line)?.[1];
-      if (close && close[0] === fence[0] && close.length >= fence.length) fence = undefined;
-      continue;
-    }
-
-    if (line.trim().length === 0) {
-      blank = true;
-      continue;
-    }
-
-    const indented = /^\s/.test(line);
-    if (block.length === 0) {
-      block = line;
-    } else if (blank && !indented && !(inList && listItem.test(line))) {
-      blocks.push(block);
-      block = line;
-    } else {
-      block += blank ? `\n\n${line}` : `\n${line}`;
-    }
-
-    if (!indented) inList = listItem.test(line);
-    blank = false;
-    fence = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
-  }
-
-  if (block.length > 0) blocks.push(block);
-  return blocks;
-}
 
 function Pre({ children }: ComponentProps<'pre'>) {
   const code = codeOf(children);

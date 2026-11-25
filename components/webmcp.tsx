@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'fumadocs-core/framework';
 import { fetchClient } from 'fumadocs-core/search/client/fetch';
+import { docsRoute } from '@/lib/shared';
 
 interface ModelContextTool<Input> {
   name: string;
@@ -20,6 +21,22 @@ declare global {
       ) => Promise<void>;
     };
   }
+}
+
+/**
+ * Path for same-origin docs navigation and Markdown reads.
+ * Rejects schemes (`javascript:`), other origins, and non-docs paths.
+ */
+function docsPath(url: string): string {
+  const parsed = new URL(url, window.location.origin);
+  if (parsed.origin !== window.location.origin) {
+    throw new Error(`only same-origin ${docsRoute} pages are allowed`);
+  }
+  const path = parsed.pathname.replace(/\/+$/, '') || '/';
+  if (path !== docsRoute && !path.startsWith(`${docsRoute}/`)) {
+    throw new Error(`only ${docsRoute} pages are allowed`);
+  }
+  return `${path}${parsed.search}${parsed.hash}`;
 }
 
 /** expose the docs to AI agents in the browser */
@@ -48,30 +65,41 @@ export function WebMCP() {
       },
       {
         name: 'read_page',
-        description: 'Read a docs page as Markdown by its URL',
+        description: `Read a same-origin ${docsRoute} page as Markdown by its path or URL`,
         inputSchema: {
           type: 'object',
-          properties: { url: { type: 'string' } },
+          properties: {
+            url: {
+              type: 'string',
+              description: `Path or URL under ${docsRoute}, for example ${docsRoute}/orders`,
+            },
+          },
           required: ['url'],
         },
         async execute({ url }: { url: string }) {
-          // search results have the hash of a heading
-          const res = await fetch(`${url.replace(/[?#].*$/, '')}.md`);
+          const path = docsPath(url).replace(/[?#].*$/, '');
+          const res = await fetch(`${path}.md`);
           if (!res.ok) throw new Error(`page not found: ${url}`);
           return res.text();
         },
       },
       {
         name: 'open_page',
-        description: 'Navigate to a docs page by its URL',
+        description: `Navigate to a same-origin ${docsRoute} page by its path or URL`,
         inputSchema: {
           type: 'object',
-          properties: { url: { type: 'string' } },
+          properties: {
+            url: {
+              type: 'string',
+              description: `Path or URL under ${docsRoute}, for example ${docsRoute}/orders`,
+            },
+          },
           required: ['url'],
         },
         async execute({ url }: { url: string }) {
-          await router.push(url);
-          return `opened ${url}`;
+          const path = docsPath(url);
+          await router.push(path);
+          return `opened ${path}`;
         },
       },
     ];

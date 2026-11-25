@@ -112,12 +112,12 @@ Check the item's `actions` first. Each of `actions.cancellation`, `actions.chang
 
 What each product supports:
 
-| Product | Cancel | Change / amend | Update |
-|---|---|---|---|
-| Airtime, utility, eSIMs | Not after delivery (`422 / 18000`). A rejected item is refunded automatically | no | no |
-| Gift cards | Not after delivery (`422 / 18000`). A rejected item is refunded automatically | no | The gift recipient and message |
-| Hotels | By the cancellation terms of the booking | Changes, amendments, or manual amendments when `actions` allows | no |
-| Flights | By the rules of the fare | Changes or amendments when `actions` allows | no |
+| Product | Cancel | Change | Amend | Update |
+|---|---|---|---|---|
+| Airtime, utility, eSIMs | Not after delivery (`422 / 18000`). A rejected item is refunded automatically | no | no | no |
+| Gift cards | Not after delivery (`422 / 18000`). A rejected item is refunded automatically | Recipient email and gift message when `actions.change` allows (same fields as update) | no | The gift recipient and message |
+| Hotels | By the cancellation terms of the booking | When `actions.change` allows | Amendments or manual amendments when `actions.amendment` allows | no |
+| Flights | By the rules of the fare | When `actions.change` allows | When `actions.amendment` allows | no |
 
 The product guides explain the details: [Gift cards](/docs/products/gift-cards), [Hotels](/docs/products/hotels) and [Flights](/docs/products/flights).
 

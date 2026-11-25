@@ -474,13 +474,15 @@ These calls are shared by every product; see [Orders](/docs/orders). Prefer `act
 they are available.
 
 - **Cancel.** [`POST /v1/order-items/{id}/cancellation`](/docs/api-reference/order-items/cancellation) quotes and
-  confirms. `{ "operation": "quote" }` returns `penaltyAmount`, `cancellationFee`, `refundAmount`, `isRefundable`,
-  `appliedPenalties` and `effectiveCancellationDate` in the order currency and changes nothing.
+  confirms. Both operations need the `manage` permission and an `Idempotency-Key`; a quote and its confirm have
+  different bodies, so they need different keys. `{ "operation": "quote" }` changes nothing and returns those amounts
+  under `quote` (`quote.penaltyAmount`, `quote.cancellationFee`, `quote.refundAmount`, `quote.isRefundable`,
+  `quote.appliedPenalties`, `quote.effectiveCancellationDate`) in the order currency.
   `{ "operation": "confirm", "reason": "requestedByCustomer", "refundAmount": { ... } }` (or `duplicate` /
-  `fraudulent`) needs the `manage` permission and an `Idempotency-Key`, and refunds what the fare's rules and
-  OpenRoam's cancellation fee leave. Send the exact `refundAmount` from the quote; a different amount is
-  `409 / 18008` and nothing is cancelled. The [`order-item.refunded`](/docs/api-reference/webhooks/order-item-refunded)
-  webhook reports the refund. A fee that takes the whole refund still cancels the item with a refund of 0.
+  `fraudulent`) refunds what the fare's rules and OpenRoam's cancellation fee leave. Send the exact
+  `quote.refundAmount` from the quote you accepted; a different amount is `409 / 18008` and nothing is cancelled.
+  The [`order-item.refunded`](/docs/api-reference/webhooks/order-item-refunded) webhook reports the refund. A fee that
+  takes the whole refund still cancels the item with a refund of 0.
 - **Fares that cannot be cancelled.** A non-refundable fare that would refund nothing cannot be cancelled: the quote
   answers `isRefundable: false` and confirm answers `400 / 10001`. A refundable fare can always be cancelled, even when
   nothing comes back. When a cancellation would be refunded as a voucher or airline credit, or its refund has not been

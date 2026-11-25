@@ -20,6 +20,14 @@ interface CustomDocument extends DocumentData {
   content: string;
 }
 
+const MAX_MESSAGES = 24;
+const MAX_OUTPUT_TOKENS = 2048;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX = 20;
+
+/** Per-isolate sliding window. Bounds concurrent abuse on a single instance. */
+const rateBuckets = new Map<string, number[]>();
+
 const searchServer = createSearchServer();
 
 async function createSearchServer() {
@@ -69,6 +77,39 @@ async function chunkedAll<O>(promises: Promise<O>[]): Promise<O[]> {
   return out;
 }
 
+function callerKey(req: Request): string {
+  const forwarded = req.headers.get('x-forwarded-for');
+  if (forwarded) {
+    const first = forwarded.split(',')[0]?.trim();
+    if (first) return first;
+  }
+  return req.headers.get('x-real-ip') ?? 'anonymous';
+}
+
+function takeRateSlot(key: string, now = Date.now()): boolean {
+  const cutoff = now - RATE_LIMIT_WINDOW_MS;
+  const recent = (rateBuckets.get(key) ?? []).filter((t) => t > cutoff);
+  if (recent.length >= RATE_LIMIT_MAX) {
+    rateBuckets.set(key, recent);
+    return false;
+  }
+  recent.push(now);
+  rateBuckets.set(key, recent);
+  return true;
+}
+
+function boundMessages(messages: unknown): ChatUIMessage[] {
+  if (!Array.isArray(messages)) return [];
+  const valid = messages.filter(
+    (m): m is ChatUIMessage =>
+      typeof m === 'object' &&
+      m !== null &&
+      'role' in m &&
+      typeof (m as { role: unknown }).role === 'string',
+  );
+  return valid.slice(-MAX_MESSAGES);
+}
+
 const systemPrompt = [
   'You are an assistant for the OpenRoam Partner API documentation.',
   'Use the `search` tool to retrieve relevant docs before answering when needed.',
@@ -79,17 +120,27 @@ const systemPrompt = [
 ].join('\n');
 
 export async function POST(req: Request) {
-  const reqJson = await req.json();
+  if (!takeRateSlot(callerKey(req))) {
+    return Response.json(
+      { error: 'Too many Ask AI requests. Try again in a minute.' },
+      { status: 429, headers: { 'Retry-After': '60' } },
+    );
+  }
+
+  const reqJson = (await req.json()) as { messages?: unknown };
+  const messages = boundMessages(reqJson.messages);
 
   const result = streamText({
     // Vercel AI Gateway (default global model routing). Local: set AI_GATEWAY_API_KEY.
     model: process.env.AI_GATEWAY_MODEL ?? 'anthropic/claude-sonnet-5.5',
     stopWhen: stepCountIs(5),
+    maxOutputTokens: MAX_OUTPUT_TOKENS,
+    abortSignal: req.signal,
     tools: {
       search: searchTool,
     },
     instructions: systemPrompt,
-    messages: await convertToModelMessages<ChatUIMessage>(reqJson.messages ?? [], {
+    messages: await convertToModelMessages<ChatUIMessage>(messages, {
       convertDataPart(part) {
         if (part.type === 'data-client')
           return {

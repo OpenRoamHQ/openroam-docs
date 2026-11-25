@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/lockup-color-on-dark.svg" />
+    <img alt="OpenRoam" src="public/brand/lockup-ink.svg" width="240" />
+  </picture>
+</p>
+
 # openroam-docs
 
 The OpenRoam Partner API documentation site, planned for docs.openroam.com. It is built with

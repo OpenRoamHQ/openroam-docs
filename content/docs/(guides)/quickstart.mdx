@@ -3,9 +3,9 @@ title: Quickstart
 description: Search, quote and order an eSIM in Sandbox, then follow its delivery.
 ---
 
-This walkthrough buys an eSIM in Sandbox with `curl`. Every product follows the same steps; only the search parameters and the inputs differ.
+This tutorial is your first end-to-end purchase: search for an eSIM in Sandbox, quote it, order it, and read delivery status with `curl`. Other products follow the same steps; only search parameters and inputs change.
 
-You need a Sandbox API key with the `manage` permission (see [Authentication](/docs/authentication)) and a funded Sandbox wallet.
+Before you start: a Sandbox API key with the `manage` permission (see [Authentication](/docs/authentication)) and a funded Sandbox wallet.
 
 ```bash
 export OPENROAM_API_KEY="your Sandbox key"
@@ -167,9 +167,9 @@ curl "$OPENROAM_URL/v1/orders/04b817c4-05d4-4e06-954b-e2470a87b620" \
 </Step>
 </Steps>
 
-## Next steps
+## Where to next
 
-- Read the guide of the product you sell: [eSIMs](/docs/products/esims), [Airtime](/docs/products/airtime), [Utility](/docs/products/utility), [Gift cards](/docs/products/gift-cards), [Hotels](/docs/products/hotels) or [Flights](/docs/products/flights).
-- Handle [errors](/docs/errors) and [webhooks](/docs/webhooks).
-- Learn what happens to an order after purchase in [Orders](/docs/orders).
-- Try other outcomes with the [Sandbox scenario header](/docs/environments#choose-a-fulfillment-outcome).
+- Read the guide for the product you sell: [eSIMs](/docs/products/esims), [Airtime](/docs/products/airtime), [Utility](/docs/products/utility), [Gift cards](/docs/products/gift-cards), [Hotels](/docs/products/hotels) or [Flights](/docs/products/flights).
+- Understand [Orders](/docs/orders), [Errors](/docs/errors) and [Webhooks](/docs/webhooks).
+- Simulate fulfillment outcomes with the [Sandbox scenario header](/docs/environments#choose-a-fulfillment-outcome).
+- Move to Production (Live) when you are ready: [Going live](/docs/environments#going-live).

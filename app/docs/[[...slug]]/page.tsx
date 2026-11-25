@@ -6,7 +6,7 @@ import {
   DocsTitle,
   MarkdownCopyButton,
   ViewOptionsPopover,
-} from 'fumadocs-ui/layouts/docs/page';
+} from 'fumadocs-ui/layouts/glass/page';
 import { notFound } from 'next/navigation';
 import { getMDXComponents } from '@/components/mdx';
 import { OpenAPIPage } from '@/components/api-page';
@@ -23,7 +23,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   // Copy the page as Markdown, or open it in an AI app. The repository is private, so there is
   // no "edit on GitHub" link.
   const pageActions = (
-    <div className="flex flex-row gap-2 items-center border-b pb-6">
+    <div className="flex flex-row items-center gap-2 border-b pb-6">
       <MarkdownCopyButton markdownUrl={markdownUrl} />
       <ViewOptionsPopover markdownUrl={markdownUrl} />
     </div>

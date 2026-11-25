@@ -3,6 +3,8 @@ title: Hotels
 description: Search hotel stays, quote a rate, book it for named guests, and manage cancellations and amendments.
 ---
 
+Book prepaid hotel stays: search by place or hotel id, quote a rate before its `publicId` expires, and order with guest and holder details.
+
 ## What you can sell
 
 Hotel stays, booked and paid in advance. You search a place (or a list of hotels) for dates, rooms and a guest market,
@@ -15,6 +17,8 @@ order envelope are shared by every product:
 [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
 
 ## The flow
+
+Resolve a place if you need to, search stays and rates, quote before the offer expires, then book with guest inputs.
 
 | Step | Route |
 |---|---|
@@ -366,8 +370,8 @@ OpenRoam's fees already included.
   change, or null.
 - The offer's `name` follows the cancellation type: `Free cancellation` only for `fullyRefundable`, `Non-refundable`
   for `nonRefundable`, and no terms part for `partiallyRefundable`.
-- The terms on a booked item never change afterwards, not even when the free window closes. Ask the cancellation
-  preview what cancelling costs now.
+- The terms on a booked item never change afterwards, not even when the free window closes. Quote a cancellation
+  (`operation: "quote"`) to see what cancelling costs now.
 
 ### Times and time zones
 
@@ -453,6 +457,12 @@ Read it with [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by
   "actions": {
     "amendment": { "availability": "available", "reason": null },
     "cancellation": { "availability": "available", "reason": null },
+    "change": {
+      "availability": "available",
+      "reason": null,
+      "requiredInputs": [],
+      "availableInputs": ["checkInDate", "checkOutDate", "holder", "roomGuests"]
+    },
     "update": { "availability": "notAvailable", "reason": null }
   },
   "createdAt": "2027-02-01T10:31:07.214Z",
@@ -487,32 +497,62 @@ without sending that webhook, so read the order again after an amendment.
 
 ## After purchase
 
-These calls are shared by every product; see [Orders](/docs/orders).
+These calls are shared by every product; see [Orders](/docs/orders). Prefer `actions.change` and the changes routes when
+they are available. Priced amendments and manual amendments remain when `actions.amendment` says so.
 
 ### Cancel
 
-1. [`GET /v1/order-items/{id}/cancellation-preview`](/docs/api-reference/order-items/get-cancellation-preview) shows what
-   cancelling now costs. It changes nothing and returns `penaltyAmount`, `cancellationFee`, `refundAmount`,
-   `isRefundable`, `appliedPenalties`, `effectiveCancellationDate` and `checkInDate`. Amounts are measured on what was
-   paid for the item (amendments included), in the order currency. `isRefundable: false` means the penalty alone keeps
-   everything that was paid.
-2. [`POST /v1/order-items/{id}/cancel`](/docs/api-reference/order-items/cancel) cancels the booking and refunds what the
-   penalty and any cancellation fee leave. The body is `{ "reason": "requestedByCustomer" }` (or `duplicate` or
-   `fraudulent`), and it needs the `manage` permission and an `Idempotency-Key`. The money goes back to the wallet that
-   paid, and the [`order-item.refunded`](/docs/api-reference/webhooks/order-item-refunded) webhook reports it.
+[`POST /v1/order-items/{id}/cancellation`](/docs/api-reference/order-items/cancellation) both quotes and confirms. Needs
+the `manage` permission and an `Idempotency-Key` on each call (a quote and its confirm need different keys).
 
-A booking whose penalty keeps everything that was paid is not cancelled: cancel answers `400 / 10001`, and
-`actions.cancellation.availability` is `notAvailable`. The preview and the refund price the cancellation again with the
-band in effect at that moment, so the amount can differ from an earlier preview.
+1. **Quote** — `{ "operation": "quote" }` changes nothing and returns `quote`: `penaltyAmount`, `cancellationFee`,
+   `refundAmount`, `isRefundable`, `appliedPenalties` and `effectiveCancellationDate`. Amounts are measured on what was
+   paid for the item (changes included), in the order currency. `isRefundable: false` means the penalty alone keeps
+   everything that was paid; that is not an error.
+2. **Confirm** — `{ "operation": "confirm", "reason": "requestedByCustomer", "refundAmount": { ... } }` cancels the
+   booking. `reason` may also be `duplicate`, `fraudulent`, or `fulfillmentFailed` (only when fulfillment failed). Send
+   the exact `refundAmount` from the quote you accepted. If the amount would now differ, the call is
+   `409 / 18008` (`CANCELLATION_QUOTE_CHANGED`) and nothing is cancelled—quote again. The money goes back to the wallet
+   that paid, and the [`order-item.refunded`](/docs/api-reference/webhooks/order-item-refunded) webhook reports it.
+
+A booking whose penalty keeps everything that was paid is not cancelled on confirm: confirm answers `400 / 10001`, and
+`actions.cancellation.availability` is `notAvailable`. Confirm prices the cancellation again with the band in effect at
+that moment.
 
 To preview a whole trip, such as a hotel and a flight in one order, use
 [`GET /v1/orders/{id}/cancellation-preview`](/docs/api-reference/orders/get-cancellation-preview). Each item reads
-`previewable` with its preview, or `notCancellable` with a reason, and `totals.isComplete` is `true` only when every
-item can be previewed.
+`previewable` with the same payload as a cancellation quote, or `notCancellable` with a reason, and `totals.isComplete`
+is `true` only when every item can be previewed.
+
+### Change
+
+Where `actions.change.availability` is `available`, use
+[`POST /v1/order-items/{id}/changes`](/docs/api-reference/order-items/change). Send `operation` as `request`,
+`confirm`, `decline` or `cancel`, with an `Idempotency-Key` on each command.
+
+1. **Request** — `{ "operation": "request", "inputs": { ... } }`. Hotel `inputs` may include `checkInDate`,
+   `checkOutDate`, `holder` and `roomGuests` (1-based `roomIndex` and its `guests`). Omitted fields keep their booked
+   value. Read `actions.change.requiredInputs` and `availableInputs` first. An immediate change returns
+   `status: applied`. A priced change returns `awaitingConfirmation` with a quote, or `pendingReview` while a quote is
+   prepared.
+2. **Confirm / decline** — send `changeId` and `quoteId` from the quote you read. Optional `selectedOptionId`,
+   `maxPrice` and `walletId` apply where the quote offers them.
+3. **Cancel** — cancel a manual request before work starts.
+
+Read one change with [`GET /v1/order-items/{id}/changes/{changeId}`](/docs/api-reference/order-items/get-change), list an
+item's changes with [`GET /v1/order-items/{id}/changes`](/docs/api-reference/order-items/list-item-changes), or list
+across your account with [`GET /v1/changes`](/docs/api-reference/order-items/list-partner-changes). Progress is sent by
+[`order-item.change.status`](/docs/api-reference/webhooks/order-item-change-status). A committed change shows in
+`fulfillment.result.details.booking`; read the order after each event.
+
+`amendmentComposition` on the booking still says what can change: guests, rooms, dates and holder. Some bookings of two
+or more rooms can lose a room: send `roomGuests` listing the rooms to keep, as booked. The last room cannot be removed;
+cancel the booking instead. A change the booking does not allow returns `400 / 21114` (rooms and guests) or
+`400 / 21115` (dates and holder).
 
 ### Amend by API
 
-Where a booking can be amended by API (`actions.amendment.availability` is `available`):
+Where a booking can still be amended by the older priced routes (`actions.amendment.availability` is `available`):
 
 1. [`POST /v1/order-items/{id}/amendments/quote`](/docs/api-reference/order-items/quote-amendment) takes
    `{ "attributes": { ... } }` with the changes you want and returns `amendmentRequestId`, `expiresAt` and `options`,
@@ -528,15 +568,11 @@ part it removes. Only one amendment runs at a time: a confirm answers `409` whil
 amendments with [`GET /v1/order-items/{id}/amendments`](/docs/api-reference/order-items/get-amendments), or across
 items with [`GET /v1/amendments`](/docs/api-reference/order-items/list-partner-amendments).
 
-`amendmentComposition` on the booking says what can change: guests, rooms, dates and holder. Some bookings of two
-or more rooms can lose a room: send `attributes.roomGuests` listing the rooms to keep, as booked. The last room cannot be
-removed; cancel the booking instead. A change the booking does not allow returns `400 / 21114` (rooms and guests) or
-`400 / 21115` (dates and holder).
-
 ### Manual amendments
 
-When a booking cannot be changed by API, `actions.amendment.availability` reads `manualReview` and the quote answers
-`409 / 18003` with the reason `MANUAL_REVIEW`. Changes then go through a manual amendment, which OpenRoam quotes.
+When a booking cannot be changed by the priced amendment routes, `actions.amendment.availability` reads `manualReview`
+and the amendment quote answers `409 / 18003` with the reason `MANUAL_REVIEW`. Prefer the changes route when
+`actions.change` is available; otherwise use a manual amendment, which OpenRoam quotes.
 
 | Step | Route |
 |---|---|
@@ -550,11 +586,6 @@ Read an amendment and its quoted amounts with `GET /v1/order-items/{id}/amendmen
 `checkOutDate`, a `holder`, and `roomGuests` with a 1-based `roomIndex` and its `guests`. Anything you leave out keeps
 its booked value. The holder's `email` and `phone` are masked on reads: send one back as returned, or empty, to keep
 the booked one. Any other masked value is refused with `400 / 10001`.
-
-Progress is sent by the [`order-item.manual-amendment.status`](/docs/api-reference/webhooks/order-item-manual-amendment-status)
-webhook. Its `data` carries `orderId`, `orderItemId`, `amendmentId`, `status`, `actionRequired`, `amountToPay`,
-`amountToRefund` and `currencyCode`. `status` is `quoted` (with `actionRequired: true`, so you can approve or decline),
-`completed`, `failed` or `cancelled`. Read the order again after each event.
 
 Manual amendments, like any amendment, need hotels to be enabled for your account. Approving a quote with a wallet
 balance that is too low returns `400 / 21107`: fund the wallet and approve again.
@@ -571,7 +602,7 @@ replacement map, and replace your previous map instead of appending to it.
 
 ## Testing in Sandbox
 
-Sandbox supports hotels. It uses the same routes, validation, pricing and webhooks as production with a synthetic
+Sandbox supports hotels. It uses the same routes, validation, pricing and webhooks as Production (Live) with a synthetic
 catalog and test wallet funds; see [Environments](/docs/environments). Search issues fresh, stay-specific offers each
 time, and availability does not run out.
 
@@ -599,8 +630,8 @@ Baku walkthrough: search `GYD` with `guestNationality` `AZ`, `currency` `USD`, f
 
 Ways to exercise the edge cases:
 
-- Book the half-board rate with check-in two UTC days away to enter the 25% band right away, then check
-  `GET /v1/order-items/{id}/cancellation-preview`.
+- Book the half-board rate with check-in two UTC days away to enter the 25% band right away, then quote a cancellation
+  with `{ "operation": "quote" }` on `POST /v1/order-items/{id}/cancellation`.
 - Send an `inputs.maxPrice` one minor unit below the quoted price to get `409 / 11002`.
 - Reuse an offer after its `details.expiresAt` to see an expired offer, then search again for a fresh one.
 - Sandbox Baku Guesthouse has a half-board Family room whose quote returns `availability: "onRequest"`; ordering it
@@ -624,8 +655,8 @@ before a progress message appears, and completion is seen on the next reconcilia
 guaranteed delay. Even with `success`, a booking takes from about 20 to 60 seconds to confirm, so read the order again
 or wait for the webhook.
 
-A rejected booking is refunded automatically, and cancelling with the reason `fulfillmentFailed` returns that refund.
-Use the same cancel route to cancel a refundable confirmed booking.
+A rejected booking is refunded automatically, and confirming a cancellation with the reason `fulfillmentFailed` returns
+that refund. Use the same cancellation route to cancel a refundable confirmed booking.
 
 ## Errors to handle
 
@@ -661,7 +692,8 @@ support.
 | `400 / 21114`, `400 / 21115` | `HOTEL_AMENDMENT_GUEST_COMPOSITION_CHANGE_UNSUPPORTED`, `HOTEL_AMENDMENT_CHANGE_UNSUPPORTED` | The room or guest change (21114), or the date or holder change (21115), is not supported for this booking. Check `amendmentComposition`. |
 | `400 / 21108`, `409 / 21109` | `HOTEL_AMENDMENT_SETTLEMENT_FAILED`, `HOTEL_AMENDMENT_SETTLEMENT_CONFLICT` | The settlement could not be completed. Do not retry automatically: reload the amendment and contact support. |
 | `409 / 18003` | `MANUAL_REVIEW`, `IN_PROGRESS` or `NOT_AVAILABLE` | An amendment cannot be quoted or confirmed now. `MANUAL_REVIEW` points to manual amendments. |
-| `422 / 18004` | none | `update` is not supported for hotel bookings. Use amendments. |
+| `409 / 18008` | `CANCELLATION_QUOTE_CHANGED` | The refund amount no longer matches the quote. Quote again, then confirm with the new `refundAmount`. |
+| `422 / 18004` | none | `update` is not supported for hotel bookings. Use changes or amendments. |
 
 Browse routes reject any unknown query parameter with `400 / 10001` and the reason `UNSUPPORTED_FIELD`. A failing quote
 or order creates and charges nothing.

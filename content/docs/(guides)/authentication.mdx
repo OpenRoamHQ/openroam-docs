@@ -3,7 +3,7 @@ title: Authentication
 description: Authenticate every request with a partner API key in the X-Partner-Key header.
 ---
 
-Every Partner API request carries your API key in the `X-Partner-Key` header.
+Authenticate every Partner API call with your API key in the `X-Partner-Key` header. Requests without a valid key are refused before any business logic runs.
 
 ```bash
 curl https://api.sandbox.openroam.com/v1/account/services \
@@ -12,7 +12,7 @@ curl https://api.sandbox.openroam.com/v1/account/services \
 
 ## Get a key
 
-Create API keys in the OpenRoam partner dashboard of the environment you want to call. A key belongs to the environment that issued it: a Sandbox key works only on the Sandbox host, and a Production key only on the Production host. See [Environments](/docs/environments).
+Create API keys in the OpenRoam partner dashboard of the environment you want to call. A key belongs to the environment that issued it: a Sandbox key works only on the Sandbox host, and a Production key only on the Production (Live) host. See [Environments](/docs/environments).
 
 Treat a key like a password:
 
@@ -63,3 +63,9 @@ New accounts get eSIMs, gift cards, utility and airtime. OpenRoam enables hotels
 | 403 | `10003` `FORBIDDEN` | The key lacks the permission, or the product is not enabled for the account |
 
 See [Errors](/docs/errors) for the error body.
+
+## Where to next
+
+- Match each key to the right host in [Environments](/docs/environments).
+- Run the [Quickstart](/docs/quickstart) with a Sandbox key.
+- Expose catalog and prices in a browser with [Browser sessions](/docs/browser-sessions).

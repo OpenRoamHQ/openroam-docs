@@ -1,7 +1,11 @@
 ---
-title: Utility bill payments
+title: Utility
 description: Pay electricity, water, gas, internet and other bills, or buy prepaid tokens and PINs, for billers in many countries.
 ---
+
+Pay or recharge utility bills: search billers by country, quote and order with the account details each offer needs, then read a token or direct-credit confirmation on the order item.
+
+This page covers utility-specific routes and fields. Authentication, environments, idempotency, errors, webhooks and the order envelope are shared by every product: [Quickstart](/docs/quickstart), [Authentication](/docs/authentication), [Environments](/docs/environments), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
 
 ## What you can sell
 
@@ -15,6 +19,8 @@ A biller sells fixed amounts, a range of amounts, or both. Two kinds of delivery
 OpenRoam sells ranged and fixed bill payments and recharges with the inputs listed on each offer. Each item pays one bill, so `quantity` is always 1. To pay the same biller twice, send two items.
 
 ## The flow
+
+Search billers, quote the payment, then order with an `Idempotency-Key`.
 
 <Steps>
 <Step>
@@ -310,11 +316,11 @@ A payment that is confirmed without the token it promised stays `pending` until 
 
 `fulfillment.status` stays `pending` until the payment is confirmed and, for a `token` biller, the token is known. Read the order with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id). The [`order.fulfillment.updated` webhook](/docs/api-reference/webhooks/order-fulfillment-updated) carries the same `result`. See [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
 
-A bill payment cannot be taken back or changed. Once delivered, cancel and its preview answer `422 / 18000`, amendments `422 / 18002` and update `422 / 18004`. While the payment is pending, cancel answers `409 / 18001`. A rejected payment is refunded in full automatically and reported by the `order-item.refunded` webhook. A reversal after delivery does not credit your wallet by itself.
+A bill payment cannot be taken back or changed. Once delivered, a cancellation quote or confirm answers `422 / 18000`, amendments `422 / 18002` and update `422 / 18004`. While the payment is pending, cancellation answers `409 / 18001`. A rejected payment is refunded in full automatically and reported by the `order-item.refunded` webhook. A reversal after delivery does not credit your wallet by itself.
 
 ## Testing in Sandbox
 
-Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, validation, pricing, wallet payment and webhooks behave as in production. The catalog and outcomes are synthetic, and no real account lookup or payment happens.
+Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, validation, pricing, wallet payment and webhooks behave as in Production (Live). The catalog and outcomes are synthetic, and no real account lookup or payment happens.
 
 ### Scenarios
 

@@ -75,12 +75,27 @@ content/docs/
   `Accept: text/markdown`. `/llms.txt` lists the pages and `/llms-full.txt` holds them all.
 - `/sitemap.xml`, `/robots.txt` and an Open Graph image per page are generated.
 
+### AI (Fumadocs)
+
+| Feature | What it does |
+|---|---|
+| llms.txt / `.md` / Accept negotiation | Docs as Markdown for agents; page actions copy Markdown or open in AI apps |
+| Ask AI | In-docs chat at `/api/chat` (Glass layout). Uses Vercel AI Gateway; set `AI_GATEWAY_API_KEY` in `.env.local` (see `.env.example`) |
+| MCP | Streamable HTTP MCP at `/api/mcp` (`list_pages`, `get_page`, `search`) for editors and agents |
+| WebMCP | Browser tools (`search_docs`, `read_page`, `open_page`); Chrome flag `#enable-webmcp-testing` |
+
+This is separate from the Partner API MCP product documented under [MCP server](/docs/mcp).
+
 | Path | Responsibility |
 |---|---|
 | `lib/source.ts` | Content loader: MDX pages, generated API pages, the llms output |
 | `lib/openapi.ts` | Reads the specification and sets the servers shown |
 | `lib/openapi-markdown.ts` | Markdown copies of API pages for `.md` and the llms files |
 | `components/api-page.tsx` | The API page renderer (code samples on, playground off) |
+| `components/ai/` | Ask AI chat UI and Glass layout wrapper |
+| `components/webmcp.tsx` | WebMCP tools for browser agents |
+| `app/api/chat` | Ask AI route (AI Gateway + docs search tool) |
+| `app/api/mcp` | Docs MCP server |
 | `app/theme.css` | OpenRoam colour tokens, light and dark |
 | `lib/shared.ts` | Site name, URL, environments, routes |
 
@@ -91,6 +106,9 @@ preset. The values are copied from the `@openroam/tokens` package in `openroam-u
 (`packages/tokens/src/source.ts`): the ink, paper and lime palette, lime as the accent in dark mode and
 ink as the primary in light mode. Change them there first, then copy them here. Fonts are Geist, Geist
 Mono and Familjen Grotesk, self-hosted through Fontsource.
+
+The site defaults to dark mode. Docs use the Fumadocs Glass layout. Brand lockups, symbols and hero
+gradients live in `public/brand/` (sourced from the OpenRoam media pack).
 
 ## Words partners must not see
 

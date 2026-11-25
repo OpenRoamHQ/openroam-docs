@@ -1,9 +1,9 @@
 ---
 title: Webhooks
-description: Receive signed events when orders are delivered, refunded or amended, and when eSIMs change.
+description: Receive signed events when orders are delivered, refunded or changed, and when eSIMs update.
 ---
 
-OpenRoam sends events to an HTTPS endpoint you register in the partner dashboard. Each environment has its own webhooks and signing secrets. When you create a webhook you choose its events; for `order.fulfillment.updated` you can also choose the order origins it receives (`api`, `dashboard`, or both).
+Register an HTTPS endpoint in the partner dashboard to receive signed JSON events when orders, refunds, item changes, eSIMs or wallet balances update. Sandbox and Production (Live) each have separate webhooks and signing secrets. When you create a webhook you choose its events; for `order.fulfillment.updated` you can also filter by order origin (`api`, `dashboard`, or both).
 
 ## Events
 
@@ -11,7 +11,7 @@ OpenRoam sends events to an HTTPS endpoint you register in the partner dashboard
 |---|---|
 | [`order.fulfillment.updated`](/docs/api-reference/webhooks/order-fulfillment-updated) | An order's delivery changes: items delivered or rejected, a later result, a confirmed cancellation of a delivered item, or the order reaching `partiallyRefunded` or `refunded` |
 | [`order-item.refunded`](/docs/api-reference/webhooks/order-item-refunded) | A refund of an item progresses or completes, including the automatic refund of a rejected item |
-| [`order-item.manual-amendment.status`](/docs/api-reference/webhooks/order-item-manual-amendment-status) | A hotel manual amendment changes status, including when it needs your action |
+| [`order-item.change.status`](/docs/api-reference/webhooks/order-item-change-status) | An order item change was recorded or moved to a new status (including when a quote needs your action) |
 | [`esim.profileStatus.updated`](/docs/api-reference/webhooks/esim-profile-status-updated) | An eSIM's profile status changes, for example when it is installed |
 | [`esim.usage.updated`](/docs/api-reference/webhooks/esim-usage-updated) | An eSIM's data usage crosses a threshold |
 | [`partner.balance.low`](/docs/api-reference/webhooks/partner-balance-low) | A wallet balance falls into a lower configured threshold band |
@@ -120,4 +120,10 @@ From the dashboard you can send a test event to a webhook. It arrives like a rea
 
 ## Events and the order read
 
-An event is a snapshot of the moment it was sent. The order read always returns the current state, so read the order when you need the full picture. Refunds and amendments have their own events and do not change `fulfillmentVersion`, with two exceptions: the confirmed cancellation of a delivered item, and the completed refund that moves the order to `partiallyRefunded` or `refunded`. Both also send `order.fulfillment.updated`.
+An event is a snapshot of the moment it was sent. The order read always returns the current state, so read the order when you need the full picture. Refunds and item changes have their own events and do not change `fulfillmentVersion`, with two exceptions: the confirmed cancellation of a delivered item, and the completed refund that moves the order to `partiallyRefunded` or `refunded`. Both also send `order.fulfillment.updated`.
+
+## Where to next
+
+- Follow delivery in code: [Orders](/docs/orders) and the [Quickstart](/docs/quickstart).
+- Register Production endpoints when you go live: [Going live](/docs/environments#going-live).
+- Verify helpers in [SDKs](/docs/sdks).

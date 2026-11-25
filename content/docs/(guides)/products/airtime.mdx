@@ -3,6 +3,10 @@ title: Airtime
 description: Top up mobile numbers in many countries with fixed or range-priced airtime offers, from number lookup to delivered value.
 ---
 
+Top up a mobile number: let OpenRoam detect the operator from the number, or let the customer pick one, then quote and order.
+
+This page covers airtime-specific routes and fields. Authentication, environments, idempotency, errors, webhooks and the order envelope are shared by every product: [Quickstart](/docs/quickstart), [Authentication](/docs/authentication), [Environments](/docs/environments), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
+
 ## What you can sell
 
 Airtime is a mobile top-up for one phone number. An operator is one mobile operator in one country, and it lists offers:
@@ -14,7 +18,7 @@ Each item tops up one number once, so `quantity` is always 1. Prices are in your
 
 ## The flow
 
-There are two ways to find an offer. Both end in the same quote and order.
+There are two ways to find an offer; both end in the same quote and order.
 
 **Detected flow.** Give OpenRoam the recipient's number, and it finds the operator and its offers.
 
@@ -299,11 +303,11 @@ An airtime item carries `purchasedProduct`, what was bought, and `fulfillment.re
 
 Read the order with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id). The [`order.fulfillment.updated` webhook](/docs/api-reference/webhooks/order-fulfillment-updated) carries the same `result`. See [Webhooks](/docs/webhooks).
 
-A delivered top-up cannot be cancelled, amended or updated. Cancel and its preview answer `422 / 18000`, amendments `422 / 18002` and update `422 / 18004`. While the top-up is pending, cancel answers `409 / 18001`. A rejected top-up is refunded in full automatically and reported by the `order-item.refunded` webhook. See [Orders](/docs/orders).
+A delivered top-up cannot be cancelled, amended or updated. A cancellation quote or confirm answers `422 / 18000`, amendments `422 / 18002` and update `422 / 18004`. While the top-up is pending, cancellation answers `409 / 18001`. A rejected top-up is refunded in full automatically and reported by the `order-item.refunded` webhook. See [Orders](/docs/orders).
 
 ## Testing in Sandbox
 
-Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, validation, pricing, wallet payment and webhooks behave as in production, and the catalog and outcomes are synthetic.
+Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, validation, pricing, wallet payment and webhooks behave as in Production (Live), and the catalog and outcomes are synthetic.
 
 ### Scenarios
 

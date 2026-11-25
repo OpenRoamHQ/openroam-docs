@@ -13,6 +13,7 @@ import {
   Webhook,
   type LucideIcon,
 } from 'lucide-react';
+import { HomeSteps } from '@/components/home-steps';
 import { appDescription } from '@/lib/shared';
 
 const startHere = [
@@ -284,9 +285,9 @@ export default function HomePage() {
             <p className="home-muted mt-2 text-sm">Search, quote, then order. One model across the catalogue.</p>
           </div>
 
-          <ol className="grid gap-3 md:grid-cols-3">
+          <HomeSteps>
             {steps.map((step) => (
-              <li key={step.title}>
+              <li key={step.title} className="home-step">
                 <Link href={step.href} className="home-card group">
                   <span className="flex items-start justify-between gap-3">
                     <span className="home-kicker font-mono text-[11px] tracking-[0.14em]">{step.label}</span>
@@ -297,7 +298,7 @@ export default function HomePage() {
                 </Link>
               </li>
             ))}
-          </ol>
+          </HomeSteps>
 
           <div className="mt-12 flex flex-wrap items-center gap-3">
             <Link href="/docs/quickstart" className="home-btn-primary">

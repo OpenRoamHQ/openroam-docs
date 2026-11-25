@@ -28,8 +28,25 @@ export const metadata: Metadata = {
   description: appDescription,
   metadataBase: new URL(siteUrl),
   icons: {
-    icon: [{ url: '/brand/symbol-lime.svg', type: 'image/svg+xml' }],
-    apple: [{ url: '/brand/app-icon-lime.svg' }],
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/brand/symbol-lime.svg', type: 'image/svg+xml' },
+    ],
+    apple: [
+      { url: '/brand/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+      { url: '/brand/app-icon-lime.svg', type: 'image/svg+xml' },
+    ],
+  },
+  openGraph: {
+    title: appName,
+    description: appDescription,
+    images: [{ url: '/og' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: appName,
+    description: appDescription,
+    images: ['/og'],
   },
 };
 

@@ -1,6 +1,7 @@
 import { source } from '@/lib/source';
 import { notFound } from 'next/navigation';
 import { generateOGImage } from 'fumadocs-ui/og';
+import { getOgBrandIcon } from '@/lib/og-brand';
 import { appName, getPageImageUrl } from '@/lib/shared';
 
 export const revalidate = false;
@@ -17,6 +18,7 @@ export async function GET(_req: Request, { params }: RouteContext<'/og/docs/[...
     // The OpenRoam lime.
     primaryColor: 'rgba(198, 242, 78, 0.35)',
     primaryTextColor: 'rgb(198, 242, 78)',
+    icon: await getOgBrandIcon(),
   });
 }
 

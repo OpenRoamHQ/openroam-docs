@@ -227,9 +227,11 @@ export default function HomePage() {
                     <span className="home-path-icon" aria-hidden>
                       <Icon className="size-4" strokeWidth={1.75} />
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center justify-between gap-2">
-                        <span className="font-heading text-[13px] font-medium tracking-tight">{dest.title}</span>
+                    <span className="min-w-0 flex-1 overflow-hidden">
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <span className="font-heading min-w-0 flex-1 truncate text-[13px] font-medium tracking-tight">
+                          {dest.title}
+                        </span>
                         <PathArrow />
                       </span>
                       <span className="home-muted mt-0.5 block text-xs leading-snug text-pretty">

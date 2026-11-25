@@ -1,9 +1,20 @@
 ---
 title: Introduction
-description: One API to sell eSIMs, airtime, bill payments, gift cards, hotels and flights.
+description: Sell travel and digital products through one Partner API integration.
 ---
 
-The OpenRoam Partner API lets you sell travel and digital products to your own customers through one integration. Every product follows the same three steps, uses the same order, the same errors and the same webhooks, so once you have integrated one product the others work the same way.
+Use the OpenRoam Partner API to sell eSIMs, airtime, utility bills, gift cards, hotels and flights to your customers. Every product uses the same search → quote → order flow, the same order shape, errors and webhooks—so learning one product covers the rest.
+
+## Popular
+
+<Cards>
+  <Card title="Quickstart" href="/docs/quickstart" description="Search, quote and order an eSIM in Sandbox, then follow its delivery." />
+  <Card title="Authentication" href="/docs/authentication" description="Send your partner key on every request." />
+  <Card title="API reference" href="/docs/api-reference" description="Every operation, generated from the OpenAPI specification." />
+  <Card title="MCP server" href="/docs/mcp" description="Connect an AI agent to the Partner API." />
+</Cards>
+
+## Products
 
 | Product | What your customer gets |
 |---|---|
@@ -35,7 +46,7 @@ Send the offer with the customer's inputs to the product's `quote` route. The qu
 
 ### Order
 
-Send the quoted body to the product's `order` route (or to `POST /v1/orders` to mix products in one order) with an `Idempotency-Key`, each item's `publicId` set to the one the quote returned: for hotels, flights and gift cards it can differ from the one you searched with. OpenRoam charges your wallet and delivers the product. You follow delivery with the order read or with the `order.fulfillment.updated` webhook.
+Send the quoted body to the product's `order` route—or to `POST /v1/orders` to mix products in one order—with an `Idempotency-Key`. Set each item's `publicId` to the value the quote returned (for hotels, flights and gift cards it may differ from search). OpenRoam charges your wallet and delivers the product. Track delivery with an order read or the `order.fulfillment.updated` webhook.
 
 </Step>
 </Steps>
@@ -53,8 +64,10 @@ Send the quoted body to the product's `order` route (or to `POST /v1/orders` to 
 ## Where to next
 
 - Make your first purchase in Sandbox with the [Quickstart](/docs/quickstart).
+- Set up [Authentication](/docs/authentication) and pick a host in [Environments](/docs/environments).
+- Learn [Orders](/docs/orders), [Idempotency](/docs/idempotency), [Errors](/docs/errors) and [Webhooks](/docs/webhooks).
 - Browse every operation in the [API reference](/docs/api-reference).
-- Use an official client library from [SDKs](/docs/sdks), or connect an AI agent with the [MCP server](/docs/mcp).
+- Use an official client from [SDKs](/docs/sdks), or connect an AI agent with the [MCP server](/docs/mcp).
 
 <Callout title="For AI agents">
 This site is also available as Markdown: [`/llms.txt`](/llms.txt) lists every page, [`/llms-full.txt`](/llms-full.txt) holds all of them, and each page has a Markdown copy at its URL plus `.md`. The OpenAPI specification is at [`/openapi.json`](/openapi.json).

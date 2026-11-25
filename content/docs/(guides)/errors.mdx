@@ -3,7 +3,7 @@ title: Errors
 description: The error body, the shared error codes and how to handle each one.
 ---
 
-Every error response has the same JSON body. The HTTP status and the application `code` are different values: a missing key is HTTP `401` with `code` `10002`.
+When a Partner API request fails, the JSON body always has the same fields. Branch on `code`, not on `message`. HTTP status and `code` are separate—a missing key is HTTP `401` with `code` `10002`.
 
 ```json
 {
@@ -83,12 +83,13 @@ A `5xx` or a timeout does not prove that a purchase did not happen. Before buyin
 |---|---|---|---|
 | 18000 | `CANCELLATION_NOT_SUPPORTED` | 422 | This kind of item can never be cancelled once delivered (airtime, utility, gift cards, eSIMs). Do not retry |
 | 18001 | `CANCELLATION_NOT_AVAILABLE` | 409 | Not now: `details[0].reason` is `IN_PROGRESS`, `MANUAL_REVIEW` or `NOT_AVAILABLE` |
-| 18002 | `AMENDMENT_NOT_SUPPORTED` | 422 | This kind of item cannot be changed |
+| 18002 | `AMENDMENT_NOT_SUPPORTED` | 422 | This kind of item cannot be changed through amendments |
 | 18003 | `AMENDMENT_NOT_AVAILABLE` | 409 | Not now. `MANUAL_REVIEW` points to the manual amendment routes |
 | 18004 | `UPDATE_NOT_SUPPORTED` | 422 | This kind of item cannot be updated. Do not retry |
 | 18005 | `UPDATE_NOT_AVAILABLE` | 409 | Not now; same reasons as above |
 | 18006 | `EMAIL_NOT_SUPPORTED` | 422 | The order has no traveller email. Do not retry |
 | 18007 | `EMAIL_NOT_AVAILABLE` | 409 | The email cannot be sent as the order reads now; `details[0].reason` says why |
+| 18008 | `CANCELLATION_QUOTE_CHANGED` | 409 | The refund amount no longer matches the quote you accepted. Quote again, then confirm with the new `refundAmount` |
 
 Read an item's `actions` before you call these routes: each action states its `availability` and `reason`. See [Orders](/docs/orders).
 
@@ -112,3 +113,9 @@ An order read can answer `200` and still report a failure inside it. These are n
 | 16000 | `PAYMENT_FAILED` | `payment.failure`: the payment of a dashboard order failed |
 
 A nested failure is `{ code, name, message }`, with no HTTP status and no `requestId`.
+
+## Where to next
+
+- Retry purchases without duplicates: [Idempotency](/docs/idempotency).
+- Check key and product access: [Authentication](/docs/authentication).
+- Read fulfillment failures on the order: [Orders](/docs/orders).

@@ -3,6 +3,8 @@ title: Flights
 description: Search itineraries and fares, quote with seats and bags, book for named passengers, and manage the booking after purchase.
 ---
 
+Book flight tickets: search a trip and fares, quote with optional seats and paid extras, then order for named passengers before the fare expires.
+
 ## What you can sell
 
 Flight tickets for one-way, return and multi-city trips. You search a trip for a set of passengers, get itineraries with
@@ -19,11 +21,13 @@ Flights are not available in Sandbox yet. Sandbox supports airtime, eSIM, gift c
 [Testing in Sandbox](#testing-in-sandbox).
 
 The examples on this page send to `$OPENROAM_URL` with `$OPENROAM_API_KEY`: set them to the base URL and key of an
-environment where flights are enabled for your account (see [Environments](/docs/environments)). In Production, an
+environment where flights are enabled for your account (see [Environments](/docs/environments)). In Production (Live), an
 order is a real booking for named passengers, charged to your wallet.
 </Callout>
 
 ## The flow
+
+Search itineraries and fares, optionally read the seat map, quote with extras, then book before `details.expiresAt`.
 
 | Step | Route |
 |---|---|
@@ -325,7 +329,7 @@ while the fare costs more.
 
 ### Place the order
 
-In Production this books the flight and charges your wallet.
+In Production (Live) this books the flight and charges your wallet.
 
 ```bash
 curl -X POST "$OPENROAM_URL/v1/flights/order" \
@@ -422,6 +426,12 @@ Read it with [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by
   "actions": {
     "amendment": { "availability": "available", "reason": null },
     "cancellation": { "availability": "available", "reason": null },
+    "change": {
+      "availability": "available",
+      "reason": null,
+      "requiredInputs": ["requestedSlices"],
+      "availableInputs": ["requestedSlices", "cabinClass", "selectedOptionId"]
+    },
     "update": { "availability": "notAvailable", "reason": null }
   },
   "createdAt": "2027-02-01T10:31:07.214Z",
@@ -454,38 +464,47 @@ extras booked now. Show "your trip" from `booking`, and what was paid for from `
 keeps no identity documents, so each passenger in `booking` has an empty `identityDocuments`. Changes the airline makes to
 the schedule by itself are not processed yet.
 
-The `order.fulfillment.updated` webhook is sent when the item's fulfillment changes. An amendment sends no webhook, so
-read the order to see the changed `booking`.
+The `order.fulfillment.updated` webhook is sent when the item's fulfillment changes. A priced amendment sends no
+fulfillment webhook; item changes send [`order-item.change.status`](/docs/api-reference/webhooks/order-item-change-status).
+Read the order to see the changed `booking`.
 
 ## After purchase
 
-These calls are shared by every product; see [Orders](/docs/orders).
+These calls are shared by every product; see [Orders](/docs/orders). Prefer `actions.change` and the changes routes when
+they are available.
 
-- **Cancellation preview.** [`GET /v1/order-items/{id}/cancellation-preview`](/docs/api-reference/order-items/get-cancellation-preview)
-  returns `penaltyAmount`, `cancellationFee`, `refundAmount`, `isRefundable`, `appliedPenalties` and `checkInDate`
-  (always null for a flight, which has no check-in), in the order currency. It changes nothing.
-- **Cancel.** [`POST /v1/order-items/{id}/cancel`](/docs/api-reference/order-items/cancel) takes
-  `{ "reason": "requestedByCustomer" }` (or `duplicate` or `fraudulent`), needs the `manage` permission and an
-  `Idempotency-Key`, and refunds what the fare's rules and OpenRoam's cancellation fee leave. The
-  [`order-item.refunded`](/docs/api-reference/webhooks/order-item-refunded) webhook reports the refund. A fee that takes
-  the whole refund still cancels the item with a refund of 0.
-- **Fares that cannot be cancelled.** A non-refundable fare that would refund nothing cannot be cancelled: the preview
-  answers `isRefundable: false` and cancel answers `400 / 10001`. A refundable fare can always be cancelled, even when
+- **Cancel.** [`POST /v1/order-items/{id}/cancellation`](/docs/api-reference/order-items/cancellation) quotes and
+  confirms. Both operations need the `manage` permission and an `Idempotency-Key`; a quote and its confirm have
+  different bodies, so they need different keys. `{ "operation": "quote" }` changes nothing and returns those amounts
+  under `quote` (`quote.penaltyAmount`, `quote.cancellationFee`, `quote.refundAmount`, `quote.isRefundable`,
+  `quote.appliedPenalties`, `quote.effectiveCancellationDate`) in the order currency.
+  `{ "operation": "confirm", "reason": "requestedByCustomer", "refundAmount": { ... } }` (or `duplicate` /
+  `fraudulent`) refunds what the fare's rules and OpenRoam's cancellation fee leave. Send the exact
+  `quote.refundAmount` from the quote you accepted; a different amount is `409 / 18008` and nothing is cancelled.
+  The [`order-item.refunded`](/docs/api-reference/webhooks/order-item-refunded) webhook reports the refund. A fee that
+  takes the whole refund still cancels the item with a refund of 0.
+- **Fares that cannot be cancelled.** A non-refundable fare that would refund nothing cannot be cancelled: the quote
+  answers `isRefundable: false` and confirm answers `400 / 10001`. A refundable fare can always be cancelled, even when
   nothing comes back. When a cancellation would be refunded as a voucher or airline credit, or its refund has not been
   paid yet, both calls answer `400 / 10001` and nothing is cancelled.
 - **Airline unavailable.** When the airline cannot answer while pricing a cancellation (an error, a timeout or a rate
-  limit), the preview, and cancel before any refund exists, answer `503 / 10007`. Nothing is cancelled: retry later.
+  limit), the quote, and confirm before any refund exists, answer `503 / 10007`. Nothing is cancelled: retry later.
 - **Whole trip.** [`GET /v1/orders/{id}/cancellation-preview`](/docs/api-reference/orders/get-cancellation-preview)
   previews every item of an order in one call. A flight that cannot be cancelled is listed as `notCancellable` with the
   reason `notAllowed`. If the airline cannot answer, the whole call fails with `503 / 10007`.
-- **Amendments.** Changes go through
+- **Change.** [`POST /v1/order-items/{id}/changes`](/docs/api-reference/order-items/change) with
+  `{ "operation": "request", "inputs": { "requestedSlices": [ { "origin", "destination", "departureDate" } ], "cabinClass": "economy" } }`.
+  An immediate change returns `applied`. A priced change returns `awaitingConfirmation` with a quote (confirm or
+  decline with `changeId` and `quoteId`), or `pendingReview` while a quote is prepared. OpenRoam's change fee, when the
+  item's terms have one, is already included in each option's amounts. Progress is sent by
+  [`order-item.change.status`](/docs/api-reference/webhooks/order-item-change-status). A committed change shows in
+  `fulfillment.result.details.booking`.
+- **Amendments.** The older priced flow is
   [`POST /v1/order-items/{id}/amendments/quote`](/docs/api-reference/order-items/quote-amendment) and then
   [`POST /v1/order-items/{id}/amendments/confirm`](/docs/api-reference/order-items/confirm-amendment), the same two-step
-  flow as hotels. The quote returns `amendmentRequestId`, `expiresAt` and `options`, each `{ id, amountToPay, amountToRefund, amendmentFee }`, and nothing is charged until you confirm. OpenRoam's change fee, when the item's terms
-  have one, is already included in each option's amounts. A committed amendment shows in
-  `fulfillment.result.details.booking`. List amendments with
+  flow as hotels. Prefer the changes routes when `actions.change` is available. List amendments with
   [`GET /v1/order-items/{id}/amendments`](/docs/api-reference/order-items/get-amendments).
-- **Update.** `POST /v1/order-items/{id}/update` is not supported for flights (`422 / 18004`). Use amendments.
+- **Update.** `POST /v1/order-items/{id}/update` is not supported for flights (`422 / 18004`). Use changes or amendments.
 
 ## Testing in Sandbox
 
@@ -513,7 +532,8 @@ Shared error handling is in [Errors](/docs/errors). Flight specific cases:
 | `409 / 11003` | `UNAVAILABLE` | `items[i]` | The airline no longer sells the offer. |
 | `400 / 10001` | none | none | Any other airline failure while pricing the fare. |
 | `403 / 10003` | `SERVICE_NOT_ENABLED` | `service` | Flights are not enabled for your account. |
-| `503 / 10007` | none | none | The airline cannot answer a cancellation preview or cancel. Retry later. |
+| `503 / 10007` | none | none | The airline cannot answer a cancellation quote or confirm. Retry later. |
+| `409 / 18008` | `CANCELLATION_QUOTE_CHANGED` | none | The refund amount no longer matches the quote. Quote again, then confirm with the new `refundAmount`. |
 | `409 / 18003` | `IN_PROGRESS` or `NOT_AVAILABLE` | `id` | An amendment cannot be quoted or confirmed now. |
 | `422 / 18004` | none | none | `update` is not supported for flights. |
 

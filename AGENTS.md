@@ -17,6 +17,7 @@ commands and how the specification is refreshed.
 - **No secrets.** No API keys, webhook secrets or real customer data, even in examples. Use placeholders
   such as `$OPENROAM_API_KEY`.
 - **Keep the playground off,** and never point it at Production.
+- **Fumadocs AI:** Ask AI (`/api/chat` via Vercel AI Gateway), docs MCP (`/api/mcp`), WebMCP, and llms.txt / `.md` routes are part of this site. Do not confuse them with the Partner API `@openroam/mcp` product. No real API keys or secrets in examples; use `AI_GATEWAY_API_KEY` only in local env.
 - **MDX is code.** A bare `{` or `<` in prose breaks the build; use code spans or escape it. Run
   `pnpm build` after editing pages.
 - **Read before you edit.** Open a file with your editor's read tool before changing it.
@@ -42,3 +43,24 @@ Fumadocs may differ from your training data, so check its docs for the task at h
 - OpenAPI pages: https://fumadocs.dev/docs/next/integrations/openapi.md
 - Upgrading Fumadocs: https://fumadocs.dev/docs/next/upgrade.md
 - Other tasks: https://fumadocs.dev/llms.txt lists every docs page.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+## Learned User Preferences
+
+- Prefer a dark-first docs UI with glass chrome; use Linear.app docs and Resend docs as the visual reference.
+- Product nav label is Utility (not Utility bill payments); Storefront (formerly Your own pages) sits below Products.
+- When rewriting guide copy, follow `.agents/skills/documentation-writer/SKILL.md` and `OPENROAM.md`.
+
+## Learned Workspace Facts
+
+- Partners only see Sandbox and Production (Live); never document Development or `api.develop.openroam.com`.
+- Sandbox host is `https://api.sandbox.openroam.com`; Production (Live) is `https://api.openroam.com`.

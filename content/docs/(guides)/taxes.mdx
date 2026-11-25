@@ -3,7 +3,7 @@ title: Taxes
 description: How every price states its taxes, how to show them, and the tax a hosted-site card checkout adds.
 ---
 
-Every offer, flight fare option, quote item, order item and checkout item has `taxes` beside its `price`. It states the tax treatment of one unit of that price and the tax lines stated for it, in one shape for every product. Some lines can be taxes paid on site, outside the price.
+Read the `taxes` object beside each `price` to show tax correctly in search, quote, order and checkout responses. It describes how one unit of `price` treats tax and lists any stated tax lines—including amounts payable on site, outside `price`. OpenRoam sets every field; do not calculate tax yourself.
 
 ```json
 "price": { "amount": 642.10, "currency": "USD" },
@@ -24,7 +24,7 @@ Every offer, flight fare option, quote item, order item and checkout item has `t
 - OpenRoam sets every field. Read them as they are; never work out a treatment or an amount yourself.
 
 <Callout title="Pre-release">
-`taxes` is a pre-release model. It is available on Development and is being rolled out to Sandbox. It is not on Production yet, so do not rely on it there. The [API reference](/docs/api-reference) lists it as the `TaxSummary` and `TaxLine` schemas, and the tax a hosted-site card checkout adds as `CheckoutTax`.
+`taxes` is a pre-release model. It is rolling out on Sandbox and is not on Production (Live) yet, so do not rely on it in Live. The [API reference](/docs/api-reference) lists it as the `TaxSummary` and `TaxLine` schemas, and the tax a hosted-site card checkout adds as `CheckoutTax`.
 </Callout>
 
 ## The tax summary
@@ -157,3 +157,9 @@ On the order of a card checkout:
 - `payment.checkoutTax` is null when the checkout stated no tax, and on every other payment, such as a wallet payment.
 
 Your earnings are counted on selling prices: the checkout tax adds nothing to them, and a release or refund takes no tax back from them.
+
+## Where to next
+
+- See `payment.checkoutTax` on wallet and card orders: [Orders](/docs/orders).
+- Hotel and flight tax detail: [Hotels](/docs/products/hotels) and [Flights](/docs/products/flights).
+- Schema fields: [API reference](/docs/api-reference) (`TaxSummary`, `TaxLine`, `CheckoutTax`).

@@ -3,6 +3,7 @@
 @import './theme.css';
 @import 'fumadocs-ui/css/shadcn.css';
 @import 'fumadocs-ui/css/preset.css';
+@import 'fumadocs-ui/css/generated/glass.css';
 @import 'fumadocs-openapi/css/preset.css';
 
 @theme inline {
@@ -34,9 +35,172 @@
 
 html {
   scrollbar-gutter: stable;
+  color-scheme: dark light;
 }
 
 html > body[data-scroll-locked] {
   margin-right: 0px !important;
   --removed-body-scroll-bar-size: 0px !important;
+}
+
+/*
+ * Landing — Linear/Resend craft with OpenRoam lime.
+ * Soft aurora, elevated cards, pill CTAs, quiet muted text.
+ */
+.home-surface {
+  --home-fg: #f0f0f0;
+  --home-muted: #8a8a84;
+  --home-card: #121210;
+  --home-card-hover: #161612;
+  --home-line: rgb(255 255 255 / 0.06);
+  background: #080808;
+  color: var(--home-fg);
+}
+
+.home-aurora {
+  background:
+    radial-gradient(ellipse 70% 55% at 70% 18%, rgb(198 242 78 / 0.14), transparent 58%),
+    radial-gradient(ellipse 50% 40% at 18% 70%, rgb(198 242 78 / 0.05), transparent 55%),
+    linear-gradient(180deg, #0a0a08 0%, #080808 55%, #080808 100%),
+    url('/brand/gradient-night-glow.webp');
+  background-size: auto, auto, auto, cover;
+  background-position: center, center, center, 60% 20%;
+  background-blend-mode: normal, normal, normal, soft-light;
+}
+
+.home-fade {
+  background: linear-gradient(to top, #080808, transparent);
+}
+
+.home-kicker {
+  color: var(--brand);
+}
+
+.home-muted {
+  color: var(--home-muted);
+}
+
+.home-divider {
+  border-top: 1px solid var(--home-line);
+}
+
+.home-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--home-line);
+  background: var(--home-card);
+  padding: 1.25rem;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+a.home-card:hover {
+  border-color: rgb(255 255 255 / 0.1);
+  background: var(--home-card-hover);
+}
+
+.home-btn-primary {
+  display: inline-flex;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--brand);
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--brand-foreground);
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
+}
+
+.home-btn-primary:hover {
+  opacity: 0.9;
+}
+
+.home-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.home-btn-secondary {
+  display: inline-flex;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.03);
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--home-fg);
+  transition: background-color 150ms ease;
+}
+
+.home-btn-secondary:hover {
+  background: rgb(255 255 255 / 0.06);
+}
+
+.home-link-quiet {
+  display: inline-flex;
+  height: 2.25rem;
+  align-items: center;
+  padding-inline: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--home-muted);
+  transition: color 150ms ease;
+}
+
+.home-link-quiet:hover {
+  color: var(--home-fg);
+}
+
+.home-fade-up {
+  animation: home-fade-up 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes home-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-fade-up {
+    animation: none;
+  }
+}
+
+/*
+ * Glass docs — quieter Linear/Resend chrome on OpenRoam dark tokens.
+ */
+.dark {
+  --background: #0c0c0a;
+  --card: #141411;
+  --popover: #0c0c0a;
+  --muted: #1a1a15;
+  --accent: #1c1c16;
+  --border: #24241e;
+  --sidebar: #10100e;
+  --sidebar-accent: #1c1c16;
+  --sidebar-border: #24241e;
+}
+
+.dark #nd-docs-layout {
+  --color-fd-primary: var(--brand);
+}
+
+#nd-docs-layout a[data-active='true'] {
+  color: var(--foreground);
 }

@@ -5,18 +5,31 @@ import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import '@fontsource-variable/familjen-grotesk';
 import './global.css';
+import { WebMCP } from '@/components/webmcp';
 
 export const metadata: Metadata = {
   title: { default: appName, template: `%s | ${appName}` },
   description: appDescription,
   metadataBase: new URL(siteUrl),
+  icons: {
+    icon: [{ url: '/brand/symbol-lime.svg', type: 'image/svg+xml' }],
+    apple: [{ url: '/brand/app-icon-lime.svg' }],
+  },
 };
 
 export default function Layout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="flex flex-col min-h-screen">
-        <RootProvider>{children}</RootProvider>
+      <body className="flex min-h-screen flex-col">
+        <RootProvider
+          theme={{
+            defaultTheme: 'dark',
+            enableSystem: false,
+          }}
+        >
+          {children}
+          <WebMCP />
+        </RootProvider>
       </body>
     </html>
   );

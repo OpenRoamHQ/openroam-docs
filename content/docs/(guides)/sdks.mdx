@@ -1,13 +1,13 @@
 ---
 title: SDKs
-description: Official OpenRoam client libraries for eight languages, generated from the API specification.
+description: Install an official OpenRoam client library and call the Partner API with typed helpers and shared error handling.
 ---
+
+Use this guide to pick a client library for your stack and call the Partner API from your server. Each SDK is generated from the same [OpenAPI specification](/openapi.json) as this site, ships with the others under one version number, and targets Sandbox or Production (Live) with a single configuration change.
 
 <Callout title="Private beta">
 The SDKs are in private beta and not on public package registries yet. OpenRoam sends you the release files to install. Before version 1.0 the API of the clients can change between minor versions.
 </Callout>
-
-OpenRoam publishes one client library per language, all generated from the same [OpenAPI specification](/openapi.json) and released together under one version number.
 
 | Language | Package |
 |---|---|
@@ -63,4 +63,10 @@ if (offer) {
 
 Each product is a property of the client: `esims`, `airtime`, `utilities`, `giftCards`, `hotels` and `flights`, plus `orders`, `orderItems`, `wallets`, `account`, `currencies`, `countries` and `mobileNetworks`. Buying is always `search`, `quote`, `order`.
 
-Each SDK's README covers installation and its own examples.
+Each SDK's README covers installation, configuration for [environments](/docs/environments), and language-specific examples.
+
+## Where to next
+
+- Authenticate with [Authentication](/docs/authentication) and [Idempotency](/docs/idempotency) for orders.
+- Follow the [Quickstart](/docs/quickstart) flow with or without an SDK.
+- Look up request and response fields in the [API reference](/docs/api-reference).

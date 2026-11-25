@@ -1,12 +1,12 @@
 ---
-title: API reference
-description: Every Partner API operation and webhook event, generated from the OpenAPI specification.
+title: Overview
+description: Navigate every Partner API operation and webhook event, generated from the OpenAPI specification.
 ---
 
-This reference is generated from the Partner API [OpenAPI specification](/openapi.json). Each page shows an operation's parameters, request body, responses and code samples.
+Use this section when you know **which operation** you need and want exact parameters, bodies and response shapes. It is generated from the Partner API [OpenAPI specification](/openapi.json). Guides under [Introduction](/docs) explain how to integrate; each page here is the contract for one route or event, with Sandbox examples unless noted.
 
-- **Base URLs:** `https://api.sandbox.openroam.com` (Sandbox) and `https://api.openroam.com` (Production). Every path starts with `/v1`. Code samples use Sandbox.
-- **Authentication:** the `X-Partner-Key` header on every request from your server. See [Authentication](/docs/authentication). On Development, a page of your own website calls a few browse and quote operations with a [browser session](/docs/browser-sessions) token instead: `Authorization: Bearer` replaces the API key, and the two are never sent together.
+- **Base URLs:** `https://api.sandbox.openroam.com` (Sandbox) and `https://api.openroam.com` (Production (Live)). Every path starts with `/v1`. Code samples use Sandbox.
+- **Authentication:** the `X-Partner-Key` header on every request from your server. See [Authentication](/docs/authentication). On a page of your own website, mint a [browser session](/docs/browser-sessions) token instead: `Authorization: Bearer` replaces the API key, and the two are never sent together.
 - **Errors:** every error has the body described in [Errors](/docs/errors).
 
 ## Shared
@@ -14,13 +14,13 @@ This reference is generated from the Partner API [OpenAPI specification](/openap
 | Section | Covers |
 |---|---|
 | [Account](/docs/api-reference/account/get-services) | The products enabled for your account |
-| [Orders](/docs/api-reference/orders/create-order) | Mixed orders and quotes, reading orders, cancellation previews, email resend |
-| [Order items](/docs/api-reference/order-items/get-by-id) | Reading, cancelling, updating and amending what you bought |
+| [Orders](/docs/api-reference/orders/create-order) | Mixed orders and quotes, reading orders, whole-order cancellation preview, email resend |
+| [Order items](/docs/api-reference/order-items/get-by-id) | Reading, cancelling, changing, updating and amending what you bought |
 | [Wallets](/docs/api-reference/wallets/get-all) | Wallet balances, transactions and transfers |
 | [Currencies](/docs/api-reference/currencies/get-all) | Supported currencies and their rates |
 | [Reference data](/docs/api-reference/common/get-countries) | Countries and mobile network codes |
 | [Browser sessions](/docs/api-reference/browser-sessions/create) | Minting and revoking the tokens a page of your website uses. See the [Browser sessions guide](/docs/browser-sessions) |
-| [Checkouts](/docs/api-reference/checkouts/get-by-id) | Reading and confirming the checkouts of your sites whose travellers pay on your own payment page |
+| [Checkouts](/docs/api-reference/checkouts/get-by-id) | Reading, confirming and failing the checkouts of your sites whose travellers pay on your own payment page |
 
 ## Products
 
@@ -36,3 +36,9 @@ This reference is generated from the Partner API [OpenAPI specification](/openap
 ## Webhook events
 
 The [webhook events](/docs/api-reference/webhooks/order-fulfillment-updated) section documents the body of every event OpenRoam sends. See [Webhooks](/docs/webhooks) for signatures and delivery.
+
+## Where to next
+
+- Start integrating with [Quickstart](/docs/quickstart) and [Authentication](/docs/authentication).
+- Mint page tokens in the [Browser sessions](/docs/browser-sessions) guide and [`POST /v1/browser-sessions`](/docs/api-reference/browser-sessions/create).
+- Scan contract changes in the [Changelog](/docs/changelog).

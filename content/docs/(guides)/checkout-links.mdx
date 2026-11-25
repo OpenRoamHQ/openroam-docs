@@ -1,13 +1,19 @@
 ---
 title: Checkout links
-description: Send a traveller from your own page to your hosted site's checkout, with a safe link back to your page.
+description: Build a URL that opens your hosted site's checkout from your page, with an optional safe link back.
 ---
 
-A [browser session](/docs/browser-sessions) browses and quotes, but never books or takes a payment. When a traveller chooses something on your page, send them to your hosted site with a checkout link. The site prices it again, asks for the traveller's details, takes the payment, and shows the order and its emails.
+Use this guide to send a traveller from your page to your hosted site to book and pay. A [browser session](/docs/browser-sessions) only browses and quotes; checkout happens on the site. You build a URL from `siteUrl` (returned when you mint a session) plus catalogue ids from your session calls. The site re-prices the offer, collects traveller details, takes payment, and sends order emails.
 
 <Callout title="Pre-release">
-Checkout links are new and run on Development for now, with browser sessions. See [Environments](/docs/environments).
+Checkout links are new and rolling out on Sandbox, with browser sessions. They are not on Production (Live) yet. See [Environments](/docs/environments).
 </Callout>
+
+## Before you start
+
+1. A [browser session](/docs/browser-sessions) with a non-null `siteUrl` for the site the traveller should buy from.
+2. The product ids from your browse or quote calls (`destination` + `publicId` for eSIMs, and the paths in the table below for other products).
+3. If you use `return`, list your page's origin in the site's **Allowed embed origins** (the same list as for browser sessions).
 
 ## Build a link
 
@@ -80,3 +86,8 @@ The traveller lands on a link such as:
 ```text
 https://book.acme-travel.com/checkout?destination=destn_k3m7q2t5w4y6b2d4f6h3j5n7pq&offer=esim_k7m2q4t6v3x5z2b4d6f3h5jn2p&return=https%3A%2F%2Fshop.acme-travel.com%2Fesim
 ```
+
+## Where to next
+
+- Mint tokens and allowed origins in [Browser sessions](/docs/browser-sessions).
+- See [Environments](/docs/environments) for Sandbox rollout of checkout links and sessions.

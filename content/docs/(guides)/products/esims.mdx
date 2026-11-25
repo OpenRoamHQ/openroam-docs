@@ -3,6 +3,10 @@ title: eSIMs
 description: Sell data eSIM plans for a country, a region or the world, deliver the install details, and manage the eSIM after purchase.
 ---
 
+Sell data eSIM plans by destination: search the catalog, quote and order, then deliver installation details or manage the line after purchase.
+
+This page covers eSIM-specific routes and fields. Authentication, environments, idempotency, errors, webhooks and the order envelope are shared by every product: [Quickstart](/docs/quickstart), [Authentication](/docs/authentication), [Environments](/docs/environments), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
+
 ## What you can sell
 
 OpenRoam sells data eSIM plans by destination. A destination is one country (`local`), a region such as Europe (`regional`) or the whole world (`global`). Each destination lists offers: plans with a data allowance, a validity in days and a price.
@@ -15,6 +19,8 @@ You can sell:
 An eSIM has no monetary value, so there is no `inputs.value` on this product. The price guard is `inputs.maxPrice`.
 
 ## The flow
+
+Search destinations, price the cart with quote, then place the order with an `Idempotency-Key`.
 
 <Steps>
 <Step>
@@ -322,7 +328,7 @@ A top-up item reads the eSIM it topped up, with `mode` `topUp`, and cannot be pr
 
 `GET /v1/orders/{id}` and the `order.fulfillment.updated` webhook ([reference](/docs/api-reference/webhooks/order-fulfillment-updated)) carry the same `result`. See [Orders](/docs/orders) for order and item statuses.
 
-An eSIM cannot be cancelled, amended or updated once delivered. Cancel and its preview answer `422 / 18000`, amendments `422 / 18002`, and update `422 / 18004`. While the eSIM is still pending, cancel answers `409 / 18001`. A rejected eSIM is refunded in full automatically and reported by the `order-item.refunded` webhook.
+An eSIM cannot be cancelled, amended or updated once delivered. A cancellation quote or confirm answers `422 / 18000`, amendments `422 / 18002`, and update `422 / 18004`. While the eSIM is still pending, cancellation answers `409 / 18001`. A rejected eSIM is refunded in full automatically and reported by the `order-item.refunded` webhook.
 
 ## After the purchase
 
@@ -392,7 +398,7 @@ Subscribe to these events to follow an eSIM without polling. See [Webhooks](/doc
 
 ## Testing in Sandbox
 
-Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, pricing, wallet payment, refunds and webhooks behave as in production. The catalog is synthetic: prices and outcomes are test data, and the install details cannot install a working eSIM.
+Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, pricing, wallet payment, refunds and webhooks behave as in Production (Live). The catalog is synthetic: prices and outcomes are test data, and the install details cannot install a working eSIM.
 
 ### Scenarios
 
@@ -470,5 +476,5 @@ Check which services are enabled with [`GET /v1/account/services`](/docs/api-ref
 
 - [Quickstart](/docs/quickstart) for your first order.
 - [Authentication](/docs/authentication) and [Environments](/docs/environments) for keys and hosts.
-- [Orders](/docs/orders) for order and item status, cancellation and amendments.
+- [Orders](/docs/orders) for order and item status, cancellation and changes.
 - [Webhooks](/docs/webhooks) for signing and retries.

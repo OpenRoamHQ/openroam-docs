@@ -3,7 +3,7 @@ title: Orders
 description: Mixed orders, order and payment status, and what you can do with an order item after purchase.
 ---
 
-Every purchase is an order. An order holds one or more order items, one per product bought, and every product uses the same order envelope.
+Every Partner API purchase becomes an order with one or more items. Use this page to place mixed orders, read status and payment fields, and see what you can change after delivery.
 
 ## Placing an order
 
@@ -66,7 +66,7 @@ Each item carries:
 - `taxes`: the tax treatment of the item's `price` and the tax lines stated for it, including any paid on site, as bought. See [Taxes](/docs/taxes).
 - `purchasedProduct`: what was bought, with the inputs you sent. Customer identifiers are masked: phones as `+<country code>***<last 4>`, emails as `a***@domain`, other identifiers as `***<last 4>`.
 - `fulfillment`: `status` (`pending`, `fulfilled` or `rejected`), `result` (only what was delivered, such as a gift card code or a hotel confirmation) and `failure`. While an outcome is being confirmed, a pending item can also carry `progress` with the code `CONFIRMING_OUTCOME`.
-- `actions`: whether you can cancel, amend or update the item now.
+- `actions`: whether you can cancel, change, amend or update the item now (`cancellation`, `change`, `amendment`, `update`).
 - `refund`: the item's refund, once there is one.
 
 A rejected item is refunded automatically and reported by the `order-item.refunded` webhook. There is no retry: to deliver it again, place a new order.
@@ -75,12 +75,32 @@ A rejected item is refunded automatically and reported by the `order-item.refund
 
 All products share the same item routes. The item id is `items[].id` from the order.
 
+### Cancel
+
+[`POST /v1/order-items/{id}/cancellation`](/docs/api-reference/order-items/cancellation) both quotes and confirms a cancellation. Choose the step with `operation` in the body. Needs the `manage` permission and an `Idempotency-Key` on each call.
+
+1. **Quote** — `{ "operation": "quote" }` changes nothing and returns `quote`: `penaltyAmount`, `cancellationFee`, `refundAmount`, `isRefundable`, `appliedPenalties` and `effectiveCancellationDate`, in the order currency.
+2. **Confirm** — `{ "operation": "confirm", "reason": "requestedByCustomer", "refundAmount": { ... } }` cancels the item. `reason` is `requestedByCustomer`, `duplicate`, `fraudulent`, or `fulfillmentFailed` (only when fulfillment failed). Send the exact `refundAmount` from the quote you accepted; if the amount would now differ, the call is `409 / 18008` (`CANCELLATION_QUOTE_CHANGED`) and nothing is cancelled—quote again.
+
+[`GET /v1/orders/{id}/cancellation-preview`](/docs/api-reference/orders/get-cancellation-preview) previews every item of an order at once (`read` permission). Previewable items carry the same payload as a cancellation quote.
+
+### Change
+
+[`POST /v1/order-items/{id}/changes`](/docs/api-reference/order-items/change) starts, confirms, declines or cancels a change. Send `operation` as `request`, `confirm`, `decline` or `cancel`, with an `Idempotency-Key` on each command.
+
+- **Request** — `inputs` holds the fields to change (product-specific). An immediate change returns `status: applied`. A priced change returns `awaitingConfirmation` with a quote, or `pendingReview` while a quote is prepared.
+- **Confirm / decline** — send `changeId` and `quoteId` from the quote you read. Optional `selectedOptionId`, `maxPrice` and `walletId` apply where the quote offers them.
+- **Cancel** — cancel a manual request before work starts.
+
+Read one change with [`GET /v1/order-items/{id}/changes/{changeId}`](/docs/api-reference/order-items/get-change), list an item's changes with [`GET /v1/order-items/{id}/changes`](/docs/api-reference/order-items/list-item-changes), or list across your account with [`GET /v1/changes`](/docs/api-reference/order-items/list-partner-changes). Progress is sent by [`order-item.change.status`](/docs/api-reference/webhooks/order-item-change-status).
+
+Hotels and flights also keep priced **amendment** routes and hotel **manual amendments** where `actions.amendment` says so. Prefer `actions.change` and the changes routes when they are available. See [Hotels](/docs/products/hotels) and [Flights](/docs/products/flights).
+
+### Other item routes
+
 | Operation | Route | Permission | `Idempotency-Key` |
 |---|---|---|---|
 | Get an item | [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by-id) | `read` | no |
-| Preview a cancellation | [`GET /v1/order-items/{id}/cancellation-preview`](/docs/api-reference/order-items/get-cancellation-preview) | `read` | no |
-| Preview cancelling a whole order | [`GET /v1/orders/{id}/cancellation-preview`](/docs/api-reference/orders/get-cancellation-preview) | `read` | no |
-| Cancel | [`POST /v1/order-items/{id}/cancel`](/docs/api-reference/order-items/cancel) | `manage` | yes |
 | Update | [`POST /v1/order-items/{id}/update`](/docs/api-reference/order-items/update) | `manage` | yes |
 | Quote an amendment | [`POST /v1/order-items/{id}/amendments/quote`](/docs/api-reference/order-items/quote-amendment) | `manage` | yes |
 | Confirm an amendment | [`POST /v1/order-items/{id}/amendments/confirm`](/docs/api-reference/order-items/confirm-amendment) | `manage` | yes |
@@ -88,19 +108,26 @@ All products share the same item routes. The item id is `items[].id` from the or
 | List all amendments | [`GET /v1/amendments`](/docs/api-reference/order-items/list-partner-amendments) | `read` | no |
 | Hotel manual amendments | [`POST /v1/order-items/{id}/manual-amendments`](/docs/api-reference/hotel-manual-amendments/create-manual-amendment) and its approve, decline and cancel routes | `manage` | create and approve |
 
-Check the item's `actions` first. Each of `actions.cancellation`, `actions.amendment` and `actions.update` has an `availability` and a `reason`. A call that is not available now is refused with a `409` from the `18001`-`18005` range; a kind of item that can never do it gives a `422`. See [Errors](/docs/errors#after-purchase).
+Check the item's `actions` first. Each of `actions.cancellation`, `actions.change`, `actions.amendment` and `actions.update` has an `availability` and a `reason` (`change` also lists `requiredInputs` and `availableInputs`). A call that is not available now is refused with a `409` from the `18001`-`18005` range; a kind of item that can never do it gives a `422`. See [Errors](/docs/errors#after-purchase).
 
 What each product supports:
 
-| Product | Cancel | Amend | Update |
-|---|---|---|---|
-| Airtime, utility, eSIMs | Not after delivery (`422 / 18000`). A rejected item is refunded automatically | no | no |
-| Gift cards | Not after delivery (`422 / 18000`). A rejected item is refunded automatically | no | The gift recipient and message |
-| Hotels | By the cancellation terms of the booking | By API for some hotels, otherwise with manual amendments | no |
-| Flights | By the rules of the fare | By API | no |
+| Product | Cancel | Change | Amend | Update |
+|---|---|---|---|---|
+| Airtime, utility, eSIMs | Not after delivery (`422 / 18000`). A rejected item is refunded automatically | no | no | no |
+| Gift cards | Not after delivery (`422 / 18000`). A rejected item is refunded automatically | Recipient email and gift message when `actions.change` allows (same fields as update) | no | The gift recipient and message |
+| Hotels | By the cancellation terms of the booking | When `actions.change` allows | Amendments or manual amendments when `actions.amendment` allows | no |
+| Flights | By the rules of the fare | When `actions.change` allows | When `actions.amendment` allows | no |
 
 The product guides explain the details: [Gift cards](/docs/products/gift-cards), [Hotels](/docs/products/hotels) and [Flights](/docs/products/flights).
 
 ## Resend a traveller email
 
 For an order placed on one of your hosted sites, [`POST /v1/orders/{id}/emails/resend`](/docs/api-reference/orders/resend-email) sends the receipt, or one item's delivery email, to the traveller again.
+
+## Where to next
+
+- Retry purchases safely with [Idempotency](/docs/idempotency).
+- React to delivery changes with [Webhooks](/docs/webhooks).
+- Interpret refusal codes in [Errors](/docs/errors).
+- See how tax appears on items in [Taxes](/docs/taxes).

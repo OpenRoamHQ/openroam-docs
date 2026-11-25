@@ -1,12 +1,12 @@
 ---
 title: Browser sessions
-description: Let a page of your own website browse and quote one of your sites at its traveller prices, without your API key in the page.
+description: Mint a short-lived token on your server so a page on your site can browse and quote at traveller prices, without your API key in the browser.
 ---
 
-A browser session is a short-lived token that your server mints with your API key and hands to a page of your own website. The page calls the Partner API directly with the token. It sees the prices of one of your hosted sites, and sends the traveller to that site to book and pay.
+Use this guide to let a page on your own website search the catalogue and quote prices for one of your hosted sites. Your server mints a short-lived token with your API key and returns it to the page. The page calls the Partner API with `Authorization: Bearer` and sees **traveller prices** for that site only—it never sees your key or what OpenRoam charges you. To complete a purchase, send the traveller to a [checkout link](/docs/checkout-links) on the site's address (`siteUrl`).
 
 <Callout title="Pre-release">
-Browser sessions are new and run on Development (`https://api.develop.openroam.com`) for now. See [Environments](/docs/environments).
+Browser sessions are new and rolling out on Sandbox. They are not on Production (Live) yet. See [Environments](/docs/environments).
 </Callout>
 
 A token:
@@ -60,7 +60,7 @@ To book, the page sends the traveller to a [checkout link](/docs/checkout-links)
 Send [`POST /v1/browser-sessions`](/docs/api-reference/browser-sessions/create) from your server:
 
 ```bash
-curl -X POST https://api.develop.openroam.com/v1/browser-sessions \
+curl -X POST https://api.sandbox.openroam.com/v1/browser-sessions \
   -H "X-Partner-Key: $OPENROAM_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -105,7 +105,7 @@ const app = express();
 
 // Put your own sign-in, bot check or visitor limit in front of this route.
 app.post('/api/openroam-session', async (_req, res) => {
-  const response = await fetch('https://api.develop.openroam.com/v1/browser-sessions', {
+  const response = await fetch('https://api.sandbox.openroam.com/v1/browser-sessions', {
     method: 'POST',
     headers: {
       'X-Partner-Key': process.env.OPENROAM_API_KEY!,
@@ -129,7 +129,7 @@ app.post('/api/openroam-session', async (_req, res) => {
 
 ```ts
 // `session` is what your mint route returned: { token, expiresAt, siteUrl }.
-const response = await fetch('https://api.develop.openroam.com/v1/esims/destinations', {
+const response = await fetch('https://api.sandbox.openroam.com/v1/esims/destinations', {
   headers: { Authorization: `Bearer ${session.token}` },
 });
 ```
@@ -243,6 +243,12 @@ Every `401` reads the same, so it says nothing about the token. A mixed quote it
 - **Revoke when in doubt.** If a token may have leaked, revoke the site's sessions.
 - **Pay on your site only.** A session never takes a payment. Send the traveller to a [checkout link](/docs/checkout-links).
 
-## Local development
+## Local page origins (Sandbox only)
 
-On Development, a session can also be minted for a local origin that the site does not list: `http://localhost` or a name under `.localhost`, with or without a port, such as `http://localhost:3000`. Production never accepts a local origin, and `https://localhost` is not one.
+While you test against Sandbox, you can mint a session for a local page origin even when the site does not list it: `http://localhost` or a name under `.localhost`, with or without a port, such as `http://localhost:3000`. Production (Live) never accepts a local origin, and `https://localhost` is not one.
+
+## Where to next
+
+- Match hosts and keys in [Environments](/docs/environments).
+- Send travellers to pay with [Checkout links](/docs/checkout-links).
+- Read [`POST /v1/browser-sessions`](/docs/api-reference/browser-sessions/create) in the API reference.

@@ -3,6 +3,8 @@ title: Gift cards
 description: Search the gift card catalog, quote a card at a fixed or custom value, order it, and read the issued codes.
 ---
 
+Sell digital gift cards at a fixed face value or a value you choose within a range, then read issued codes on the order item or send them by gift email.
+
 ## What you can sell
 
 Gift cards are digital cards from retail, gaming, travel, entertainment and other brands. A card is one brand in one
@@ -21,6 +23,8 @@ order envelope are shared by every product:
 [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
 
 ## The flow
+
+Browse the catalog, quote the cards, place the order, then read fulfillment on the order or via webhook.
 
 <Steps>
 <Step>
@@ -331,17 +335,19 @@ Gift cards use the shared order-item routes, described in [Orders](/docs/orders)
   the gift email again and starts `delivery.status` at `pending` again. `actions.update` is `available` only for a
   delivered, unrefunded card whose codes can be shown and while no gift email is being sent. Otherwise the update
   returns `409 / 18005` with the reason `IN_PROGRESS` or `NOT_AVAILABLE`.
-- **Cancel and amend.** An issued card cannot be taken back or changed. [Cancel](/docs/api-reference/order-items/cancel)
-  and its [preview](/docs/api-reference/order-items/get-cancellation-preview) answer `422 / 18000`
-  (`CANCELLATION_NOT_SUPPORTED`), and amending answers `422 / 18002` (`AMENDMENT_NOT_SUPPORTED`). While the card is
-  still pending, cancel answers `409 / 18001`.
+- **Cancel and amend.** An issued card cannot be cancelled or priced-amended. A
+  [cancellation](/docs/api-reference/order-items/cancellation) quote or confirm answers `422 / 18000`
+  (`CANCELLATION_NOT_SUPPORTED`), and amending answers `422 / 18002` (`AMENDMENT_NOT_SUPPORTED`). Changing the
+  recipient or gift message uses update (above), or [`POST /v1/order-items/{id}/changes`](/docs/api-reference/order-items/change)
+  with the same `inputs` when `actions.change` allows. While the card is still pending, cancellation answers
+  `409 / 18001`.
 - **Rejected cards are refunded.** If fulfillment is rejected, the item is refunded in full automatically and the
-  [`order-item.refunded`](/docs/api-reference/webhooks/order-item-refunded) webhook reports it. Cancelling with the
-  reason `fulfillmentFailed` returns that refund.
+  [`order-item.refunded`](/docs/api-reference/webhooks/order-item-refunded) webhook reports it. Confirming a
+  cancellation with the reason `fulfillmentFailed` returns that refund.
 
 ## Testing in Sandbox
 
-Sandbox supports gift cards. It uses the same routes and rules as production with a test catalog and test wallet
+Sandbox supports gift cards. It uses the same routes and rules as Production (Live) with a test catalog and test wallet
 funds; see [Environments](/docs/environments). Gift cards in Sandbox never produce redeemable codes, and no real gift
 email is sent.
 

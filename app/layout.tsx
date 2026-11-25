@@ -1,11 +1,13 @@
-import { RootProvider } from 'fumadocs-ui/provider/next';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { DM_Sans, Inter } from 'next/font/google';
+import { Banner } from 'fumadocs-ui/components/banner';
+import { DocsRoot } from '@/components/provider';
+import { WebMCP } from '@/components/webmcp';
 import { appDescription, appName, siteUrl } from '@/lib/shared';
 import '@fontsource-variable/geist-mono';
 import '@fontsource-variable/familjen-grotesk';
 import './global.css';
-import { WebMCP } from '@/components/webmcp';
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -39,15 +41,17 @@ export default function Layout({ children }: LayoutProps<'/'>) {
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col">
-        <RootProvider
-          theme={{
-            defaultTheme: 'dark',
-            enableSystem: false,
-          }}
-        >
+        <DocsRoot>
+          <Banner id="cancellation-api-2026-11" variant="normal">
+            Cancellation API changed — see the{' '}
+            <Link href="/docs/changelog" className="underline underline-offset-2">
+              Changelog
+            </Link>
+            .
+          </Banner>
           {children}
           <WebMCP />
-        </RootProvider>
+        </DocsRoot>
       </body>
     </html>
   );

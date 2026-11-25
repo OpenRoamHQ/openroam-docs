@@ -6,6 +6,12 @@ from the published OpenAPI specification.
 
 The repository is private and nothing deploys it yet.
 
+### CDN note (`Vary: Accept`)
+
+`proxy.ts` sets `Vary: Accept` on Markdown negotiation rewrites. Next.js App Router can drop `Vary`
+on HTML page responses, so when the site is deployed, set `Vary: Accept` at the CDN for `/docs/*`
+so HTML and Markdown preferences do not share one cache key.
+
 ## Local development
 
 Requirements: Node 22.22 or later (`.nvmrc`) and pnpm 10 (`corepack enable` picks the version in `package.json`).
@@ -89,13 +95,18 @@ This is separate from the Partner API MCP product documented under [MCP server](
 | Path | Responsibility |
 |---|---|
 | `lib/source.ts` | Content loader: MDX pages, generated API pages, the llms output |
+| `lib/search.ts` | Shared Orama search index (tags: Guides / API reference) for `/api/search`, Ask AI and MCP |
 | `lib/openapi.ts` | Reads the specification and sets the servers shown |
 | `lib/openapi-markdown.ts` | Markdown copies of API pages for `.md` and the llms files |
+| `lib/spec-meta.ts` | Spec last-modified time for API page "last updated" |
+| `content/includes/` | Shared MDX fragments (`<include cwd>`) for hosts, auth and Sandbox scenarios |
 | `components/api-page.tsx` | The API page renderer (code samples on, playground off) |
+| `components/search.tsx` | Static search dialog with tag filters |
 | `components/ai/` | Ask AI chat UI and Glass layout wrapper |
 | `components/webmcp.tsx` | WebMCP tools for browser agents |
-| `app/api/chat` | Ask AI route (AI Gateway + docs search tool) |
+| `app/api/chat` | Ask AI route (AI Gateway + shared docs search tool) |
 | `app/api/mcp` | Docs MCP server |
+| `app/api/search` | Prerendered static search indexes |
 | `app/theme.css` | OpenRoam colour tokens, light and dark |
 | `lib/shared.ts` | Site name, URL, environments, routes |
 

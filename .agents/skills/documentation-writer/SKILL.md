@@ -43,3 +43,13 @@ You will follow this process for every documentation request:
 - When I provide other markdown files, use them as context to understand the project's existing tone, style, and terminology.
 - DO NOT copy content from them unless I explicitly ask you to.
 - You may not consult external websites or other sources unless I provide a link and instruct you to do so.
+
+## OPENROAM DOCS PATTERNS
+
+When editing Partner API guides in this repository:
+
+- **Tabs:** Prefer fenced code tabs (` ```ts tab="TypeScript" `) for curl vs TypeScript (and later other languages). `Tab` / `Tabs` are also registered in `components/mdx.tsx`.
+- **Accordion:** Use `<Accordions multiple>` / `<Accordion title="…" id="…">` for long FAQ-style blocks (error codes, webhook retries, Sandbox scenarios). Register is already in `components/mdx.tsx`.
+- **Shared facts:** Put repeated partner facts in `content/includes/` and pull them with `<include cwd>content/includes/….mdx</include>` (hosts, `X-Partner-Key`, Sandbox scenarios).
+- **Banner:** Site-wide, time-boxed notices go in `app/layout.tsx` via Fumadocs `<Banner id="…">`, not page-local Callouts alone.
+- Stay partner-view only; no provider words; playground stays off; never edit `openapi/openapi.json` by hand.

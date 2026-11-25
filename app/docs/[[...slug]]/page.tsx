@@ -1,10 +1,12 @@
 import { shortDescription, source } from '@/lib/source';
+import { getSpecLastModified } from '@/lib/spec-meta';
 import {
   DocsBody,
   DocsDescription,
   DocsPage,
   DocsTitle,
   MarkdownCopyButton,
+  PageLastUpdate,
   ViewOptionsPopover,
 } from 'fumadocs-ui/layouts/glass/page';
 import { notFound } from 'next/navigation';
@@ -30,6 +32,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   );
 
   if (page.type === 'openapi') {
+    const specUpdated = getSpecLastModified();
     return (
       <DocsPage full>
         <DocsTitle>{page.data.title}</DocsTitle>
@@ -38,11 +41,13 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
         <DocsBody>
           <OpenAPIPage {...page.data.getOpenAPIPageProps()} />
         </DocsBody>
+        <PageLastUpdate date={specUpdated} />
       </DocsPage>
     );
   }
 
   const MDX = page.data.body;
+  const lastModified = page.data.lastModified;
 
   return (
     <DocsPage toc={page.data.toc} full={page.data.full}>
@@ -57,6 +62,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
           })}
         />
       </DocsBody>
+      {lastModified ? <PageLastUpdate date={lastModified} /> : null}
     </DocsPage>
   );
 }

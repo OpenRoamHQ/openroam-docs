@@ -8,17 +8,9 @@ import {
   type InferToolOutput,
 } from 'ai';
 import { z } from 'zod';
-import { Document, type DocumentData } from 'flexsearch';
-import { renderOperationMarkdown } from '@/lib/openapi-markdown';
-import { shortDescription, source } from '@/lib/source';
+import { searchServer } from '@/lib/search';
+import { source } from '@/lib/source';
 import type { ChatUIMessage, SearchTool } from '../../../components/ai/search';
-
-interface CustomDocument extends DocumentData {
-  url: string;
-  title: string;
-  description: string;
-  content: string;
-}
 
 const MAX_MESSAGES = 24;
 const MAX_OUTPUT_TOKENS = 2048;
@@ -30,55 +22,6 @@ const ALLOWED_ROLES = new Set(['user', 'assistant']);
 
 /** Per-isolate sliding window. Bounds concurrent abuse on a single instance. */
 const rateBuckets = new Map<string, number[]>();
-
-const searchServer = createSearchServer();
-
-async function createSearchServer() {
-  const search = new Document<CustomDocument>({
-    document: {
-      id: 'url',
-      index: ['title', 'description', 'content'],
-      store: true,
-    },
-  });
-
-  const docs = await chunkedAll(
-    source.getPages().map(async (page) => {
-      if (page.type === 'openapi') {
-        return {
-          title: page.data.title ?? page.url,
-          description: shortDescription(page.data.description),
-          url: page.url,
-          content: await renderOperationMarkdown(page.url, page.data),
-        } satisfies CustomDocument;
-      }
-
-      if (!('getText' in page.data)) return null;
-
-      return {
-        title: page.data.title ?? page.url,
-        description: typeof page.data.description === 'string' ? page.data.description : '',
-        url: page.url,
-        content: await page.data.getText('processed'),
-      } satisfies CustomDocument;
-    }),
-  );
-
-  for (const doc of docs) {
-    if (doc) search.add(doc);
-  }
-
-  return search;
-}
-
-async function chunkedAll<O>(promises: Promise<O>[]): Promise<O[]> {
-  const SIZE = 50;
-  const out: O[] = [];
-  for (let i = 0; i < promises.length; i += SIZE) {
-    out.push(...(await Promise.all(promises.slice(i, i + SIZE))));
-  }
-  return out;
-}
 
 /**
  * Prefer platform-set headers. On Vercel, `x-vercel-forwarded-for` and
@@ -206,14 +149,72 @@ export async function POST(req: Request) {
   });
 }
 
+/** Strip a heading hash so heading/text hits collapse onto their parent page. */
+function pageUrlKey(url: string): string {
+  const hash = url.indexOf('#');
+  return hash === -1 ? url : url.slice(0, hash);
+}
+
+/** Resolve a guide/API page title from the content source when Orama only returned a section hit. */
+function titleFromSource(pageUrl: string): string {
+  const path = pageUrl.replace(/^\/docs\/?/, '');
+  const slugs = path.length === 0 ? undefined : path.split('/').filter(Boolean);
+  const page = source.getPage(slugs);
+  return page?.data.title ?? pageUrl;
+}
+
 const searchTool = tool({
   description: 'Search the docs content and return raw JSON results.',
   inputSchema: z.object({
     query: z.string(),
     limit: z.number().int().min(1).max(100).default(10),
+    tag: z.enum(['guides', 'api-reference']).optional(),
   }),
-  async execute({ query, limit }): Promise<InferToolOutput<SearchTool>> {
-    const search = await searchServer;
-    return await search.searchAsync(query, { limit, merge: true, enrich: true });
+  async execute({ query, limit, tag }): Promise<InferToolOutput<SearchTool>> {
+    // Orama returns a page hit plus heading/text hits; fetch enough to collapse onto pages.
+    const results = await searchServer.search(query, {
+      limit: Math.min(Math.max(limit * 5, limit), 100),
+      tag,
+    });
+
+    const byPage = new Map<
+      string,
+      { url: string; title?: string; snippets: string[] }
+    >();
+
+    for (const result of results) {
+      const pageUrl = pageUrlKey(result.url);
+      let entry = byPage.get(pageUrl);
+      if (!entry) {
+        entry = { url: pageUrl, snippets: [] };
+        byPage.set(pageUrl, entry);
+      }
+
+      const text = String(result.content).trim();
+      if (!text) continue;
+
+      if (result.type === 'page') {
+        entry.title = text;
+      } else if (!entry.snippets.includes(text)) {
+        entry.snippets.push(text);
+      }
+    }
+
+    const docs: InferToolOutput<SearchTool> = [];
+    for (const entry of byPage.values()) {
+      if (docs.length >= limit) break;
+      const title = entry.title ?? titleFromSource(entry.url);
+      const content =
+        entry.snippets.length > 0 ? entry.snippets.join('\n\n') : title;
+      docs.push({
+        doc: {
+          url: entry.url,
+          title,
+          content,
+        },
+      });
+    }
+
+    return docs;
   },
 }) satisfies SearchTool;

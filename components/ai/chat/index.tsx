@@ -423,7 +423,7 @@ export function AIChatSearch({
   part: {
     state: string;
     input?: { query?: string };
-    output?: { doc?: { url: string; title: string } | null }[];
+    output?: { doc?: { url: string; title: string; content?: string } | null }[];
   };
   live: boolean;
 }) {

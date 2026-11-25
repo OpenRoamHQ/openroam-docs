@@ -31,7 +31,10 @@ Treat a `code` you do not know as a general error for its HTTP status, and log t
 A `5xx` or a timeout does not prove that a purchase did not happen. Before buying again, repeat the request with the same `Idempotency-Key` or read the order. See [Idempotency](/docs/idempotency).
 </Callout>
 
-## Request errors
+## Error codes
+
+<Accordions multiple>
+<Accordion title="Request errors" id="request-errors">
 
 | Code | Name | HTTP | What to do |
 |---|---|---|---|
@@ -51,7 +54,8 @@ A `5xx` or a timeout does not prove that a purchase did not happen. Before buyin
 | 10013 | `PAYLOAD_TOO_LARGE` | 413 | Send a smaller body |
 | 10014 | `UNSUPPORTED_MEDIA_TYPE` | 415 | Send `Content-Type: application/json` |
 
-## Offers and prices
+</Accordion>
+<Accordion title="Offers and prices" id="offers-and-prices">
 
 | Code | Name | HTTP | What to do |
 |---|---|---|---|
@@ -61,7 +65,8 @@ A `5xx` or a timeout does not prove that a purchase did not happen. Before buyin
 | 11005 | `OFFER_CURRENCY_MISMATCH` | 400 | Get an offer in the order currency |
 | 11006 | `OFFER_TERMS_CHANGED` | 409 | The cancellation terms changed. Quote again and confirm the new terms |
 
-## Idempotency
+</Accordion>
+<Accordion title="Idempotency" id="idempotency">
 
 | Code | Name | HTTP | What to do |
 |---|---|---|---|
@@ -69,7 +74,8 @@ A `5xx` or a timeout does not prove that a purchase did not happen. Before buyin
 | 12001 | `IDEMPOTENCY_KEY_REQUEST_MISMATCH` | 409 | The key was used with another request. Restore the original body |
 | 12002 | `IDEMPOTENCY_KEY_IN_PROGRESS` | 409 | Wait `Retry-After` seconds and repeat the same request |
 
-## Payment and wallets
+</Accordion>
+<Accordion title="Payment and wallets" id="payment-and-wallets">
 
 | Code | Name | HTTP | What to do |
 |---|---|---|---|
@@ -77,7 +83,8 @@ A `5xx` or a timeout does not prove that a purchase did not happen. Before buyin
 | 17000 | `WALLET_CURRENCY_ALREADY_EXISTS` | 400 | You already have a wallet in this currency |
 | 17001 | `WALLET_LABEL_ALREADY_EXISTS` | 400 | Choose another wallet label |
 
-## After purchase
+</Accordion>
+<Accordion title="After purchase" id="after-purchase">
 
 | Code | Name | HTTP | What to do |
 |---|---|---|---|
@@ -93,11 +100,15 @@ A `5xx` or a timeout does not prove that a purchase did not happen. Before buyin
 
 Read an item's `actions` before you call these routes: each action states its `availability` and `reason`. See [Orders](/docs/orders).
 
-## Browser sessions
+</Accordion>
+<Accordion title="Browser sessions" id="browser-sessions">
 
 | Code | Name | HTTP | What to do |
 |---|---|---|---|
 | 19008 | `BROWSER_SESSION_LIMIT_REACHED` | 409 | The site already has 100 live browser sessions. Wait for one to expire, or revoke the site's sessions. See [Browser sessions](/docs/browser-sessions) |
+
+</Accordion>
+</Accordions>
 
 ## Product codes
 

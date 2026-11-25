@@ -30,7 +30,8 @@ You can order through a product's own route, such as [`POST /v1/esims/order`](/d
 - `inputs` carries the offer's required inputs plus two standard fields where the product takes them: `value` (the amount to deliver, for range offers) and `maxPrice` (the highest unit price you accept).
 - `maxTotal` (mixed orders only) is the highest order total you accept. A higher total is `409 / 11002` and nothing is charged.
 - `referenceId` is your own reference, kept with the order.
-- Every order needs an `Idempotency-Key`. See [Idempotency](/docs/idempotency).
+
+<include cwd>content/includes/idempotency-key.mdx</include>
 
 OpenRoam charges the order total to your wallet when it accepts the order. A refused charge is `402 / 16000` and keeps no order.
 

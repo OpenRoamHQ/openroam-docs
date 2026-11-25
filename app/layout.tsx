@@ -42,7 +42,19 @@ export default function Layout({ children }: LayoutProps<'/'>) {
     >
       <body className="flex min-h-screen flex-col">
         <DocsRoot>
-          <Banner id="cancellation-api-2026-11" variant="normal">
+          <Banner
+            id="cancellation-api-2026-11"
+            variant="rainbow"
+            rainbowColors={[
+              'rgba(198, 242, 78, 0.45)',
+              'rgba(198, 242, 78, 0.45)',
+              'transparent',
+              'rgba(26, 29, 7, 0.35)',
+              'transparent',
+              'rgba(198, 242, 78, 0.45)',
+              'transparent',
+            ]}
+          >
             Cancellation API changed — see the{' '}
             <Link href="/docs/changelog" className="underline underline-offset-2">
               Changelog

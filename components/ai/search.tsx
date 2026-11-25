@@ -7,7 +7,7 @@ import { type AIChatClientData, AIChatProvider, AIChatSearch } from './chat';
 export { AIChatPanel, AIChatTrigger, useAIChat } from './chat';
 
 export type SearchTool = Tool<
-  { query: string; limit: number },
+  { query: string; limit: number; tag?: 'guides' | 'api-reference' },
   { doc?: { url: string; title: string } | null }[]
 >;
 

@@ -46,7 +46,10 @@ A timeout or a `5xx` does not prove that nothing was bought. Repeat with the sam
 - Numbers compare by value: `10`, `10.0` and `1e1` are the same; the string `"10"` is not.
 - Strings compare exactly, with no trimming or case folding.
 - An explicit `currency` is not the same as an omitted one.
-- In Sandbox, the `OpenRoam-Sandbox-Scenario` header is part of the request.
+- In Sandbox, the `OpenRoam-Sandbox-Scenario` header is part of the request (see [Environments](/docs/environments#choose-a-fulfillment-outcome)):
+
+<include cwd>content/includes/sandbox-scenarios.mdx</include>
+
 - On the mixed `POST /v1/orders`, `maxTotal` is part of the request.
 
 ## Repeating other changes

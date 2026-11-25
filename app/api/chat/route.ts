@@ -8,17 +8,8 @@ import {
   type InferToolOutput,
 } from 'ai';
 import { z } from 'zod';
-import { Document, type DocumentData } from 'flexsearch';
-import { renderOperationMarkdown } from '@/lib/openapi-markdown';
-import { shortDescription, source } from '@/lib/source';
+import { searchServer } from '@/lib/search';
 import type { ChatUIMessage, SearchTool } from '../../../components/ai/search';
-
-interface CustomDocument extends DocumentData {
-  url: string;
-  title: string;
-  description: string;
-  content: string;
-}
 
 const MAX_MESSAGES = 24;
 const MAX_OUTPUT_TOKENS = 2048;
@@ -30,55 +21,6 @@ const ALLOWED_ROLES = new Set(['user', 'assistant']);
 
 /** Per-isolate sliding window. Bounds concurrent abuse on a single instance. */
 const rateBuckets = new Map<string, number[]>();
-
-const searchServer = createSearchServer();
-
-async function createSearchServer() {
-  const search = new Document<CustomDocument>({
-    document: {
-      id: 'url',
-      index: ['title', 'description', 'content'],
-      store: true,
-    },
-  });
-
-  const docs = await chunkedAll(
-    source.getPages().map(async (page) => {
-      if (page.type === 'openapi') {
-        return {
-          title: page.data.title ?? page.url,
-          description: shortDescription(page.data.description),
-          url: page.url,
-          content: await renderOperationMarkdown(page.url, page.data),
-        } satisfies CustomDocument;
-      }
-
-      if (!('getText' in page.data)) return null;
-
-      return {
-        title: page.data.title ?? page.url,
-        description: typeof page.data.description === 'string' ? page.data.description : '',
-        url: page.url,
-        content: await page.data.getText('processed'),
-      } satisfies CustomDocument;
-    }),
-  );
-
-  for (const doc of docs) {
-    if (doc) search.add(doc);
-  }
-
-  return search;
-}
-
-async function chunkedAll<O>(promises: Promise<O>[]): Promise<O[]> {
-  const SIZE = 50;
-  const out: O[] = [];
-  for (let i = 0; i < promises.length; i += SIZE) {
-    out.push(...(await Promise.all(promises.slice(i, i + SIZE))));
-  }
-  return out;
-}
 
 /**
  * Prefer platform-set headers. On Vercel, `x-vercel-forwarded-for` and
@@ -211,9 +153,24 @@ const searchTool = tool({
   inputSchema: z.object({
     query: z.string(),
     limit: z.number().int().min(1).max(100).default(10),
+    tag: z.enum(['guides', 'api-reference']).optional(),
   }),
-  async execute({ query, limit }): Promise<InferToolOutput<SearchTool>> {
-    const search = await searchServer;
-    return await search.searchAsync(query, { limit, merge: true, enrich: true });
+  async execute({ query, limit, tag }): Promise<InferToolOutput<SearchTool>> {
+    const results = await searchServer.search(query, { limit, tag });
+    const seen = new Set<string>();
+    const docs: InferToolOutput<SearchTool> = [];
+
+    for (const result of results) {
+      if (seen.has(result.url)) continue;
+      seen.add(result.url);
+      docs.push({
+        doc: {
+          url: result.url,
+          title: result.type === 'page' ? String(result.content) : result.url,
+        },
+      });
+    }
+
+    return docs;
   },
 }) satisfies SearchTool;

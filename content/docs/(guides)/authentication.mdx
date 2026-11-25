@@ -3,11 +3,17 @@ title: Authentication
 description: Authenticate every request with a partner API key in the X-Partner-Key header.
 ---
 
-Authenticate every Partner API call with your API key in the `X-Partner-Key` header. Requests without a valid key are refused before any business logic runs.
+<include cwd>content/includes/partner-key-header.mdx</include>
 
-```bash
+```bash tab="curl"
 curl https://api.sandbox.openroam.com/v1/account/services \
   -H "X-Partner-Key: $OPENROAM_API_KEY"
+```
+
+```ts tab="TypeScript"
+const response = await fetch('https://api.sandbox.openroam.com/v1/account/services', {
+  headers: { 'X-Partner-Key': process.env.OPENROAM_API_KEY! },
+});
 ```
 
 ## Get a key

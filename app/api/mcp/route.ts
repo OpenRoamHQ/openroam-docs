@@ -1,10 +1,7 @@
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { registerSearchTool, registerSourceTools } from 'fumadocs-core/mcp';
-import { createFromSource } from 'fumadocs-core/search/server';
+import { searchServer } from '@/lib/search';
 import { docsLlms, source } from '@/lib/source';
-
-// shared by requests, the index is built on the first search
-const search = createFromSource(source);
 
 const handler = createMcpHandler(() => {
   const mcp = new McpServer(
@@ -17,7 +14,7 @@ const handler = createMcpHandler(() => {
   );
 
   registerSourceTools(mcp, source, docsLlms);
-  registerSearchTool(mcp, search);
+  registerSearchTool(mcp, searchServer);
 
   return mcp;
 });

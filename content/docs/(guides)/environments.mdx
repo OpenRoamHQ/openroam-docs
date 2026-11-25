@@ -3,14 +3,7 @@ title: Environments
 description: The Partner API hosts, and how Sandbox differs from Production (Live).
 ---
 
-Call Sandbox while you build and test; call Production (Live) for real sales. Each environment has its own API host, accounts, API keys, catalog and wallet balance—they do not share data.
-
-| Environment | Base URL | Use it for |
-|---|---|---|
-| Sandbox | `https://api.sandbox.openroam.com` | Building and testing your integration with test funds |
-| Production (Live) | `https://api.openroam.com` | Real orders, charged to your real wallet |
-
-The base URL has no path: every route starts with `/v1`.
+<include cwd>content/includes/api-hosts.mdx</include>
 
 ```text
 https://api.sandbox.openroam.com/v1/esims/search
@@ -30,15 +23,7 @@ Sandbox behaves like Production (Live): authentication, validation, pricing, ide
 
 ### Choose a fulfillment outcome
 
-Send `OpenRoam-Sandbox-Scenario` on a product order route (`POST /v1/esims/order`, `/v1/airtime/order`, `/v1/giftcards/order`, `/v1/hotels/order`, `/v1/utility/order`) or on `POST /v1/orders`:
-
-| Value | Outcome |
-|---|---|
-| `success` (or no header) | The item is delivered |
-| `fulfillment.rejected` | The item is rejected after payment and refunded automatically |
-| `fulfillment.pending` | The item stays pending and is delivered after about 15 minutes |
-| `fulfillment.late_success` | The item stays pending and is delivered after about 2 minutes |
-| `fulfillment.late_rejected` | The item stays pending and is rejected after about 2 minutes |
+<include cwd>content/includes/sandbox-scenarios.mdx</include>
 
 ```bash
 curl -X POST https://api.sandbox.openroam.com/v1/esims/order \

@@ -1,4 +1,6 @@
-import { source } from '@/lib/source';
-import { createFromSource } from 'fumadocs-core/search/server';
+import { searchServer } from '@/lib/search';
 
-export const { GET } = createFromSource(source);
+/** Prerendered Orama indexes for the static search client (Guides / API reference tags). */
+export const revalidate = false;
+
+export const { staticGET: GET } = searchServer;

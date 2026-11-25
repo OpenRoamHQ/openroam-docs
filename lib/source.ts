@@ -11,6 +11,8 @@ const docs = defineDocs({
   dir: 'content/docs',
   docs: {
     schema: pageSchema,
+    // Git last-modified for guide pages (needs a non-shallow clone in CI).
+    lastModified: true,
     postprocess: {
       includeProcessedMarkdown: true,
     },
@@ -50,6 +52,9 @@ export function shortDescription(description: unknown): string {
 }
 
 export const docsLlms = llms(source, {
+  // Collapse Guides and API reference into section indexes (`/docs/llms.txt`,
+  // `/docs/api-reference/llms.txt`) so agents discover without one flat dump.
+  section: (folder) => (folder.root ? { collapse: true } : false),
   renderDescription: (item) => shortDescription(item.description),
   renderPage: async (page) => {
     if (page.type === 'openapi') {

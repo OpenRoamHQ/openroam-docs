@@ -15,13 +15,13 @@
 }
 
 /*
- * Body/UI: DM Sans via next/font (--font-dm-sans on <html>).
+ * Body/UI: DM Sans primary, Inter secondary (both next/font CSS vars on <html>).
  * Headings and code stay on Fontsource Familjen Grotesk and Geist Mono.
  */
 :root {
-  --typeface-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --typeface-sans: var(--font-dm-sans), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --typeface-display: 'Familjen Grotesk Variable', 'Familjen Grotesk', var(--font-dm-sans),
-    ui-sans-serif, system-ui, sans-serif;
+    var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --typeface-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
 }
 

@@ -14,10 +14,14 @@
   --color-brand-foreground: var(--brand-foreground);
 }
 
-/* The variable fonts, loaded in app/layout.tsx, register under these family names. */
+/*
+ * Body/UI: DM Sans primary, Inter secondary (both next/font CSS vars on <html>).
+ * Headings and code stay on Fontsource Familjen Grotesk and Geist Mono.
+ */
 :root {
-  --typeface-sans: 'DM Sans Variable', 'DM Sans', ui-sans-serif, system-ui, sans-serif;
-  --typeface-display: 'Familjen Grotesk Variable', 'Familjen Grotesk', 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --typeface-sans: var(--font-dm-sans), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --typeface-display: 'Familjen Grotesk Variable', 'Familjen Grotesk', var(--font-dm-sans),
+    var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --typeface-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
 }
 

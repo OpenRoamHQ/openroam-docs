@@ -104,8 +104,9 @@ This is separate from the Partner API MCP product documented under [MCP server](
 `app/theme.css` holds the OpenRoam colours as shadcn variables, which Fumadocs reads through its shadcn
 preset. The values are copied from the `@openroam/tokens` package in `openroam-ui`
 (`packages/tokens/src/source.ts`): the ink, paper and lime palette, lime as the accent in dark mode and
-ink as the primary in light mode. Change them there first, then copy them here. Fonts are DM Sans, Geist
-Mono and Familjen Grotesk, self-hosted through Fontsource.
+ink as the primary in light mode. Change them there first, then copy them here. Fonts are DM Sans
+(primary) and Inter (secondary) via `next/font/google`, with Familjen Grotesk (headings) and Geist
+Mono (code) through Fontsource.
 
 The site defaults to dark mode. Docs use the Fumadocs Glass layout. Brand lockups, symbols and hero
 gradients live in `public/brand/` (sourced from the OpenRoam media pack).

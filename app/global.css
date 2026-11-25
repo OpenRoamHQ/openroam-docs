@@ -223,14 +223,18 @@ a.home-card:hover {
 }
 
 /*
- * TOC active marker: lime bar stays brand; label uses --primary (ink in light,
- * lime in dark) so light-mode contrast stays readable.
+ * Glass TOC active state. Rendered markup (Glass page TOC):
+ *   <a data-active> <div class="shrink-0 …" /> <span>label</span> </a>
+ * Default Fumadocs TOC uses an <svg> rail as the link's first child — Glass does
+ * not. Target the <div> marker. Label: --primary (ink in light, lime in dark).
+ * Marker: --brand so the bar stays lime in both themes.
  */
 #fd-glass-layout #nd-toc a[data-active='true'] {
   color: var(--primary);
 }
 
-#fd-glass-layout #nd-toc a[data-active='true'] > div:first-child {
+#fd-glass-layout #nd-toc a[data-active='true'] > div.shrink-0:first-child {
   background-color: var(--brand);
   height: 2px;
+  min-height: 2px;
 }

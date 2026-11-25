@@ -8,10 +8,11 @@ import { SearchTrigger as StockSearchTrigger } from 'fumadocs-ui/layouts/shared/
 import { cn } from '@/lib/cn';
 
 /**
- * Glass header search pill: “Search or ask AI” + keyboard hint.
- * Stock FullSearchTrigger hardcodes the “Search” label, so we mirror it here.
+ * Glass header search pill: “Search” + keyboard hint.
+ * Stock FullSearchTrigger wraps the kbd row in a `<div>` (invalid inside a button);
+ * this copy uses a `<span>` instead.
  */
-export function SearchOrAskAiTrigger({
+export function DocsFullSearchTrigger({
   hideIfDisabled,
   className,
   ...props
@@ -32,14 +33,14 @@ export function SearchOrAskAiTrigger({
       )}
     >
       <Search className="size-4 shrink-0" />
-      <span className="truncate">Search or ask AI</span>
-      <div className="ms-auto inline-flex gap-0.5">
+      <span className="truncate">Search</span>
+      <span className="ms-auto inline-flex gap-0.5">
         {hotKey.map((k, i) => (
           <kbd key={i} className="rounded-md border bg-fd-background px-1.5">
             {k.display}
           </kbd>
         ))}
-      </div>
+      </span>
     </Dialog.Trigger>
   );
 }

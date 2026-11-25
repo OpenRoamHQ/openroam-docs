@@ -1,6 +1,6 @@
 'use client';
 import { DocsLayout as Layout, type DocsLayoutProps } from 'fumadocs-ui/layouts/glass';
-import { SearchTrigger, SearchOrAskAiTrigger } from '@/components/search-trigger';
+import { SearchTrigger, DocsFullSearchTrigger } from '@/components/search-trigger';
 import { AIChat, AIChatPanel, useAIChat } from './search';
 
 export function DocsLayout(props: DocsLayoutProps) {
@@ -22,7 +22,7 @@ function ChatLayout(props: DocsLayoutProps) {
         ...props.slots,
         searchTrigger: {
           sm: SearchTrigger,
-          full: SearchOrAskAiTrigger,
+          full: DocsFullSearchTrigger,
         },
       }}
     />

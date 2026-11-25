@@ -153,7 +153,7 @@ Quote and order take the same body:
 }
 ```
 
-```bash
+```bash tab="curl"
 curl -X POST https://api.sandbox.openroam.com/v1/esims/quote \
   -H "X-Partner-Key: $OPENROAM_API_KEY" \
   -H "Content-Type: application/json" \
@@ -164,6 +164,26 @@ curl -X POST https://api.sandbox.openroam.com/v1/esims/order \
   -H "Idempotency-Key: $(uuidgen)" \
   -H "Content-Type: application/json" \
   -d @esim-order.json
+```
+
+```ts tab="TypeScript"
+const headers = {
+  'X-Partner-Key': process.env.OPENROAM_API_KEY!,
+  'Content-Type': 'application/json',
+};
+const body = JSON.stringify(/* same body as esim-order.json */);
+
+await fetch('https://api.sandbox.openroam.com/v1/esims/quote', {
+  method: 'POST',
+  headers,
+  body,
+});
+
+await fetch('https://api.sandbox.openroam.com/v1/esims/order', {
+  method: 'POST',
+  headers: { ...headers, 'Idempotency-Key': crypto.randomUUID() },
+  body,
+});
 ```
 
 The quote response:
@@ -400,7 +420,8 @@ Subscribe to these events to follow an eSIM without polling. See [Webhooks](/doc
 
 Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, pricing, wallet payment, refunds and webhooks behave as in Production (Live). The catalog is synthetic: prices and outcomes are test data, and the install details cannot install a working eSIM.
 
-### Scenarios
+<Accordions multiple>
+<Accordion title="Scenarios" id="esim-sandbox-scenarios">
 
 `POST /v1/esims/order` and the shared `POST /v1/orders` accept the `OpenRoam-Sandbox-Scenario` header:
 
@@ -412,7 +433,7 @@ Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, pricing
 | `fulfillment.late_success` | Pending, then success after about 2 minutes. |
 | `fulfillment.late_rejected` | Pending, then rejection after about 2 minutes. |
 
-```bash
+```bash tab="curl"
 curl -X POST https://api.sandbox.openroam.com/v1/esims/order \
   -H "X-Partner-Key: $OPENROAM_API_KEY" \
   -H "Idempotency-Key: $(uuidgen)" \
@@ -421,12 +442,26 @@ curl -X POST https://api.sandbox.openroam.com/v1/esims/order \
   -d @esim-order.json
 ```
 
+```ts tab="TypeScript"
+await fetch('https://api.sandbox.openroam.com/v1/esims/order', {
+  method: 'POST',
+  headers: {
+    'X-Partner-Key': process.env.OPENROAM_API_KEY!,
+    'Idempotency-Key': crypto.randomUUID(),
+    'OpenRoam-Sandbox-Scenario': 'fulfillment.late_success',
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify(/* same body as esim-order.json */),
+});
+```
+
 - The scenario is saved with the order and takes part in idempotency. The same key and body replay the order. The same key with a different scenario returns `409`.
 - Search, quote and reads take no scenario header. Sending it there, or outside Sandbox, returns `400 / 10001` (`NOT_ALLOWED`). An unknown, empty or repeated value returns `400 / 10001` (`INVALID_VALUE`).
 - Timing is approximate and is not a guarantee. A pending item may show `fulfillment.progress` with code `CONFIRMING_OUTCOME`. For an instant eSIM or a top-up, `result` is null until the outcome arrives. A deferred eSIM still delivers its entitlement at checkout, and the timing applies to its later provisioning.
 - By default Sandbox fulfillment takes a few seconds, so read the order again before you assume a final state.
 
-### Sandbox catalog
+</Accordion>
+<Accordion title="Sandbox catalog" id="esim-sandbox-catalog">
 
 The Sandbox catalog has 73 destinations and 587 finite data-only plans: 64 countries, eight regions and a global destination. There are no unlimited, voice or SMS plans. Do not hardcode offer ids: search returns them. These plans cover the input and top-up cases:
 
@@ -450,9 +485,15 @@ Sandbox behavior to expect:
 - A Sandbox eSIM is never activated and nothing consumes data. Usage shows the plan's allowance plus completed top-ups, `usage.end` and `profile.expiresAt` stay null, and `usage/details` returns no daily events.
 - `POST /v1/esims/{iccid}/sms` answers `200` with `{ iccid }` and sends no real message.
 
+</Accordion>
+</Accordions>
+
 ## Errors
 
 Paths below are for the `items[]` bodies. They are prefixed with `items[i].` on quote, order and the shared order.
+
+<Accordions multiple>
+<Accordion title="Request and input errors" id="esim-request-errors">
 
 | Status / code | When | Path (`reason`) |
 |---|---|---|
@@ -463,12 +504,21 @@ Paths below are for the `items[]` bodies. They are prefixed with `items[i].` on 
 | `400 / 10001` | Invalid ICCID | `inputs.iccid` (`INVALID_VALUE`) |
 | `400 / 10001` | Unknown query parameter, invalid filter, or a malformed or mismatched catalog cursor | the parameter |
 | `400 / 11004` | Unknown, malformed or foreign `publicId`, an item id, or an offer of another product | `items[i]` (`EXPIRED_OR_INVALID`) |
+| `403 / 10003` | eSIM is not enabled for your account, or the key lacks the `manage` permission | `service` (`SERVICE_NOT_ENABLED`) |
+| `404 / 10004` | Unknown or foreign ICCID, unknown destination | none |
+
+</Accordion>
+<Accordion title="Offer and SMS errors" id="esim-offer-sms-errors">
+
+| Status / code | When | Path (`reason`) |
+|---|---|---|
 | `409 / 11003` | The offer cannot be sold now | `items[i]` (`UNAVAILABLE`) |
 | `409 / 11002` | The current price is above `inputs.maxPrice` | `inputs.maxPrice` (`PRICE_CHANGED`) |
-| `404 / 10004` | Unknown or foreign ICCID, unknown destination | none |
-| `403 / 10003` | eSIM is not enabled for your account, or the key lacks the `manage` permission | `service` (`SERVICE_NOT_ENABLED`) |
 | `422 / 22000` | SMS to an eSIM whose plan cannot send texts | none |
 | `502 / 10008` | SMS could not be sent | none |
+
+</Accordion>
+</Accordions>
 
 Check which services are enabled with [`GET /v1/account/services`](/docs/api-reference/account/get-services). Idempotency errors are shared across products; see [Idempotency](/docs/idempotency). For the common error format and the remaining codes, see [Errors](/docs/errors).
 

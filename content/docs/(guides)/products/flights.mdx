@@ -52,7 +52,7 @@ permission and an `Idempotency-Key` header.
 
 ## Search
 
-```bash
+```bash tab="curl"
 curl -X POST "$OPENROAM_URL/v1/flights/search" \
   -H "X-Partner-Key: $OPENROAM_API_KEY" \
   -H "Content-Type: application/json" \
@@ -68,6 +68,28 @@ curl -X POST "$OPENROAM_URL/v1/flights/search" \
     "page": 1,
     "limit": 10
   }'
+```
+
+```ts tab="TypeScript"
+const search = await fetch(`${OPENROAM_URL}/v1/flights/search`, {
+  method: 'POST',
+  headers: {
+    'X-Partner-Key': process.env.OPENROAM_API_KEY!,
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    currency: 'USD',
+    slices: [
+      { origin: 'LHR', destination: 'JFK', departureDate: '2027-03-12' },
+      { origin: 'JFK', destination: 'LHR', departureDate: '2027-03-19' },
+    ],
+    passengers: [{ type: 'adult' }, { type: 'child', age: 7 }],
+    cabinClass: 'economy',
+    filters: { maxStops: 1, refundableOnly: false, maxPrice: 1500 },
+    page: 1,
+    limit: 10,
+  }),
+});
 ```
 
 | Field | Required | Rules |
@@ -331,12 +353,24 @@ while the fare costs more.
 
 In Production (Live) this books the flight and charges your wallet.
 
-```bash
+```bash tab="curl"
 curl -X POST "$OPENROAM_URL/v1/flights/order" \
   -H "X-Partner-Key: $OPENROAM_API_KEY" \
   -H "Idempotency-Key: 2f6a9d41-7c3b-4b8e-a1d0-5e9f3c7b2a10" \
   -H "Content-Type: application/json" \
   -d @order.json
+```
+
+```ts tab="TypeScript"
+await fetch(`${OPENROAM_URL}/v1/flights/order`, {
+  method: 'POST',
+  headers: {
+    'X-Partner-Key': process.env.OPENROAM_API_KEY!,
+    'Idempotency-Key': '2f6a9d41-7c3b-4b8e-a1d0-5e9f3c7b2a10',
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify(/* same body as order.json */),
+});
 ```
 
 Follow the booking with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id) or the
@@ -518,6 +552,9 @@ page, and use [Environments](/docs/environments) to see what each environment co
 
 Shared error handling is in [Errors](/docs/errors). Flight specific cases:
 
+<Accordions multiple>
+<Accordion title="Search and order errors" id="flights-search-order-errors">
+
 | Status / code | Reason | Path | When and what to do |
 |---|---|---|---|
 | `400 / 10001` | `INVALID_VALUE` | the field, for example `slices[0].departureDate` | An invalid search field: no slice, an origin or destination that is not three letters, a past departure date, no adult, a child or infant without an age from 0 to 17, `limit` outside 1 to 100. |
@@ -532,9 +569,18 @@ Shared error handling is in [Errors](/docs/errors). Flight specific cases:
 | `409 / 11003` | `UNAVAILABLE` | `items[i]` | The airline no longer sells the offer. |
 | `400 / 10001` | none | none | Any other airline failure while pricing the fare. |
 | `403 / 10003` | `SERVICE_NOT_ENABLED` | `service` | Flights are not enabled for your account. |
+
+</Accordion>
+<Accordion title="After-purchase errors" id="flights-after-purchase-errors">
+
+| Status / code | Reason | Path | When and what to do |
+|---|---|---|---|
 | `503 / 10007` | none | none | The airline cannot answer a cancellation quote or confirm. Retry later. |
 | `409 / 18008` | `CANCELLATION_QUOTE_CHANGED` | none | The refund amount no longer matches the quote. Quote again, then confirm with the new `refundAmount`. |
 | `409 / 18003` | `IN_PROGRESS` or `NOT_AVAILABLE` | `id` | An amendment cannot be quoted or confirmed now. |
 | `422 / 18004` | none | none | `update` is not supported for flights. |
+
+</Accordion>
+</Accordions>
 
 A failing request orders and charges nothing.

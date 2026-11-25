@@ -59,7 +59,7 @@ To book, the page sends the traveller to a [checkout link](/docs/checkout-links)
 
 Send [`POST /v1/browser-sessions`](/docs/api-reference/browser-sessions/create) from your server:
 
-```bash
+```bash tab="curl"
 curl -X POST https://api.sandbox.openroam.com/v1/browser-sessions \
   -H "X-Partner-Key: $OPENROAM_API_KEY" \
   -H "Content-Type: application/json" \
@@ -69,6 +69,22 @@ curl -X POST https://api.sandbox.openroam.com/v1/browser-sessions \
     "productTypes": ["esim", "airtime"],
     "ttlSeconds": 900
   }'
+```
+
+```ts tab="TypeScript"
+const response = await fetch('https://api.sandbox.openroam.com/v1/browser-sessions', {
+  method: 'POST',
+  headers: {
+    'X-Partner-Key': process.env.OPENROAM_API_KEY!,
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    siteId: '01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90',
+    origin: 'https://shop.acme-travel.com',
+    productTypes: ['esim', 'airtime'],
+    ttlSeconds: 900,
+  }),
+});
 ```
 
 | Field | Required | Value |
@@ -199,7 +215,10 @@ A site also holds at most **100 live sessions** at once. This is a cap, not a ra
 
 ## Errors
 
-**Minting** ([`POST /v1/browser-sessions`](/docs/api-reference/browser-sessions/create)):
+<Accordions multiple>
+<Accordion title="Minting" id="minting-errors">
+
+[`POST /v1/browser-sessions`](/docs/api-reference/browser-sessions/create):
 
 | Answer | When |
 |---|---|
@@ -212,7 +231,10 @@ A site also holds at most **100 live sessions** at once. This is a cap, not a ra
 | `400 / 10001`, `INVALID_VALUE` at `productTypes`, `productTypes[i]` or `ttlSeconds` | An empty product list, a product listed twice, or a lifetime outside 60 to 3600 seconds |
 | `409 / 19008`, `BROWSER_SESSION_LIMIT_REACHED` | The site already has 100 live sessions. Wait for one to expire, or revoke them |
 
-**Using a token.** The checks run in this order, and the first that fails answers:
+</Accordion>
+<Accordion title="Using a token" id="using-token-errors">
+
+The checks run in this order, and the first that fails answers:
 
 | Answer | When |
 |---|---|
@@ -228,6 +250,9 @@ A site also holds at most **100 live sessions** at once. This is a cap, not a ra
 
 Every `401` reads the same, so it says nothing about the token. A mixed quote item whose product is not in the session, or no longer sold by the site, is `403 / 10003`, `NOT_ALLOWED` at `items[i].productType`. Rate limits answer `429 / 10006` before any of these checks. See [Errors](/docs/errors) for the error body.
 
+</Accordion>
+</Accordions>
+
 ## End sessions
 
 - **Expiry.** A token stops working at `expiresAt`.
@@ -236,12 +261,23 @@ Every `401` reads the same, so it says nothing about the token. A mixed quote it
 
 ## Security rules
 
-- **Never put your API key in a browser.** Keep it on your server: not in a page, a front-end bundle or a mobile app. A mint that carries an `Origin` header is refused as a sign that the key is in a page; if you see that error, rotate the key.
-- **Gate your mint route.** Each token gets its own budget, so put your own sign-in, bot check or visitor limit in front of the route that mints.
-- **Mint the narrowest session.** The page's exact origin, only the products the page shows, and a lifetime no longer than the page needs.
-- **Keep the token out of addresses, cookies, storage and logs.** It is a bearer token: whoever holds it can browse and quote until it expires.
-- **Revoke when in doubt.** If a token may have leaked, revoke the site's sessions.
-- **Pay on your site only.** A session never takes a payment. Send the traveller to a [checkout link](/docs/checkout-links).
+<Accordions multiple>
+<Accordion title="Keep the API key on the server" id="key-on-server">
+Never put your API key in a browser. Keep it on your server: not in a page, a front-end bundle or a mobile app. A mint that carries an `Origin` header is refused as a sign that the key is in a page; if you see that error, rotate the key.
+</Accordion>
+<Accordion title="Gate the mint route" id="gate-mint-route">
+Each token gets its own budget, so put your own sign-in, bot check or visitor limit in front of the route that mints.
+</Accordion>
+<Accordion title="Mint the narrowest session" id="narrow-session">
+Use the page's exact origin, only the products the page shows, and a lifetime no longer than the page needs.
+</Accordion>
+<Accordion title="Protect the token" id="protect-token">
+Keep the token out of addresses, cookies, storage and logs. It is a bearer token: whoever holds it can browse and quote until it expires. If a token may have leaked, revoke the site's sessions.
+</Accordion>
+<Accordion title="Pay on your site only" id="pay-on-site">
+A session never takes a payment. Send the traveller to a [checkout link](/docs/checkout-links).
+</Accordion>
+</Accordions>
 
 ## Local page origins (Sandbox only)
 

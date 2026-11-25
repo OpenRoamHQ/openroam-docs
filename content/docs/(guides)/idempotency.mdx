@@ -26,13 +26,23 @@ The key is scoped to your account and to the operation. Rotating your API key, o
 
 ## Repeating an order
 
-| Situation | Response |
-|---|---|
-| The order was accepted and the request matches | `200` with the same order `id`, as the order reads now |
-| The first request is still running | `409 / 12002` `IDEMPOTENCY_KEY_IN_PROGRESS` with `Retry-After` (seconds). Repeat the same request after that delay |
-| The body, route or another significant value changed | `409 / 12001` `IDEMPOTENCY_KEY_REQUEST_MISMATCH` |
-| The first request's wallet charge was refused (`402 / 16000`) | No order was kept. After a top-up, the same key and body place the order |
-| The outcome cannot be determined | `409 / 10005`, `500 / 10000` or `503 / 10011`, and nothing runs again. Check your orders before acting, and give the `requestId` to support |
+<Accordions multiple>
+<Accordion title="The order was accepted and the request matches" id="idem-accepted">
+`200` with the same order `id`, as the order reads now.
+</Accordion>
+<Accordion title="The first request is still running" id="idem-in-progress">
+`409 / 12002` `IDEMPOTENCY_KEY_IN_PROGRESS` with `Retry-After` (seconds). Repeat the same request after that delay.
+</Accordion>
+<Accordion title="The body, route or another significant value changed" id="idem-mismatch">
+`409 / 12001` `IDEMPOTENCY_KEY_REQUEST_MISMATCH`.
+</Accordion>
+<Accordion title="The first request's wallet charge was refused" id="idem-payment-failed">
+`402 / 16000`: no order was kept. After a top-up, the same key and body place the order.
+</Accordion>
+<Accordion title="The outcome cannot be determined" id="idem-unknown">
+`409 / 10005`, `500 / 10000` or `503 / 10011`, and nothing runs again. Check your orders before acting, and give the `requestId` to support.
+</Accordion>
+</Accordions>
 
 A completed key never becomes free again: a new purchase needs a new key. A repeat does not retry payment or delivery; it returns the order as it is. A rejected item is refunded automatically, so delivering it again means a new order.
 

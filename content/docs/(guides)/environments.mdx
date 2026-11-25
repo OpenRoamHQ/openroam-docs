@@ -25,13 +25,29 @@ Sandbox behaves like Production (Live): authentication, validation, pricing, ide
 
 <include cwd>content/includes/sandbox-scenarios.mdx</include>
 
-```bash
+```bash tab="curl"
 curl -X POST https://api.sandbox.openroam.com/v1/esims/order \
   -H "X-Partner-Key: $OPENROAM_API_KEY" \
   -H "Idempotency-Key: $(uuidgen)" \
   -H "OpenRoam-Sandbox-Scenario: fulfillment.rejected" \
   -H "Content-Type: application/json" \
   -d '{ "currency": "USD", "items": [{ "publicId": "esim_...", "quantity": 1 }] }'
+```
+
+```ts tab="TypeScript"
+const order = await fetch('https://api.sandbox.openroam.com/v1/esims/order', {
+  method: 'POST',
+  headers: {
+    'X-Partner-Key': process.env.OPENROAM_API_KEY!,
+    'Idempotency-Key': crypto.randomUUID(),
+    'OpenRoam-Sandbox-Scenario': 'fulfillment.rejected',
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    currency: 'USD',
+    items: [{ publicId: 'esim_...', quantity: 1 }],
+  }),
+});
 ```
 
 - The durations are approximate: completion is observed on the next routine check, so do not depend on the exact minute.

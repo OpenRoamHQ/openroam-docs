@@ -75,7 +75,8 @@ A rejected item is refunded automatically and reported by the `order-item.refund
 
 All products share the same item routes. The item id is `items[].id` from the order.
 
-### Cancel
+<Accordions multiple>
+<Accordion title="Cancel" id="orders-cancel">
 
 [`POST /v1/order-items/{id}/cancellation`](/docs/api-reference/order-items/cancellation) both quotes and confirms a cancellation. Choose the step with `operation` in the body. Needs the `manage` permission and an `Idempotency-Key` on each call.
 
@@ -84,7 +85,8 @@ All products share the same item routes. The item id is `items[].id` from the or
 
 [`GET /v1/orders/{id}/cancellation-preview`](/docs/api-reference/orders/get-cancellation-preview) previews every item of an order at once (`read` permission). Previewable items carry the same payload as a cancellation quote.
 
-### Change
+</Accordion>
+<Accordion title="Change" id="orders-change">
 
 [`POST /v1/order-items/{id}/changes`](/docs/api-reference/order-items/change) starts, confirms, declines or cancels a change. Send `operation` as `request`, `confirm`, `decline` or `cancel`, with an `Idempotency-Key` on each command.
 
@@ -96,7 +98,8 @@ Read one change with [`GET /v1/order-items/{id}/changes/{changeId}`](/docs/api-r
 
 Hotels and flights also keep priced **amendment** routes and hotel **manual amendments** where `actions.amendment` says so. Prefer `actions.change` and the changes routes when they are available. See [Hotels](/docs/products/hotels) and [Flights](/docs/products/flights).
 
-### Other item routes
+</Accordion>
+<Accordion title="Other item routes" id="orders-other-routes">
 
 | Operation | Route | Permission | `Idempotency-Key` |
 |---|---|---|---|
@@ -120,6 +123,9 @@ What each product supports:
 | Flights | By the rules of the fare | When `actions.change` allows | When `actions.amendment` allows | no |
 
 The product guides explain the details: [Gift cards](/docs/products/gift-cards), [Hotels](/docs/products/hotels) and [Flights](/docs/products/flights).
+
+</Accordion>
+</Accordions>
 
 ## Resend a traveller email
 

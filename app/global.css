@@ -49,7 +49,8 @@ html > body[data-scroll-locked] {
 
 /*
  * Landing — Linear/Resend craft with OpenRoam lime.
- * Soft aurora, elevated cards, pill CTAs, quiet muted text.
+ * Soft aurora, path cards, snappy CTAs, quiet muted text.
+ * Motion A: hero stagger. Motion B: path-card hover. Motion C deferred.
  */
 .home-surface {
   --home-fg: #f0f0f0;
@@ -57,6 +58,7 @@ html > body[data-scroll-locked] {
   --home-card: #121210;
   --home-card-hover: #161612;
   --home-line: rgb(255 255 255 / 0.06);
+  --home-lime-edge: color-mix(in srgb, var(--brand) 28%, transparent);
   background: #080808;
   color: var(--home-fg);
 }
@@ -70,6 +72,18 @@ html > body[data-scroll-locked] {
   background-size: auto, auto, auto, cover;
   background-position: center, center, center, 60% 20%;
   background-blend-mode: normal, normal, normal, soft-light;
+  animation: home-aurora-drift 22s ease-in-out infinite alternate;
+}
+
+@keyframes home-aurora-drift {
+  from {
+    opacity: 1;
+    background-position: center, center, center, 60% 20%;
+  }
+  to {
+    opacity: 0.92;
+    background-position: center, center, center, 55% 28%;
+  }
 }
 
 .home-fade {
@@ -99,13 +113,86 @@ html > body[data-scroll-locked] {
   padding: 1.25rem;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease;
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    box-shadow 120ms ease-out;
 }
 
 a.home-card:hover {
-  border-color: rgb(255 255 255 / 0.1);
+  border-color: var(--home-lime-edge);
   background: var(--home-card-hover);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--brand) 35%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--brand) 12%, transparent);
+  transition-duration: 0ms;
+}
+
+.home-card-arrow {
+  opacity: 0;
+  transform: translateX(-0.25rem);
+  transition:
+    opacity 200ms ease-out,
+    transform 200ms ease-out;
+}
+
+a.home-card:hover .home-card-arrow,
+a.home-path-tile:hover .home-card-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.home-path-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .home-path-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-path-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.home-path-tile {
+  display: flex;
+  height: 100%;
+  align-items: flex-start;
+  gap: 0.625rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--home-line);
+  background: var(--home-card);
+  padding: 0.75rem 0.875rem;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+
+a.home-path-tile:hover {
+  border-color: var(--home-lime-edge);
+  background: var(--home-card-hover);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--brand) 35%, transparent);
+  transition-duration: 0ms;
+}
+
+.home-path-icon {
+  display: inline-flex;
+  height: 1.75rem;
+  width: 1.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid var(--home-line);
+  background: rgb(255 255 255 / 0.03);
+  color: var(--brand);
 }
 
 .home-btn-primary {
@@ -120,12 +207,13 @@ a.home-card:hover {
   font-weight: 500;
   color: var(--brand-foreground);
   transition:
-    opacity 150ms ease,
-    transform 150ms ease;
+    opacity 120ms ease-out,
+    transform 120ms ease-out;
 }
 
 .home-btn-primary:hover {
   opacity: 0.9;
+  transition-duration: 0ms;
 }
 
 .home-btn-primary:active {
@@ -144,35 +232,51 @@ a.home-card:hover {
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--home-fg);
-  transition: background-color 150ms ease;
+  transition: background-color 120ms ease-out;
 }
 
 .home-btn-secondary:hover {
   background: rgb(255 255 255 / 0.06);
+  transition-duration: 0ms;
 }
 
 .home-link-quiet {
   display: inline-flex;
   height: 2.25rem;
   align-items: center;
+  gap: 0.25rem;
   padding-inline: 0.75rem;
   font-size: 0.875rem;
   color: var(--home-muted);
-  transition: color 150ms ease;
+  transition: color 120ms ease-out;
 }
 
 .home-link-quiet:hover {
   color: var(--home-fg);
+  transition-duration: 0ms;
 }
 
-.home-fade-up {
-  animation: home-fade-up 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+/* Motion A — short staggered hero settle (≤ ~520ms + delays) */
+.home-enter {
+  animation: home-enter 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes home-fade-up {
+.home-enter-1 {
+  animation-delay: 0ms;
+}
+
+.home-enter-2 {
+  animation-delay: 70ms;
+}
+
+.home-enter-3 {
+  animation-delay: 140ms;
+}
+
+@keyframes home-enter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -181,8 +285,34 @@ a.home-card:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-fade-up {
+  .home-aurora {
     animation: none;
+  }
+
+  .home-enter {
+    animation: none;
+  }
+
+  .home-card,
+  .home-path-tile,
+  .home-btn-primary,
+  .home-btn-secondary,
+  .home-link-quiet,
+  .home-card-arrow {
+    transition: none;
+  }
+
+  a.home-card:hover,
+  a.home-path-tile:hover,
+  .home-btn-primary:hover,
+  .home-btn-secondary:hover,
+  .home-link-quiet:hover {
+    transition-duration: 0ms;
+  }
+
+  .home-card-arrow {
+    opacity: 0.55;
+    transform: none;
   }
 }
 

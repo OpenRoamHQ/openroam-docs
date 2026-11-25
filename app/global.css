@@ -195,16 +195,36 @@ a.home-card:hover {
   --popover: #0c0c0a;
   --muted: #1a1a15;
   --accent: #1c1c16;
-  --border: #24241e;
+  --border: #2e2e26;
   --sidebar: #10100e;
   --sidebar-accent: #1c1c16;
-  --sidebar-border: #24241e;
+  --sidebar-border: #2e2e26;
 }
 
 .dark #nd-docs-layout {
   --color-fd-primary: var(--brand);
 }
 
+/* Comfortable site width; Glass reading column stays within this. */
+#nd-docs-layout {
+  --fd-layout-width: 90rem;
+}
+
+/* Glass hard-codes a narrow search pill; widen for “Search or ask AI” + kbd. */
+#nd-docs-layout [data-search-full] {
+  max-width: 16.5rem;
+}
+
 #nd-docs-layout a[data-active='true'] {
   color: var(--foreground);
+}
+
+/* TOC active marker — lime bar + primary label (Glass uses data-active). */
+#nd-docs-layout #nd-toc a[data-active='true'] {
+  color: var(--brand);
+}
+
+#nd-docs-layout #nd-toc a[data-active='true'] > div:first-child {
+  background-color: var(--brand);
+  height: 2px;
 }

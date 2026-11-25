@@ -22,11 +22,12 @@
   --secondary: #efede4;
   --secondary-foreground: #1a1a13;
   --muted: #efede4;
-  --muted-foreground: #67665a;
+  /* Slightly darker muted text for clearer nav / TOC chrome on the light canvas. */
+  --muted-foreground: #5c5b50;
   --accent: #e6e4da;
   --accent-foreground: #1a1a13;
   --destructive: #b23a31;
-  --border: #e6e4da;
+  --border: #d9d7cb;
   --input: #d3d1c5;
   --ring: #16160f;
   --brand: #c6f24e;
@@ -37,7 +38,7 @@
   --sidebar-primary-foreground: #f7f6f1;
   --sidebar-accent: #e6e4da;
   --sidebar-accent-foreground: #1a1a13;
-  --sidebar-border: #e6e4da;
+  --sidebar-border: #d9d7cb;
   --sidebar-ring: #16160f;
   --radius: 0.625rem;
 }
@@ -54,12 +55,13 @@
   --secondary: #24241d;
   --secondary-foreground: #f1f0e8;
   --muted: #24241d;
-  --muted-foreground: #94937f;
+  /* Brighter muted text so Glass nav, TOC, and hints stay readable on dark. */
+  --muted-foreground: #a8a793;
   --accent: #26261f;
   --accent-foreground: #f1f0e8;
   --destructive: #f0a79e;
-  --border: #2a2a22;
-  --input: #33332c;
+  --border: #35352c;
+  --input: #3d3d34;
   --ring: #c6f24e;
   --brand: #c6f24e;
   --brand-foreground: #1a1d07;
@@ -69,6 +71,6 @@
   --sidebar-primary-foreground: #1a1d07;
   --sidebar-accent: #26261f;
   --sidebar-accent-foreground: #f1f0e8;
-  --sidebar-border: #2a2a22;
+  --sidebar-border: #35352c;
   --sidebar-ring: #c6f24e;
 }

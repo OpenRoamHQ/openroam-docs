@@ -4,7 +4,7 @@ import { RootProvider } from 'fumadocs-ui/provider/next';
 import type { ReactNode } from 'react';
 import SearchDialog from '@/components/search';
 
-/** Client RootProvider so search can use the static Orama dialog with tag filters. */
+/** Client root chrome so search can use the static Orama dialog with tag filters. */
 export function DocsRoot({ children }: { children: ReactNode }) {
   return (
     <RootProvider

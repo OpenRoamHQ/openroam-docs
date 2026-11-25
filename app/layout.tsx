@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DM_Sans, Inter } from 'next/font/google';
 import { Banner } from 'fumadocs-ui/components/banner';
-import { DocsRoot } from '@/components/provider';
+import { DocsRoot } from '@/components/docs-root';
 import { WebMCP } from '@/components/webmcp';
 import { appDescription, appName, siteUrl } from '@/lib/shared';
 import '@fontsource-variable/geist-mono';

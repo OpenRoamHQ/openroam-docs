@@ -24,6 +24,9 @@ const MAX_MESSAGES = 24;
 const MAX_OUTPUT_TOKENS = 2048;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX = 20;
+/** Cap distinct caller keys so a spoof flood cannot grow the map without bound. */
+const RATE_BUCKET_MAX_KEYS = 4_096;
+const ALLOWED_ROLES = new Set(['user', 'assistant']);
 
 /** Per-isolate sliding window. Bounds concurrent abuse on a single instance. */
 const rateBuckets = new Map<string, number[]>();
@@ -77,16 +80,52 @@ async function chunkedAll<O>(promises: Promise<O>[]): Promise<O[]> {
   return out;
 }
 
+/**
+ * Prefer platform-set headers. On Vercel, `x-vercel-forwarded-for` and
+ * `x-real-ip` are written from the TCP peer and are not client-spoofable.
+ * Fall back to the rightmost `x-forwarded-for` hop (appended by a trusted
+ * proxy); never the leftmost entry, which a client can forge.
+ */
 function callerKey(req: Request): string {
-  const forwarded = req.headers.get('x-forwarded-for');
-  if (forwarded) {
-    const first = forwarded.split(',')[0]?.trim();
+  const vercel = req.headers.get('x-vercel-forwarded-for')?.trim();
+  if (vercel) {
+    const first = vercel.split(',')[0]?.trim();
     if (first) return first;
   }
-  return req.headers.get('x-real-ip') ?? 'anonymous';
+
+  const realIp = req.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
+
+  const forwarded = req.headers.get('x-forwarded-for');
+  if (forwarded) {
+    const hops = forwarded
+      .split(',')
+      .map((h) => h.trim())
+      .filter(Boolean);
+    const last = hops.at(-1);
+    if (last) return last;
+  }
+
+  return 'anonymous';
+}
+
+function pruneRateBuckets(now: number) {
+  const cutoff = now - RATE_LIMIT_WINDOW_MS;
+  for (const [key, stamps] of rateBuckets) {
+    const recent = stamps.filter((t) => t > cutoff);
+    if (recent.length === 0) rateBuckets.delete(key);
+    else if (recent.length !== stamps.length) rateBuckets.set(key, recent);
+  }
+
+  while (rateBuckets.size > RATE_BUCKET_MAX_KEYS) {
+    const oldest = rateBuckets.keys().next().value;
+    if (oldest === undefined) break;
+    rateBuckets.delete(oldest);
+  }
 }
 
 function takeRateSlot(key: string, now = Date.now()): boolean {
+  pruneRateBuckets(now);
   const cutoff = now - RATE_LIMIT_WINDOW_MS;
   const recent = (rateBuckets.get(key) ?? []).filter((t) => t > cutoff);
   if (recent.length >= RATE_LIMIT_MAX) {
@@ -98,15 +137,25 @@ function takeRateSlot(key: string, now = Date.now()): boolean {
   return true;
 }
 
+function isMessagePart(part: unknown): boolean {
+  return (
+    typeof part === 'object' &&
+    part !== null &&
+    'type' in part &&
+    typeof (part as { type: unknown }).type === 'string'
+  );
+}
+
 function boundMessages(messages: unknown): ChatUIMessage[] {
   if (!Array.isArray(messages)) return [];
-  const valid = messages.filter(
-    (m): m is ChatUIMessage =>
-      typeof m === 'object' &&
-      m !== null &&
-      'role' in m &&
-      typeof (m as { role: unknown }).role === 'string',
-  );
+  const valid = messages.filter((m): m is ChatUIMessage => {
+    if (typeof m !== 'object' || m === null) return false;
+    const role = (m as { role?: unknown }).role;
+    if (typeof role !== 'string' || !ALLOWED_ROLES.has(role)) return false;
+    const parts = (m as { parts?: unknown }).parts;
+    if (!Array.isArray(parts) || !parts.every(isMessagePart)) return false;
+    return true;
+  });
   return valid.slice(-MAX_MESSAGES);
 }
 

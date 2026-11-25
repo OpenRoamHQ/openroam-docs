@@ -62,13 +62,19 @@ Send the quoted body to the product's `order` route—or to `POST /v1/orders` to
 
 ## Conventions
 
-- **Base URL and paths.** Every route starts with `/v1`, for example `https://api.sandbox.openroam.com/v1/esims/search`. See [Environments](/docs/environments).
-- **Authentication.** Send your API key in the `X-Partner-Key` header. See [Authentication](/docs/authentication).
+<include cwd>content/includes/api-hosts.mdx</include>
+
+<include cwd>content/includes/partner-key-header.mdx</include>
+
+See [Environments](/docs/environments) and [Authentication](/docs/authentication).
+
 - **Money.** Amounts are `{ "amount": 10.5, "currency": "USD" }`. OpenRoam charges you a `price`; airtime, utility and gift cards also state the `value` your customer receives.
 - **Times.** Every time is a UTC instant in ISO 8601 ending in `Z`, such as `2026-11-16T10:00:00Z`. A time bound to a place, such as a flight departure, also comes with the place's time zone and its local clock. A calendar date, such as a check-in date, is a plain date (`2026-11-16`).
 - **Names.** JSON members and enum values are camelCase, in responses and in webhooks.
 - **Ids.** Product and offer ids are opaque strings with a prefix, such as `esim_…` or `rate_…`. Orders and order items have UUIDs.
 - **Errors.** Every error has the same body: `code`, `name`, `message`, `requestId` and optional `details`. See [Errors](/docs/errors).
+
+<include cwd>content/includes/idempotency-key.mdx</include>
 
 ## Where to next
 

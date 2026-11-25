@@ -92,25 +92,25 @@ export default function HomePage() {
   return (
     /* Marketing stays dark even if the docs theme toggle is light. */
     <main className="home-surface dark relative flex flex-1 flex-col overflow-hidden">
-      <section className="relative isolate flex min-h-[min(88vh,52rem)] flex-col justify-center px-5 pb-20 pt-16 md:px-8 md:pb-24">
+      <section className="relative isolate flex min-h-[min(84vh,48rem)] flex-col justify-center px-5 pb-16 pt-14 md:px-8 md:pb-20">
         <div aria-hidden className="home-aurora pointer-events-none absolute inset-0 -z-10" />
         <div aria-hidden className="home-fade pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-48" />
 
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-7">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
           <div className="home-enter home-enter-1">
-            <Logo heightClassName="h-10 sm:h-12" className="home-brand" />
+            <Logo heightClassName="h-12 sm:h-14" className="home-brand" />
           </div>
           <p className="home-enter home-enter-1 home-kicker text-sm font-medium tracking-wide">
             Partner API
           </p>
-          <h1 className="home-enter home-enter-2 font-heading max-w-2xl text-4xl font-medium tracking-tight text-balance sm:text-5xl md:text-[3.25rem] md:leading-[1.08]">
+          <h1 className="home-enter home-enter-2 font-heading max-w-2xl text-4xl font-medium tracking-tight text-balance sm:text-5xl md:text-[3.35rem] md:leading-[1.06]">
             Search, quote and order, for every product.
           </h1>
-          <div className="home-enter home-enter-3 flex max-w-xl flex-col gap-6">
+          <div className="home-enter home-enter-3 flex max-w-xl flex-col gap-5">
             <p className="home-muted text-base leading-relaxed text-pretty md:text-lg">
               {appDescription}
             </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-3">
               <Link href="/docs/quickstart" className="home-btn-primary">
                 Quickstart
               </Link>
@@ -122,15 +122,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="home-divider px-5 py-16 md:px-8 md:py-20">
+      <section className="home-divider px-5 py-14 md:px-8 md:py-16">
         <div className="mx-auto w-full max-w-5xl">
-          <div className="mb-10 max-w-xl md:mb-12">
+          <div className="mb-8 max-w-xl md:mb-10">
             <h2 className="font-heading text-xl font-medium tracking-tight md:text-2xl">
               Choose a path
             </h2>
             <p className="home-muted mt-2 text-sm leading-relaxed text-pretty">
-              Six guides that cover the common jobs. Auth, Sandbox, orders, webhooks, reference and
-              SDKs.
+              Auth, Sandbox, orders, webhooks, reference and SDKs — the six jobs partners hit first.
             </p>
           </div>
 

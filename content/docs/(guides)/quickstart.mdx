@@ -132,7 +132,9 @@ Order with the `publicId` the quote returns: for hotels, flights and gift cards 
 
 ### Order
 
-[`POST /v1/esims/order`](/docs/api-reference/esims/create-order) takes the same body, plus an `Idempotency-Key` header: a new UUID for each purchase. Keep the key until you have the response, so a retry after a timeout cannot buy twice (see [Idempotency](/docs/idempotency)).
+[`POST /v1/esims/order`](/docs/api-reference/esims/create-order) takes the same body, plus an `Idempotency-Key` header.
+
+<include cwd>content/includes/idempotency-key.mdx</include>
 
 To cap the price, send the quoted unit price as `inputs.maxPrice`. A higher price is refused with `409 / 11002` and nothing is charged.
 

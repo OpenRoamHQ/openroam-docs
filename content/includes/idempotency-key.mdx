@@ -1,0 +1,1 @@
+Every route that buys, refunds or changes data needs an `Idempotency-Key`: a new UUID for each new intent. On a timeout, a network error or a `5xx`, send the same key and the same body again. See [Idempotency](/docs/idempotency).

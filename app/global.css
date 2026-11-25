@@ -16,8 +16,8 @@
 
 /* The variable fonts, loaded in app/layout.tsx, register under these family names. */
 :root {
-  --typeface-sans: 'Geist Variable', Geist, ui-sans-serif, system-ui, sans-serif;
-  --typeface-display: 'Familjen Grotesk Variable', 'Familjen Grotesk', 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --typeface-sans: 'DM Sans Variable', 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --typeface-display: 'Familjen Grotesk Variable', 'Familjen Grotesk', 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --typeface-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
 }
 

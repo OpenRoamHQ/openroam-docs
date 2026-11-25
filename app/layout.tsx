@@ -1,7 +1,7 @@
 import { RootProvider } from 'fumadocs-ui/provider/next';
 import type { Metadata } from 'next';
 import { appDescription, appName, siteUrl } from '@/lib/shared';
-import '@fontsource-variable/geist';
+import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/geist-mono';
 import '@fontsource-variable/familjen-grotesk';
 import './global.css';

@@ -118,7 +118,10 @@ def openroam_webhook():
     signature = request.headers.get("X-OpenRoam-Signature", "").lower()
     raw_body = request.get_data()
 
-    age = abs(time.time() - float(timestamp))
+    try:
+        age = abs(time.time() - float(timestamp))
+    except ValueError:
+        return ("", 401)
     if age > max_drift_seconds:
         return ("", 401)
 

@@ -9,6 +9,7 @@ import {
 } from 'ai';
 import { z } from 'zod';
 import { searchServer } from '@/lib/search';
+import { source } from '@/lib/source';
 import type { ChatUIMessage, SearchTool } from '../../../components/ai/search';
 
 const MAX_MESSAGES = 24;
@@ -148,6 +149,20 @@ export async function POST(req: Request) {
   });
 }
 
+/** Strip a heading hash so heading/text hits collapse onto their parent page. */
+function pageUrlKey(url: string): string {
+  const hash = url.indexOf('#');
+  return hash === -1 ? url : url.slice(0, hash);
+}
+
+/** Resolve a guide/API page title from the content source when Orama only returned a section hit. */
+function titleFromSource(pageUrl: string): string {
+  const path = pageUrl.replace(/^\/docs\/?/, '');
+  const slugs = path.length === 0 ? undefined : path.split('/').filter(Boolean);
+  const page = source.getPage(slugs);
+  return page?.data.title ?? pageUrl;
+}
+
 const searchTool = tool({
   description: 'Search the docs content and return raw JSON results.',
   inputSchema: z.object({
@@ -156,17 +171,46 @@ const searchTool = tool({
     tag: z.enum(['guides', 'api-reference']).optional(),
   }),
   async execute({ query, limit, tag }): Promise<InferToolOutput<SearchTool>> {
-    const results = await searchServer.search(query, { limit, tag });
-    const seen = new Set<string>();
-    const docs: InferToolOutput<SearchTool> = [];
+    // Orama returns a page hit plus heading/text hits; fetch enough to collapse onto pages.
+    const results = await searchServer.search(query, {
+      limit: Math.min(Math.max(limit * 5, limit), 100),
+      tag,
+    });
+
+    const byPage = new Map<
+      string,
+      { url: string; title?: string; snippets: string[] }
+    >();
 
     for (const result of results) {
-      if (seen.has(result.url)) continue;
-      seen.add(result.url);
+      const pageUrl = pageUrlKey(result.url);
+      let entry = byPage.get(pageUrl);
+      if (!entry) {
+        entry = { url: pageUrl, snippets: [] };
+        byPage.set(pageUrl, entry);
+      }
+
+      const text = String(result.content).trim();
+      if (!text) continue;
+
+      if (result.type === 'page') {
+        entry.title = text;
+      } else if (!entry.snippets.includes(text)) {
+        entry.snippets.push(text);
+      }
+    }
+
+    const docs: InferToolOutput<SearchTool> = [];
+    for (const entry of byPage.values()) {
+      if (docs.length >= limit) break;
+      const title = entry.title ?? titleFromSource(entry.url);
+      const content =
+        entry.snippets.length > 0 ? entry.snippets.join('\n\n') : title;
       docs.push({
         doc: {
-          url: result.url,
-          title: result.type === 'page' ? String(result.content) : result.url,
+          url: entry.url,
+          title,
+          content,
         },
       });
     }

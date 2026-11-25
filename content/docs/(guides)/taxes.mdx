@@ -116,7 +116,7 @@ They state nothing about tax:
 ```
 
 </Accordion>
-<Accordion title="Hotels" id="taxes-hotels">
+<Accordion title="Hotels" id="hotels">
 
 - `treatment` is `included`: the taxes paid with the booking are in `price`.
 - `amount` is their total when the rate states it complete, and null otherwise.
@@ -129,7 +129,7 @@ They state nothing about tax:
 See [Hotels](/docs/products/hotels) for the full responses.
 
 </Accordion>
-<Accordion title="Flights" id="taxes-flights">
+<Accordion title="Flights" id="flights">
 
 - `treatment` is `included`: a fare's price always includes the airline's taxes.
 - `amount` is the airline's own tax figure for all passengers, converted with the price. It is null when the airline states none, and on a quote item or order item whose `price` also includes a paid extra, because an extra states no tax of its own.

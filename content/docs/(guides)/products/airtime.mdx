@@ -196,7 +196,30 @@ const headers = {
   'X-Partner-Key': process.env.OPENROAM_API_KEY!,
   'Content-Type': 'application/json',
 };
-const body = JSON.stringify(/* same body as airtime-order.json */);
+const requestBody = {
+  currency: 'USD',
+  referenceId: 'partner-order-42',
+  items: [
+    {
+      publicId: 'airtime_raanuxyz6cxzie3w3my6c3r2wm',
+      quantity: 1,
+      inputs: {
+        phoneNumber: '+994501234567',
+        maxPrice: { amount: 25, currency: 'USD' },
+      },
+    },
+    {
+      publicId: 'airtime_ms45o6lwxtqgrsculqdhop74zq',
+      quantity: 1,
+      inputs: {
+        phoneNumber: '+994501234567',
+        value: { amount: 50, currency: 'AZN' },
+        maxPrice: { amount: 31.25, currency: 'USD' },
+      },
+    },
+  ],
+};
+const body = JSON.stringify(requestBody);
 
 await fetch('https://api.sandbox.openroam.com/v1/airtime/quote', {
   method: 'POST',
@@ -359,6 +382,21 @@ curl -X POST https://api.sandbox.openroam.com/v1/airtime/order \
 ```
 
 ```ts tab="TypeScript"
+const requestBody = {
+  currency: 'USD',
+  referenceId: 'partner-order-42',
+  items: [
+    {
+      publicId: 'airtime_raanuxyz6cxzie3w3my6c3r2wm',
+      quantity: 1,
+      inputs: {
+        phoneNumber: '+994501234567',
+        maxPrice: { amount: 25, currency: 'USD' },
+      },
+    },
+  ],
+};
+
 await fetch('https://api.sandbox.openroam.com/v1/airtime/order', {
   method: 'POST',
   headers: {
@@ -367,7 +405,7 @@ await fetch('https://api.sandbox.openroam.com/v1/airtime/order', {
     'OpenRoam-Sandbox-Scenario': 'fulfillment.rejected',
     'Content-Type': 'application/json',
   },
-  body: JSON.stringify(/* same body as airtime-order.json */),
+  body: JSON.stringify(requestBody),
 });
 ```
 

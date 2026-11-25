@@ -218,7 +218,30 @@ const headers = {
   'X-Partner-Key': process.env.OPENROAM_API_KEY!,
   'Content-Type': 'application/json',
 };
-const body = JSON.stringify(/* same body as utility-order.json */);
+const requestBody = {
+  currency: 'USD',
+  referenceId: 'partner-order-42',
+  items: [
+    {
+      publicId: 'utility_7tq2mw5kxr3nbv6hzc4dpe2ysa',
+      quantity: 1,
+      inputs: {
+        accountNumber: '1234567',
+        maxPrice: { amount: 30, currency: 'USD' },
+      },
+    },
+    {
+      publicId: 'utility_k4hv2cq7wnz5jr3xmtb6eyl2pa',
+      quantity: 1,
+      inputs: {
+        accountNumber: '7654321',
+        value: { amount: 50, currency: 'AZN' },
+        maxPrice: { amount: 35, currency: 'USD' },
+      },
+    },
+  ],
+};
+const body = JSON.stringify(requestBody);
 
 await fetch('https://api.sandbox.openroam.com/v1/utility/quote', {
   method: 'POST',
@@ -372,6 +395,21 @@ curl -X POST https://api.sandbox.openroam.com/v1/utility/order \
 ```
 
 ```ts tab="TypeScript"
+const requestBody = {
+  currency: 'USD',
+  referenceId: 'partner-order-42',
+  items: [
+    {
+      publicId: 'utility_7tq2mw5kxr3nbv6hzc4dpe2ysa',
+      quantity: 1,
+      inputs: {
+        accountNumber: '1234567',
+        maxPrice: { amount: 30, currency: 'USD' },
+      },
+    },
+  ],
+};
+
 await fetch('https://api.sandbox.openroam.com/v1/utility/order', {
   method: 'POST',
   headers: {
@@ -380,10 +418,9 @@ await fetch('https://api.sandbox.openroam.com/v1/utility/order', {
     'OpenRoam-Sandbox-Scenario': 'fulfillment.rejected',
     'Content-Type': 'application/json',
   },
-  body: JSON.stringify(/* same body as utility-order.json */),
+  body: JSON.stringify(requestBody),
 });
 ```
-
 - The scenario is saved with the order and takes part in idempotency. The same key and body replay the order. Omitted and explicit `success` are equivalent. The same key with a different scenario returns `409`.
 - Search, billers, catalog, quote, reads and refunds take no scenario header. Sending it there, or outside Sandbox, returns `400 / 10001` (`NOT_ALLOWED`). An unknown, empty or repeated value returns `400 / 10001` (`INVALID_VALUE`).
 - Timing is approximate and not a guarantee. A pending item may show `fulfillment.progress` with code `CONFIRMING_OUTCOME`. By default Sandbox fulfillment takes a few seconds, during which `GET /v1/orders/{id}` shows the item as `pending`.

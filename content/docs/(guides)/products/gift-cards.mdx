@@ -246,6 +246,28 @@ curl -X POST https://api.sandbox.openroam.com/v1/giftcards/order \
 ```
 
 ```ts tab="TypeScript"
+const requestBody = {
+  currency: 'USD',
+  referenceId: 'partner-order-42',
+  items: [
+    {
+      publicId: 'giftcard_example1fixed00000000000',
+      quantity: 1,
+      inputs: { maxPrice: { amount: 50, currency: 'USD' } },
+    },
+    {
+      publicId: 'giftcard_example1range0000000000',
+      quantity: 1,
+      inputs: {
+        recipientEmail: 'friend@example.com',
+        giftMessage: 'Happy birthday!',
+        value: { amount: 25, currency: 'USD' },
+        maxPrice: { amount: 30, currency: 'USD' },
+      },
+    },
+  ],
+};
+
 await fetch('https://api.sandbox.openroam.com/v1/giftcards/order', {
   method: 'POST',
   headers: {
@@ -253,7 +275,7 @@ await fetch('https://api.sandbox.openroam.com/v1/giftcards/order', {
     'Idempotency-Key': '5a1f0c3e-8d1a-4c1e-9a55-0f6b7a2d9e10',
     'Content-Type': 'application/json',
   },
-  body: JSON.stringify(/* same body as order.json */),
+  body: JSON.stringify(requestBody),
 });
 ```
 

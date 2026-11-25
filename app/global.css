@@ -118,13 +118,19 @@ html > body[data-scroll-locked] {
     box-shadow 120ms ease-out;
 }
 
-a.home-card:hover {
+a.home-card:hover,
+a.home-card:focus-visible {
   border-color: var(--home-lime-edge);
   background: var(--home-card-hover);
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--brand) 35%, transparent),
     0 0 0 1px color-mix(in srgb, var(--brand) 12%, transparent);
   transition-duration: 0ms;
+}
+
+a.home-card:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--brand) 70%, white);
+  outline-offset: 2px;
 }
 
 .home-card-arrow {
@@ -136,7 +142,9 @@ a.home-card:hover {
 }
 
 a.home-card:hover .home-card-arrow,
-a.home-path-tile:hover .home-card-arrow {
+a.home-card:focus-visible .home-card-arrow,
+a.home-path-tile:hover .home-card-arrow,
+a.home-path-tile:focus-visible .home-card-arrow {
   opacity: 1;
   transform: translateX(0);
 }
@@ -175,11 +183,17 @@ a.home-path-tile:hover .home-card-arrow {
     box-shadow 120ms ease-out;
 }
 
-a.home-path-tile:hover {
+a.home-path-tile:hover,
+a.home-path-tile:focus-visible {
   border-color: var(--home-lime-edge);
   background: var(--home-card-hover);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--brand) 35%, transparent);
   transition-duration: 0ms;
+}
+
+a.home-path-tile:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--brand) 70%, white);
+  outline-offset: 2px;
 }
 
 .home-path-icon {
@@ -216,6 +230,11 @@ a.home-path-tile:hover {
   transition-duration: 0ms;
 }
 
+.home-btn-primary:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--brand) 70%, white);
+  outline-offset: 3px;
+}
+
 .home-btn-primary:active {
   transform: scale(0.98);
 }
@@ -240,6 +259,11 @@ a.home-path-tile:hover {
   transition-duration: 0ms;
 }
 
+.home-btn-secondary:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--brand) 70%, white);
+  outline-offset: 3px;
+}
+
 .home-link-quiet {
   display: inline-flex;
   height: 2.25rem;
@@ -254,6 +278,13 @@ a.home-path-tile:hover {
 .home-link-quiet:hover {
   color: var(--home-fg);
   transition-duration: 0ms;
+}
+
+.home-link-quiet:focus-visible {
+  color: var(--home-fg);
+  outline: 2px solid color-mix(in srgb, var(--brand) 70%, white);
+  outline-offset: 3px;
+  border-radius: 0.375rem;
 }
 
 /* Motion A — short staggered hero settle (≤ ~520ms + delays) */
@@ -303,7 +334,9 @@ a.home-path-tile:hover {
   }
 
   a.home-card:hover,
+  a.home-card:focus-visible,
   a.home-path-tile:hover,
+  a.home-path-tile:focus-visible,
   .home-btn-primary:hover,
   .home-btn-secondary:hover,
   .home-link-quiet:hover {
@@ -313,6 +346,11 @@ a.home-path-tile:hover {
   .home-card-arrow {
     opacity: 0.55;
     transform: none;
+  }
+
+  a.home-card:focus-visible .home-card-arrow,
+  a.home-path-tile:focus-visible .home-card-arrow {
+    opacity: 1;
   }
 }
 

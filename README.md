@@ -1,8 +1,6 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="public/brand/lockup-color-on-dark.svg" />
-    <img alt="OpenRoam" src="public/brand/lockup-ink.svg" width="240" />
-  </picture>
+  <img alt="OpenRoam" src="public/brand/readme-lockup-light.svg#gh-light-mode-only" width="280" />
+  <img alt="OpenRoam" src="public/brand/readme-lockup-dark.svg#gh-dark-mode-only" width="280" />
 </p>
 
 # openroam-docs

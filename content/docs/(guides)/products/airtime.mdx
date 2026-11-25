@@ -47,9 +47,16 @@ See [Orders](/docs/orders) for order and item status, and [Idempotency](/docs/id
 
 ## Search
 
-```bash
+```bash tab="curl"
 curl "https://api.sandbox.openroam.com/v1/airtime/search?phoneNumber=%2B994501234567" \
   -H "X-Partner-Key: $OPENROAM_API_KEY"
+```
+
+```ts tab="TypeScript"
+const search = await fetch(
+  'https://api.sandbox.openroam.com/v1/airtime/search?phoneNumber=%2B994501234567',
+  { headers: { 'X-Partner-Key': process.env.OPENROAM_API_KEY! } },
+);
 ```
 
 ```json
@@ -171,7 +178,7 @@ Quote and order take the same body. The fixed offer below is bought as it is, an
 }
 ```
 
-```bash
+```bash tab="curl"
 curl -X POST https://api.sandbox.openroam.com/v1/airtime/quote \
   -H "X-Partner-Key: $OPENROAM_API_KEY" \
   -H "Content-Type: application/json" \
@@ -182,6 +189,26 @@ curl -X POST https://api.sandbox.openroam.com/v1/airtime/order \
   -H "Idempotency-Key: $(uuidgen)" \
   -H "Content-Type: application/json" \
   -d @airtime-order.json
+```
+
+```ts tab="TypeScript"
+const headers = {
+  'X-Partner-Key': process.env.OPENROAM_API_KEY!,
+  'Content-Type': 'application/json',
+};
+const body = JSON.stringify(/* same body as airtime-order.json */);
+
+await fetch('https://api.sandbox.openroam.com/v1/airtime/quote', {
+  method: 'POST',
+  headers,
+  body,
+});
+
+await fetch('https://api.sandbox.openroam.com/v1/airtime/order', {
+  method: 'POST',
+  headers: { ...headers, 'Idempotency-Key': crypto.randomUUID() },
+  body,
+});
 ```
 
 Quote response:
@@ -309,7 +336,8 @@ A delivered top-up cannot be cancelled, amended or updated. A cancellation quote
 
 Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, validation, pricing, wallet payment and webhooks behave as in Production (Live), and the catalog and outcomes are synthetic.
 
-### Scenarios
+<Accordions multiple>
+<Accordion title="Scenarios" id="airtime-sandbox-scenarios">
 
 `POST /v1/airtime/order` and the shared `POST /v1/orders` accept the `OpenRoam-Sandbox-Scenario` header:
 
@@ -321,7 +349,7 @@ Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, validat
 | `fulfillment.late_success` | Pending, then success after about 2 minutes. |
 | `fulfillment.late_rejected` | Pending, then rejection after about 2 minutes. |
 
-```bash
+```bash tab="curl"
 curl -X POST https://api.sandbox.openroam.com/v1/airtime/order \
   -H "X-Partner-Key: $OPENROAM_API_KEY" \
   -H "Idempotency-Key: $(uuidgen)" \
@@ -330,12 +358,26 @@ curl -X POST https://api.sandbox.openroam.com/v1/airtime/order \
   -d @airtime-order.json
 ```
 
+```ts tab="TypeScript"
+await fetch('https://api.sandbox.openroam.com/v1/airtime/order', {
+  method: 'POST',
+  headers: {
+    'X-Partner-Key': process.env.OPENROAM_API_KEY!,
+    'Idempotency-Key': crypto.randomUUID(),
+    'OpenRoam-Sandbox-Scenario': 'fulfillment.rejected',
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify(/* same body as airtime-order.json */),
+});
+```
+
 - The scenario is saved with the order and takes part in idempotency. The same key and body replay the order. The same key with a different scenario returns `409 / 12001`. Use a new key to try another scenario. While the first request is still being accepted, the same key returns `409 / 12002`: retry after the `Retry-After` seconds.
 - Search, quote and reads take no scenario header. Sending it there, or outside Sandbox, returns `400 / 10001` (`NOT_ALLOWED`). An unknown, empty or repeated value returns `400 / 10001` (`INVALID_VALUE`).
 - Scenarios do not bypass validation, permissions or wallet checks.
 - Timing is approximate and not a guarantee. A pending item may show `fulfillment.progress` with code `CONFIRMING_OUTCOME`. By default Sandbox fulfillment takes a few seconds, so read the order again before assuming a final state.
 
-### Sandbox catalog
+</Accordion>
+<Accordion title="Sandbox catalog" id="airtime-sandbox-catalog">
 
 The Sandbox catalog covers 30 countries: AZ, US, CA, TR, AE, ES, MY, MX, PH, ID, IT, PT, PL, GE, AM, PK, BD, VN, TH, EG, SA, ZA, BR, AR, CL, CO, NG, KE, SG and KR. Each country has one to three operators. Each operator has five to seven fixed denominations and one range, in the country's currency. Do not hardcode offer ids: search and the operator routes return them.
 
@@ -363,9 +405,15 @@ Try these cases with `+994501234567`:
 - Search an operator's details with `valueType=range&valueCurrency=AZN&minValue=55` to find a range from 55 to 75 AZN where only 55 AZN is delivered exactly, and any higher value delivers 1 AZN less. Request 60 AZN with `"minDeliveredValue": { "amount": 59, "currency": "AZN" }` to be quoted and delivered 59 AZN. Without the minimum, or with a minimum of 60, you get `400 / 10001` (`AMOUNT_UNAVAILABLE`).
 - Use `+966501234567` to test a country with a single operator.
 
+</Accordion>
+</Accordions>
+
 ## Errors
 
 Paths below are relative to the item. On quote, order and the shared order they are prefixed with `items[i].`.
+
+<Accordions multiple>
+<Accordion title="Request and input errors" id="airtime-request-errors">
 
 | Status / code | Reason | When | Path |
 |---|---|---|---|
@@ -378,14 +426,23 @@ Paths below are relative to the item. On quote, order and the shared order they 
 | `400 / 10001` | `CURRENCY_MISMATCH` | `value`, `minDeliveredValue` or `maxPrice` in the wrong currency. | `inputs.value.currency`, `inputs.minDeliveredValue.currency`, `inputs.maxPrice.currency` |
 | `400 / 10001` | `NOT_ALLOWED` | `minDeliveredValue` on a fixed offer. | `inputs.minDeliveredValue` |
 | `400 / 11004` | `EXPIRED_OR_INVALID` | Unknown, malformed or foreign `publicId`, an operator id, or an offer of another product. | `items[i]` |
+| `403 / 10003` | `SERVICE_NOT_ENABLED` | Airtime is not enabled for your account, or the key lacks the `manage` permission for an order. | `service` |
+| `404 / 10004` | | `operators/{id}` with an unknown id, or an operator without an orderable offer. | none |
+
+</Accordion>
+<Accordion title="Offer and lookup errors" id="airtime-offer-errors">
+
+| Status / code | Reason | When | Path |
+|---|---|---|---|
 | `409 / 11003` | `UNAVAILABLE` | The offer cannot be sold now. | `items[i]` |
 | `409 / 11002` | `PRICE_CHANGED` | The current unit price is above `inputs.maxPrice`. | `inputs.maxPrice` |
 | `409 / 20000` | `AIRTIME_OPERATOR_CHANGED` | The lookup shows the offer's operator cannot be the number's. | none |
 | `503 / 10007` | `TEMPORARILY_UNAVAILABLE` | The number lookup or the service is temporarily unavailable. Nothing is charged. | none |
-| `404 / 10004` | | `operators/{id}` with an unknown id, or an operator without an orderable offer. | none |
-| `403 / 10003` | `SERVICE_NOT_ENABLED` | Airtime is not enabled for your account, or the key lacks the `manage` permission for an order. | `service` |
 
 `409 / 20000` and `503 / 10007` carry no `details`, so they do not name the item. After one of them in a request with several items, quote the items one at a time to find it.
+
+</Accordion>
+</Accordions>
 
 Check which services are enabled with [`GET /v1/account/services`](/docs/api-reference/account/get-services). Idempotency errors are shared across products; see [Idempotency](/docs/idempotency). For the common error format, see [Errors](/docs/errors).
 

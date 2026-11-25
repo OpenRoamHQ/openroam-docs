@@ -69,9 +69,16 @@ An id from the catalog names a card. You never order a card id: you quote and or
 
 ## Search and read cards
 
-```bash
+```bash tab="curl"
 curl "https://api.sandbox.openroam.com/v1/giftcards/search?countryCode=US&limit=10" \
   -H "X-Partner-Key: $OPENROAM_API_KEY"
+```
+
+```ts tab="TypeScript"
+const search = await fetch(
+  'https://api.sandbox.openroam.com/v1/giftcards/search?countryCode=US&limit=10',
+  { headers: { 'X-Partner-Key': process.env.OPENROAM_API_KEY! } },
+);
 ```
 
 ```json
@@ -230,12 +237,24 @@ winning offer, which can differ from the one you sent. Order with the id the quo
 
 ### Place the order
 
-```bash
+```bash tab="curl"
 curl -X POST https://api.sandbox.openroam.com/v1/giftcards/order \
   -H "X-Partner-Key: $OPENROAM_API_KEY" \
   -H "Idempotency-Key: 5a1f0c3e-8d1a-4c1e-9a55-0f6b7a2d9e10" \
   -H "Content-Type: application/json" \
   -d @order.json
+```
+
+```ts tab="TypeScript"
+await fetch('https://api.sandbox.openroam.com/v1/giftcards/order', {
+  method: 'POST',
+  headers: {
+    'X-Partner-Key': process.env.OPENROAM_API_KEY!,
+    'Idempotency-Key': '5a1f0c3e-8d1a-4c1e-9a55-0f6b7a2d9e10',
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify(/* same body as order.json */),
+});
 ```
 
 ### Price limit at order time
@@ -351,6 +370,9 @@ Sandbox supports gift cards. It uses the same routes and rules as Production (Li
 funds; see [Environments](/docs/environments). Gift cards in Sandbox never produce redeemable codes, and no real gift
 email is sent.
 
+<Accordions multiple>
+<Accordion title="Scenarios" id="gift-cards-sandbox-scenarios">
+
 On `POST /v1/giftcards/order`, set the `OpenRoam-Sandbox-Scenario` header to choose the fulfillment outcome:
 
 | Header value | Result |
@@ -374,8 +396,11 @@ Sandbox codes look like `SANDBOX-NOT-REDEEMABLE-...`, with a PIN starting `TEST-
 and separate order items get distinct codes. Gift email delivery starts `pending` and then reads `sent`, which here
 means a local test delivery.
 
-Fixtures to try. Card ids are generated per environment, so find each card with search (`countryCode` and `q`) and use
-the `publicId` of its offers.
+</Accordion>
+<Accordion title="Sandbox fixtures" id="gift-cards-sandbox-fixtures">
+
+Card ids are generated per environment, so find each card with search (`countryCode` and `q`) and use the `publicId` of
+its offers.
 
 | Card | Offer | Inputs to send |
 |---|---|---|
@@ -390,9 +415,15 @@ the `publicId` of its offers.
 The face value keeps its own currency through quote, order and fulfillment: 25 AZN stays 25 AZN while the checkout price
 is in USD. Send an `inputs.maxPrice` below a quoted price to trigger `409 / 11002`.
 
+</Accordion>
+</Accordions>
+
 ## Errors to handle
 
 Shared error handling is in [Errors](/docs/errors). Gift card specific cases:
+
+<Accordions multiple>
+<Accordion title="Request and input errors" id="gift-cards-request-errors">
 
 | Status / code | Reason | Path | When |
 |---|---|---|---|
@@ -404,12 +435,21 @@ Shared error handling is in [Errors](/docs/errors). Gift card specific cases:
 | `400 / 10001` | `NOT_ALLOWED` | `items[i].inputs.giftMessage` | A gift message without `recipientEmail`. |
 | `400 / 10001` | `INVALID_VALUE` | `items[i].inputs.<member>` | An `inputs` member the offer does not define. |
 | `400 / 11004` | `EXPIRED_OR_INVALID` | `items[i]` | An unknown, malformed or foreign `publicId`, including a card id or another product's offer. |
+| `403 / 10003` | `SERVICE_NOT_ENABLED` | `service` | Gift cards are not enabled for your account. |
+| `404 / 10004` | none | none | `GET /v1/giftcards/cards/{id}` with an unknown id, or a card with no orderable offer. |
+
+</Accordion>
+<Accordion title="Offer and after-purchase errors" id="gift-cards-offer-errors">
+
+| Status / code | Reason | Path | When |
+|---|---|---|---|
 | `409 / 11003` | `UNAVAILABLE` | `items[i]` | The offer cannot be sold now. |
 | `409 / 11002` | `PRICE_CHANGED` | `items[i].inputs.maxPrice` | The current unit price is above `maxPrice`. Nothing is charged. |
-| `404 / 10004` | none | none | `GET /v1/giftcards/cards/{id}` with an unknown id, or a card with no orderable offer. |
-| `403 / 10003` | `SERVICE_NOT_ENABLED` | `service` | Gift cards are not enabled for your account. |
 | `422 / 18000` | none | none | Cancelling an issued card. |
 | `409 / 18005` | `IN_PROGRESS` or `NOT_AVAILABLE` | `id` | A recipient update while the gift email is being sent, or on a card that cannot be updated. |
+
+</Accordion>
+</Accordions>
 
 Browse routes reject any unknown query parameter with `400 / 10001` and the reason `UNSUPPORTED_FIELD`. A failing
 quote or order creates and charges nothing.

@@ -63,10 +63,14 @@ New accounts get eSIMs, gift cards, utility and airtime. OpenRoam enables hotels
 
 ## Authentication errors
 
-| HTTP | Code | Meaning |
-|---|---|---|
-| 401 | `10002` `UNAUTHORIZED` | The key is missing, unknown or revoked, or belongs to another environment |
-| 403 | `10003` `FORBIDDEN` | The key lacks the permission, or the product is not enabled for the account |
+<Accordions multiple>
+<Accordion title="401 Unauthorized" id="auth-401">
+`10002` `UNAUTHORIZED`: the key is missing, unknown or revoked, or belongs to another environment.
+</Accordion>
+<Accordion title="403 Forbidden" id="auth-403">
+`10003` `FORBIDDEN`: the key lacks the permission, or the product is not enabled for the account.
+</Accordion>
+</Accordions>
 
 See [Errors](/docs/errors) for the error body.
 

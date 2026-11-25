@@ -68,7 +68,7 @@ Otherwise the page shows no back link and says nothing. The back link is a plain
 
 ## Example
 
-```ts
+```ts tab="TypeScript"
 // `session` is what your mint route returned: { token, expiresAt, siteUrl }.
 function esimCheckoutLink(siteUrl: string, destinationId: string, offerPublicId: string): string {
   const link = new URL('/checkout', siteUrl);
@@ -81,9 +81,7 @@ function esimCheckoutLink(siteUrl: string, destinationId: string, offerPublicId:
 window.location.assign(esimCheckoutLink(session.siteUrl, destination.id, offer.publicId));
 ```
 
-The traveller lands on a link such as:
-
-```text
+```text tab="Example URL"
 https://book.acme-travel.com/checkout?destination=destn_k3m7q2t5w4y6b2d4f6h3j5n7pq&offer=esim_k7m2q4t6v3x5z2b4d6f3h5jn2p&return=https%3A%2F%2Fshop.acme-travel.com%2Fesim
 ```
 

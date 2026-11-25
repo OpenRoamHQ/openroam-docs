@@ -15,31 +15,41 @@ A second group of read-only tools helps developers integrate the API: they searc
 
 ## Why it is safe to let an agent buy
 
-| Guard | What it does |
-|---|---|
-| Quote, then confirm | Ordering takes only a sealed token from a quote, so the agent cannot change items, inputs or prices |
-| Price lock | The order is sent with each quoted unit price as `maxPrice` and the quoted total as `maxTotal`. If a price rose, nothing is charged |
-| One purchase per quote | The `Idempotency-Key` comes from the quote token, so a repeated call returns the same order and never buys twice |
-| Bound to your account | A token works only with the key and environment that created it, and expires within 15 minutes |
-| Spend cap | `OPENROAM_MAX_ORDER_TOTAL` refuses any order above your cap before a request is sent |
-| Read-only mode | `OPENROAM_READ_ONLY=true` registers no tool that changes anything or moves money |
-| Product allow-list | `OPENROAM_PRODUCTS` limits the agent to the products you choose |
-| Secrets stay out of chats | Gift card codes, PINs, utility tokens and eSIM activation data are hidden unless you allow them |
-| Sandbox by default | Production must be chosen explicitly, and every result says which environment it came from |
+<Accordions multiple>
+<Accordion title="Quote, then confirm" id="mcp-quote-confirm">
+Ordering takes only a sealed token from a quote, so the agent cannot change items, inputs or prices.
+</Accordion>
+<Accordion title="Price lock" id="mcp-price-lock">
+The order is sent with each quoted unit price as `maxPrice` and the quoted total as `maxTotal`. If a price rose, nothing is charged.
+</Accordion>
+<Accordion title="One purchase per quote" id="mcp-one-purchase">
+The `Idempotency-Key` comes from the quote token, so a repeated call returns the same order and never buys twice.
+</Accordion>
+<Accordion title="Bound to your account" id="mcp-bound-account">
+A token works only with the key and environment that created it, and expires within 15 minutes.
+</Accordion>
+<Accordion title="Spend cap and read-only mode" id="mcp-spend-readonly">
+`OPENROAM_MAX_ORDER_TOTAL` refuses any order above your cap before a request is sent. `OPENROAM_READ_ONLY=true` registers no tool that changes anything or moves money.
+</Accordion>
+<Accordion title="Product allow-list and secrets" id="mcp-products-secrets">
+`OPENROAM_PRODUCTS` limits the agent to the products you choose. Gift card codes, PINs, utility tokens and eSIM activation data are hidden unless you allow them.
+</Accordion>
+<Accordion title="Sandbox by default" id="mcp-sandbox-default">
+Production must be chosen explicitly, and every result says which environment it came from.
+</Accordion>
+</Accordions>
 
 Moving money between wallets, wallet settings and webhook settings are not available to agents.
 
 ## Connect a client
 
-Use a Sandbox key first. For Claude Code:
+Use a Sandbox key first.
 
-```bash
+```bash tab="Claude Code"
 claude mcp add openroam -e OPENROAM_API_KEY=$OPENROAM_API_KEY -- npx -y @openroam/mcp
 ```
 
-For Claude Desktop, Cursor and other clients, add the server to the client's MCP configuration:
-
-```json
+```json tab="Claude Desktop / Cursor"
 {
   "mcpServers": {
     "openroam": {
@@ -51,7 +61,7 @@ For Claude Desktop, Cursor and other clients, add the server to the client's MCP
 }
 ```
 
-In the JSON block, set `OPENROAM_API_KEY` to your Sandbox key (the same value as `$OPENROAM_API_KEY` in your shell). Keep that key until you deliberately switch the server to Production (Live). During the private beta, replace `npx -y @openroam/mcp` with the path of the release file you received.
+In the JSON tab, set `OPENROAM_API_KEY` to your Sandbox key (the same value as `$OPENROAM_API_KEY` in your shell). Keep that key until you deliberately switch the server to Production (Live). During the private beta, replace `npx -y @openroam/mcp` with the path of the release file you received.
 
 ## Where to next
 

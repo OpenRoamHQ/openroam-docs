@@ -129,7 +129,7 @@ content/docs/
 ### AI (Fumadocs)
 
 These belong to the docs site. They are separate from the Partner API MCP product under
-[MCP server](/docs/mcp).
+[MCP server](content/docs/(guides)/mcp.mdx).
 
 | Feature | What it does |
 |---|---|

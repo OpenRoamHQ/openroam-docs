@@ -171,7 +171,21 @@ const headers = {
   'X-Partner-Key': process.env.OPENROAM_API_KEY!,
   'Content-Type': 'application/json',
 };
-const body = JSON.stringify(/* same body as esim-order.json */);
+const requestBody = {
+  currency: 'USD',
+  referenceId: 'partner-order-42',
+  items: [
+    {
+      publicId: 'esim_k7m2q4t6v3x5z2b4d6f3h5jn2p',
+      quantity: 1,
+      inputs: {
+        isInstant: true,
+        maxPrice: { amount: 25, currency: 'USD' },
+      },
+    },
+  ],
+};
+const body = JSON.stringify(requestBody);
 
 await fetch('https://api.sandbox.openroam.com/v1/esims/quote', {
   method: 'POST',
@@ -443,6 +457,21 @@ curl -X POST https://api.sandbox.openroam.com/v1/esims/order \
 ```
 
 ```ts tab="TypeScript"
+const requestBody = {
+  currency: 'USD',
+  referenceId: 'partner-order-42',
+  items: [
+    {
+      publicId: 'esim_k7m2q4t6v3x5z2b4d6f3h5jn2p',
+      quantity: 1,
+      inputs: {
+        isInstant: true,
+        maxPrice: { amount: 25, currency: 'USD' },
+      },
+    },
+  ],
+};
+
 await fetch('https://api.sandbox.openroam.com/v1/esims/order', {
   method: 'POST',
   headers: {
@@ -451,7 +480,7 @@ await fetch('https://api.sandbox.openroam.com/v1/esims/order', {
     'OpenRoam-Sandbox-Scenario': 'fulfillment.late_success',
     'Content-Type': 'application/json',
   },
-  body: JSON.stringify(/* same body as esim-order.json */),
+  body: JSON.stringify(requestBody),
 });
 ```
 

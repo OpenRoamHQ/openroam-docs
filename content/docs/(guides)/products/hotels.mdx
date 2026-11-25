@@ -371,6 +371,38 @@ curl -X POST https://api.sandbox.openroam.com/v1/hotels/order \
 ```
 
 ```ts tab="TypeScript"
+const requestBody = {
+  currency: 'USD',
+  referenceId: 'partner-booking-42',
+  items: [
+    {
+      publicId: 'rate_example1234567890abcdefgh',
+      quantity: 1,
+      inputs: {
+        holder: {
+          title: 'Ms',
+          firstName: 'Ana',
+          lastName: 'Garcia',
+          email: 'ana@example.com',
+          phone: '+34600123456',
+        },
+        roomGuests: [
+          {
+            roomIndex: 1,
+            guests: [
+              { title: 'Ms', firstName: 'Ana', lastName: 'Garcia', age: 34 },
+              { title: 'Mr', firstName: 'Luis', lastName: 'Garcia', age: 36 },
+              { title: 'Miss', firstName: 'Sofia', lastName: 'Garcia', age: 7 },
+            ],
+          },
+        ],
+        specialRequests: 'Late arrival',
+        maxPrice: { amount: 650.0, currency: 'USD' },
+      },
+    },
+  ],
+};
+
 await fetch('https://api.sandbox.openroam.com/v1/hotels/order', {
   method: 'POST',
   headers: {
@@ -378,7 +410,7 @@ await fetch('https://api.sandbox.openroam.com/v1/hotels/order', {
     'Idempotency-Key': '8c3f6a1e-2b7d-4e55-9b0a-1d2c3e4f5a60',
     'Content-Type': 'application/json',
   },
-  body: JSON.stringify(/* same body as order.json */),
+  body: JSON.stringify(requestBody),
 });
 ```
 

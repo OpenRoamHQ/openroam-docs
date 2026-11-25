@@ -71,6 +71,8 @@ curl -X POST "$OPENROAM_URL/v1/flights/search" \
 ```
 
 ```ts tab="TypeScript"
+const OPENROAM_URL = process.env.OPENROAM_URL ?? 'https://api.openroam.com';
+
 const search = await fetch(`${OPENROAM_URL}/v1/flights/search`, {
   method: 'POST',
   headers: {
@@ -362,6 +364,61 @@ curl -X POST "$OPENROAM_URL/v1/flights/order" \
 ```
 
 ```ts tab="TypeScript"
+const OPENROAM_URL = process.env.OPENROAM_URL ?? 'https://api.openroam.com';
+const requestBody = {
+  currency: 'USD',
+  referenceId: 'partner-trip-7',
+  items: [
+    {
+      publicId: 'flight_example1234567890abcdefgh',
+      quantity: 1,
+      inputs: {
+        passengers: [
+          {
+            passengerIndex: 1,
+            title: 'mr',
+            givenName: 'Tom',
+            familyName: 'Lee',
+            gender: 'm',
+            bornOn: '1988-04-02',
+            email: 'tom@example.com',
+            phoneNumber: '+447700900123',
+            identityDocuments: [
+              {
+                type: 'passport',
+                uniqueIdentifier: '000000001',
+                issuingCountryCode: 'GB',
+                expiresOn: '2031-06-30',
+              },
+            ],
+            selectedSeats: [{ sliceIndex: 1, segmentIndex: 1, seatDesignator: '32A' }],
+          },
+          {
+            passengerIndex: 2,
+            title: 'ms',
+            givenName: 'Mia',
+            familyName: 'Lee',
+            gender: 'f',
+            bornOn: '2019-03-14',
+            email: 'tom@example.com',
+            phoneNumber: '+447700900123',
+            identityDocuments: [
+              {
+                type: 'passport',
+                uniqueIdentifier: '000000002',
+                issuingCountryCode: 'GB',
+                expiresOn: '2030-01-31',
+              },
+            ],
+          },
+        ],
+        selectedServices: [{ id: 'flight_service1234567890abcdefg', quantity: 1 }],
+        maxPrice: { amount: 1250.0, currency: 'USD' },
+      },
+    },
+  ],
+};
+
 await fetch(`${OPENROAM_URL}/v1/flights/order`, {
   method: 'POST',
   headers: {
@@ -369,7 +426,7 @@ await fetch(`${OPENROAM_URL}/v1/flights/order`, {
     'Idempotency-Key': '2f6a9d41-7c3b-4b8e-a1d0-5e9f3c7b2a10',
     'Content-Type': 'application/json',
   },
-  body: JSON.stringify(/* same body as order.json */),
+  body: JSON.stringify(requestBody),
 });
 ```
 

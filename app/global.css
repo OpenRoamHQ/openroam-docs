@@ -222,9 +222,12 @@ a.home-card:hover {
   color: var(--foreground);
 }
 
-/* TOC active marker — lime bar + primary label (Glass uses data-active). */
+/*
+ * TOC active marker: lime bar stays brand; label uses --primary (ink in light,
+ * lime in dark) so light-mode contrast stays readable.
+ */
 #fd-glass-layout #nd-toc a[data-active='true'] {
-  color: var(--brand);
+  color: var(--primary);
 }
 
 #fd-glass-layout #nd-toc a[data-active='true'] > div:first-child {

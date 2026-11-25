@@ -50,8 +50,15 @@ html > body[data-scroll-locked] {
 /*
  * Landing — Linear/Resend craft with OpenRoam lime.
  * Soft aurora, path cards, snappy CTAs, quiet muted text.
- * Motion A: hero stagger. Motion B: path-card hover. Motion C deferred.
+ * Motion A: hero stagger. Motion B: path-card hover. Motion C: steps scroll stagger.
  */
+
+/* Rainbow Banner (`fd-moving-banner` is set inline by fumadocs-ui). */
+@media (prefers-reduced-motion: reduce) {
+  [style*='fd-moving-banner'] {
+    animation: none !important;
+  }
+}
 .home-surface {
   --home-fg: #f0f0f0;
   --home-muted: #8a8a84;
@@ -318,12 +325,42 @@ a.home-path-tile:focus-visible {
   }
 }
 
+/* Motion C — steps fade/rise once when scrolled into view (~20% visible).
+ * Hidden only after JS adds `home-steps-pending` so no-JS stays readable. */
+.home-steps.home-steps-pending .home-step {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.home-steps.home-steps-in .home-step {
+  animation: home-enter 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.home-steps.home-steps-in .home-step:nth-child(1) {
+  animation-delay: 0ms;
+}
+
+.home-steps.home-steps-in .home-step:nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.home-steps.home-steps-in .home-step:nth-child(3) {
+  animation-delay: 160ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .home-aurora {
     animation: none;
   }
 
   .home-enter {
+    animation: none;
+  }
+
+  .home-steps.home-steps-pending .home-step,
+  .home-steps.home-steps-in .home-step {
+    opacity: 1;
+    transform: none;
     animation: none;
   }
 

@@ -96,12 +96,11 @@ dark mode; ink is the primary in light mode. Change them there first, then copy 
 
 | Role | Font | Loaded with |
 |---|---|---|
-| Primary | DM Sans | `next/font/google` |
-| Secondary | Inter | `next/font/google` |
-| Headings | Familjen Grotesk | Fontsource |
+| Body | Inter | `next/font/google` |
+| Headings | Sora | `next/font/google` |
 | Code | Geist Mono | Fontsource |
 
-The site defaults to dark mode and uses the Fumadocs Glass layout. Brand assets live in
+The site defaults to dark mode and uses the classic Fumadocs docs layout. Brand assets live in
 `public/brand/` (site lockups, symbols, app icons, hero gradients, plus the plated README lockups
 above). Do not recolour or stretch the marks.
 

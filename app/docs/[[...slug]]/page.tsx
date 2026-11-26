@@ -33,6 +33,8 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
 
   if (page.type === 'openapi') {
     const specUpdated = getSpecLastModified();
+    // No right rail here: the reference needs the full width for its own request and response
+    // column, so the page actions sit under the title.
     return (
       <DocsPage full>
         <DocsTitle>{page.data.title}</DocsTitle>

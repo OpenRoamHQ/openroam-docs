@@ -8,7 +8,7 @@ import { SearchTrigger as StockSearchTrigger } from 'fumadocs-ui/layouts/shared/
 import { cn } from '@/lib/cn';
 
 /**
- * Glass header search pill: “Search” + keyboard hint.
+ * Top-bar search pill: “Search” + keyboard hint.
  * Stock FullSearchTrigger wraps the kbd row in a `<div>` (invalid inside a button);
  * this copy uses a `<span>` instead.
  */
@@ -45,5 +45,5 @@ export function DocsFullSearchTrigger({
   );
 }
 
-/** Stock icon trigger for the mobile Glass header slot. */
+/** Stock icon trigger for the mobile header slot. */
 export const SearchTrigger = StockSearchTrigger;

@@ -96,12 +96,11 @@ dark mode; ink is the primary in light mode. Change them there first, then copy 
 
 | Role | Font | Loaded with |
 |---|---|---|
-| Primary | DM Sans | `next/font/google` |
-| Secondary | Inter | `next/font/google` |
-| Headings | Familjen Grotesk | Fontsource |
+| Body | Inter | `next/font/google` |
+| Headings | Sora | `next/font/google` |
 | Code | Geist Mono | Fontsource |
 
-The site defaults to dark mode and uses the Fumadocs Glass layout. Brand assets live in
+The site defaults to dark mode and uses the classic Fumadocs docs layout. Brand assets live in
 `public/brand/` (site lockups, symbols, app icons, hero gradients, plus the plated README lockups
 above). Do not recolour or stretch the marks.
 
@@ -134,7 +133,7 @@ These belong to the docs site. They are separate from the Partner API MCP produc
 | Feature | What it does |
 |---|---|
 | llms.txt / `.md` / Accept negotiation | Docs as Markdown for agents; page actions copy Markdown or open in AI apps |
-| Ask AI | In-docs chat at `/api/chat` (Glass layout). Uses Vercel AI Gateway; set `AI_GATEWAY_API_KEY` in `.env.local` |
+| Ask AI | In-docs chat at `/api/chat` (classic Fumadocs layout). Uses Vercel AI Gateway; set `AI_GATEWAY_API_KEY` in `.env.local` |
 | MCP | Streamable HTTP MCP at `/api/mcp` (`list_pages`, `get_page`, `search`) |
 | WebMCP | Browser tools (`search_docs`, `read_page`, `open_page`); Chrome flag `#enable-webmcp-testing` |
 
@@ -151,7 +150,7 @@ These belong to the docs site. They are separate from the Partner API MCP produc
 | `content/includes/` | Shared MDX fragments (hosts, auth, Sandbox scenarios) |
 | `components/api-page.tsx` | API page renderer (samples on, playground off) |
 | `components/brand/logo.tsx` | Theme-aware site lockup and symbol |
-| `components/ai/` | Ask AI chat UI and Glass layout wrapper |
+| `components/ai/` | Ask AI chat UI and docs layout wrapper |
 | `app/api/chat` | Ask AI route |
 | `app/api/mcp` | Docs MCP server |
 | `app/api/search` | Prerendered static search indexes |

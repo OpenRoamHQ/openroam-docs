@@ -8,31 +8,31 @@ Use the OpenRoam Partner API to sell eSIMs, airtime, utility bills, gift cards, 
 ## Start here
 
 <Cards>
-  <Card title="Authenticate" href="/docs/authentication" description="Send your partner key on every request with X-Partner-Key." />
-  <Card title="Quickstart in Sandbox" href="/docs/quickstart" description="Search, quote and order an eSIM against the Sandbox host." />
-  <Card title="First product order" href="/docs/orders" description="How orders, items and fulfillment work once you leave the quickstart." />
-  <Card title="Webhooks" href="/docs/webhooks" description="Get fulfillment updates without polling every order." />
+  <Card icon={<KeyRound />} title="Authenticate" href="/docs/authentication" description="Send your partner key on every request with X-Partner-Key." />
+  <Card icon={<Rocket />} title="Quickstart in Sandbox" href="/docs/quickstart" description="Search, quote and order an eSIM against the Sandbox host." />
+  <Card icon={<PackageCheck />} title="First product order" href="/docs/orders" description="How orders, items and fulfillment work once you leave the quickstart." />
+  <Card icon={<Webhook />} title="Webhooks" href="/docs/webhooks" description="Get fulfillment updates without polling every order." />
 </Cards>
 
 ## Popular
 
 <Cards>
-  <Card title="API reference" href="/docs/api-reference" description="Every operation, generated from the OpenAPI specification." />
-  <Card title="Environments" href="/docs/environments" description="Sandbox and Production (Live) hosts." />
-  <Card title="MCP server" href="/docs/mcp" description="Connect an AI agent to the Partner API." />
-  <Card title="SDKs" href="/docs/sdks" description="Official clients for the Partner API." />
+  <Card icon={<BookOpen />} title="API reference" href="/docs/api-reference" description="Every operation, generated from the OpenAPI specification." />
+  <Card icon={<Globe />} title="Environments" href="/docs/environments" description="Sandbox and Production (Live) hosts." />
+  <Card icon={<Bot />} title="MCP server" href="/docs/mcp" description="Connect an AI agent to the Partner API." />
+  <Card icon={<Code2 />} title="SDKs" href="/docs/sdks" description="Official clients for the Partner API." />
 </Cards>
 
 ## Products
 
-| Product | What your customer gets |
-|---|---|
-| [eSIMs](/docs/products/esims) | A data plan for a country, a region or the world, installed on their phone |
-| [Airtime](/docs/products/airtime) | Mobile credit sent straight to a phone number |
-| [Utility](/docs/products/utility) | A paid bill, such as prepaid electricity |
-| [Gift cards](/docs/products/gift-cards) | A digital gift card code, optionally emailed as a gift |
-| [Hotels](/docs/products/hotels) | A confirmed hotel booking |
-| [Flights](/docs/products/flights) | A ticketed flight booking |
+<Cards className="lg:grid-cols-3">
+  <Card icon={<Wifi />} title="eSIMs" href="/docs/products/esims" description="A data plan for a country, a region or the world, installed on their phone." />
+  <Card icon={<Smartphone />} title="Airtime" href="/docs/products/airtime" description="Mobile credit sent straight to a phone number." />
+  <Card icon={<Zap />} title="Utility" href="/docs/products/utility" description="A paid bill, such as prepaid electricity." />
+  <Card icon={<Gift />} title="Gift cards" href="/docs/products/gift-cards" description="A digital gift card code, optionally emailed as a gift." />
+  <Card icon={<Hotel />} title="Hotels" href="/docs/products/hotels" description="A confirmed hotel booking." />
+  <Card icon={<Plane />} title="Flights" href="/docs/products/flights" description="A ticketed flight booking." />
+</Cards>
 
 ## How it works
 

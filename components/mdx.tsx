@@ -3,6 +3,22 @@ import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
 import { Card, Cards } from 'fumadocs-ui/components/card';
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+import {
+  Bot,
+  BookOpen,
+  Code2,
+  Gift,
+  Globe,
+  Hotel,
+  KeyRound,
+  PackageCheck,
+  Plane,
+  Rocket,
+  Smartphone,
+  Webhook,
+  Wifi,
+  Zap,
+} from 'lucide-react';
 import type { MDXComponents } from 'mdx/types';
 
 export function getMDXComponents(components?: MDXComponents) {
@@ -16,6 +32,21 @@ export function getMDXComponents(components?: MDXComponents) {
     Steps,
     Tab,
     Tabs,
+    // Icons for <Card icon={<Rocket />} />, used on the docs index.
+    Bot,
+    BookOpen,
+    Code2,
+    Gift,
+    Globe,
+    Hotel,
+    KeyRound,
+    PackageCheck,
+    Plane,
+    Rocket,
+    Smartphone,
+    Webhook,
+    Wifi,
+    Zap,
     ...components,
   } satisfies MDXComponents;
 }

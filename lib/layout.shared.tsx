@@ -12,7 +12,7 @@ export function baseOptions(): BaseLayoutProps {
   };
 }
 
-/** Top-nav links for the marketing HomeLayout only. Glass docs uses layout tabs instead. */
+/** Top-nav links for the marketing HomeLayout only. The docs sidebar uses layout tabs instead. */
 export function homeOptions(): BaseLayoutProps {
   return {
     ...baseOptions(),

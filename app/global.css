@@ -3,7 +3,7 @@
 @import './theme.css';
 @import 'fumadocs-ui/css/shadcn.css';
 @import 'fumadocs-ui/css/preset.css';
-@import 'fumadocs-ui/css/generated/glass.css';
+@import 'fumadocs-ui/css/generated/docs.css';
 @import 'fumadocs-openapi/css/preset.css';
 
 @theme inline {
@@ -15,13 +15,12 @@
 }
 
 /*
- * Body/UI: DM Sans primary, Inter secondary (both next/font CSS vars on <html>).
- * Headings and code stay on Fontsource Familjen Grotesk and Geist Mono.
+ * Inter for body and UI, Sora for headings (both next/font CSS vars on <html>),
+ * Geist Mono for code, the same pairing idea as the Prisma docs.
  */
 :root {
-  --typeface-sans: var(--font-dm-sans), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --typeface-display: 'Familjen Grotesk Variable', 'Familjen Grotesk', var(--font-dm-sans),
-    var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --typeface-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --typeface-display: var(--font-sora), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --typeface-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -60,15 +59,15 @@ html > body[data-scroll-locked] {
   }
 }
 .home-surface {
-  --home-fg: #f0f0f0;
-  --home-muted: #8a8a84;
-  --home-card: #121210;
-  --home-card-hover: #161612;
-  --home-line: rgb(255 255 255 / 0.06);
+  --home-fg: #f5f5f4;
+  --home-muted: #a5a5a6;
+  --home-card: #1a1a1a;
+  --home-card-hover: #202020;
+  --home-line: #2a2a2a;
   --home-lime-edge: color-mix(in srgb, var(--brand) 28%, transparent);
   --home-focus-ring: var(--brand);
   --home-focus-ring-on-brand: var(--brand-foreground);
-  background: #080808;
+  background: #0f0f0f;
   color: var(--home-fg);
 }
 
@@ -76,7 +75,7 @@ html > body[data-scroll-locked] {
   background:
     radial-gradient(ellipse 70% 55% at 70% 18%, rgb(198 242 78 / 0.14), transparent 58%),
     radial-gradient(ellipse 50% 40% at 18% 70%, rgb(198 242 78 / 0.05), transparent 55%),
-    linear-gradient(180deg, #0a0a08 0%, #080808 55%, #080808 100%),
+    linear-gradient(180deg, #111111 0%, #0f0f0f 55%, #0f0f0f 100%),
     url('/brand/gradient-night-glow.webp');
   background-size: auto, auto, auto, cover;
   background-position: center, center, center, 60% 20%;
@@ -96,7 +95,7 @@ html > body[data-scroll-locked] {
 }
 
 .home-fade {
-  background: linear-gradient(to top, #080808, transparent);
+  background: linear-gradient(to top, #0f0f0f, transparent);
 }
 
 .home-kicker {
@@ -116,7 +115,7 @@ html > body[data-scroll-locked] {
   height: 100%;
   flex-direction: column;
   gap: 0.5rem;
-  border-radius: 0.75rem;
+  border-radius: 0.875rem;
   border: 1px solid var(--home-line);
   background: var(--home-card);
   padding: 1.25rem;
@@ -398,54 +397,230 @@ a.home-path-tile:focus-visible {
 }
 
 /*
- * Glass docs — quieter Linear/Resend chrome on OpenRoam dark tokens.
+ * Docs chrome, in the spirit of the Prisma docs: a sticky top bar (components/docs-header.tsx),
+ * a floating bordered sidebar card, a permanent "On this page" rail with the page actions on top,
+ * bordered code cards and icon cards. Classic Fumadocs layout: root `#nd-docs-layout`,
+ * sidebar `#nd-sidebar`, page `#nd-page`, rail `#nd-toc`.
  */
-.dark {
-  --background: #0c0c0a;
-  --card: #141411;
-  --popover: #0c0c0a;
-  --muted: #1a1a15;
-  --accent: #1c1c16;
-  --border: #2e2e26;
-  --sidebar: #10100e;
-  --sidebar-accent: #1c1c16;
-  --sidebar-border: #2e2e26;
-}
-
-/*
- * Glass root is `#fd-glass-layout` (not classic `#nd-docs-layout`).
- * Reading width is `--fd-main-width`, not `--fd-layout-width`.
- */
-.dark #fd-glass-layout {
+.dark #nd-docs-layout {
   --color-fd-primary: var(--brand);
 }
 
-#fd-glass-layout {
-  --fd-main-width: 52rem;
+/* The top bar (4.25rem) is outside the layout, so push every sticky row below it on desktop. */
+@media (min-width: 768px) {
+  #nd-docs-layout {
+    --fd-docs-row-1: calc(var(--fd-banner-height, 0px) + 4.25rem) !important;
+  }
 }
 
-/* Glass hard-codes `@sm:max-w-[200px]` on the search pill; give the kbd row room. */
-#fd-glass-layout [data-search-full] {
-  max-width: 14rem;
+/* Faint lime glow behind the page, like the teal glow on Prisma's dark docs. */
+.dark body {
+  background-image: radial-gradient(
+    ellipse 60% 40% at 85% 0%,
+    rgb(198 242 78 / 0.06),
+    transparent 70%
+  );
+  background-repeat: no-repeat;
 }
 
-#fd-glass-layout a[data-active='true'] {
+/* Search pill (top bar). */
+[data-search-full] {
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  box-shadow: none;
+}
+
+/* Sidebar: float it as a bordered card. Logo, search and theme live in the top bar on desktop. */
+#nd-sidebar {
+  inset: 0.5rem 0.5rem 0.5rem 0.75rem;
+  width: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background: var(--sidebar);
+  align-items: stretch;
+}
+
+#nd-sidebar > * {
+  width: 100%;
+}
+
+#nd-sidebar > div:first-child > div:first-child,
+#nd-sidebar [data-search-full],
+#nd-sidebar > div[class*='pt-2']:last-child {
+  display: none;
+}
+
+#nd-sidebar > div:first-child {
+  padding-top: 0.75rem;
+}
+
+/* Section labels: small and muted, like "Start / Build / Deploy". */
+#nd-sidebar [class*='inline-flex'][class*='mt-6'][class*='mb-1'] {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: color-mix(in oklab, var(--muted-foreground) 85%, transparent);
+}
+
+#nd-sidebar a {
+  border-radius: 0.5rem;
+}
+
+#nd-sidebar a[data-active='true'] {
+  color: var(--foreground);
+  font-weight: 500;
+  background: var(--accent);
+}
+
+#nd-sidebar a[data-active='true']::before {
+  display: none;
+}
+
+/* Page title and lead */
+#nd-page h1 {
+  font-family: var(--typeface-display);
+  font-size: 2.25rem;
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+#nd-page > p.text-lg {
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+/* Prose */
+#nd-page .prose {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: color-mix(in oklab, var(--foreground) 82%, transparent);
+}
+
+#nd-page .prose :is(h2, h3, h4) {
+  font-family: var(--typeface-display);
+  font-weight: 500;
+  letter-spacing: -0.015em;
   color: var(--foreground);
 }
 
-/*
- * Glass TOC active state. Rendered markup (Glass page TOC):
- *   <a data-active> <div class="shrink-0 …" /> <span>label</span> </a>
- * Default Fumadocs TOC uses an <svg> rail as the link's first child — Glass does
- * not. Target the <div> marker. Label: --primary (ink in light, lime in dark).
- * Marker: --brand so the bar stays lime in both themes.
- */
-#fd-glass-layout #nd-toc a[data-active='true'] {
-  color: var(--primary);
+#nd-page .prose h2 {
+  font-size: 1.5rem;
+  margin-top: 3rem;
+  border: 0;
 }
 
-#fd-glass-layout #nd-toc a[data-active='true'] > div.shrink-0:first-child {
-  background-color: var(--brand);
-  height: 2px;
-  min-height: 2px;
+#nd-page .prose h3 {
+  font-size: 1.125rem;
+  margin-top: 2rem;
+}
+
+#nd-page .prose :is(strong, b) {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+#nd-page .prose a:not(.not-prose):not([class*='rounded-xl']) {
+  color: var(--foreground);
+  font-weight: 450;
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in oklab, var(--brand) 70%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 150ms ease;
+}
+
+#nd-page .prose a:not(.not-prose):not([class*='rounded-xl']):hover {
+  text-decoration-color: var(--brand);
+}
+
+/* Inline code: a quiet bordered chip. */
+#nd-page .prose :not(pre) > code {
+  font-size: 0.875em;
+  padding: 0.05em 0.3em;
+  border-radius: 0.3rem;
+  border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+  background: color-mix(in oklab, var(--foreground) 3%, transparent);
+  color: var(--foreground);
+}
+
+/* Code blocks: bordered cards one step above the canvas. */
+#nd-page .prose figure.shiki {
+  border-radius: 0.875rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow: none;
+}
+
+/* Cards: icon tile, hairline border, lime border on hover. */
+#nd-page .prose a[class*='rounded-xl'][class*='bg-fd-card'] {
+  border-radius: 0.875rem;
+  border-color: var(--border);
+  padding: 1.1rem;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+#nd-page .prose a[class*='rounded-xl'][class*='bg-fd-card']:hover {
+  border-color: color-mix(in oklab, var(--brand) 55%, var(--border));
+  background: var(--accent);
+}
+
+#nd-page .prose a[class*='rounded-xl'] > div.not-prose[class*='w-fit'] {
+  box-shadow: none;
+  border-radius: 0.5rem;
+  border-color: var(--border);
+  background: var(--secondary);
+  color: var(--primary);
+  padding: 0.4rem;
+}
+
+/* Callouts */
+#nd-page .prose div[class*='rounded-xl'][class*='bg-fd-card'][class*='my-4'] {
+  border-radius: 0.625rem;
+}
+
+#nd-page .prose table {
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+/* Right rail */
+#nd-toc a {
+  font-size: 0.8125rem;
+}
+
+#nd-toc a[data-active='true'] {
+  color: var(--foreground);
+}
+
+#nd-toc #toc-title {
+  font-family: var(--typeface-display);
+  font-size: 0.8125rem;
+  color: var(--foreground);
+}
+
+/* Previous / next */
+#nd-page a[class*='rounded-lg'][class*='border'][class*='p-4'] {
+  border-radius: 0.875rem;
+  background: var(--card);
+}
+
+/* Landing extras */
+.home-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 60% at 60% 20%, #000 20%, transparent 75%);
+}
+
+.home-code {
+  border-radius: 0.875rem;
+  border: 1px solid var(--home-line);
+  background: #141414;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.04),
+    0 24px 60px -24px rgb(0 0 0 / 0.8);
 }

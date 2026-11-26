@@ -8,7 +8,7 @@ import {
   MarkdownCopyButton,
   PageLastUpdate,
   ViewOptionsPopover,
-} from 'fumadocs-ui/layouts/glass/page';
+} from 'fumadocs-ui/layouts/docs/page';
 import { notFound } from 'next/navigation';
 import { getMDXComponents } from '@/components/mdx';
 import { OpenAPIPage } from '@/components/api-page';
@@ -25,7 +25,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   // Copy the page as Markdown, or open it in an AI app. The repository is private, so there is
   // no "edit on GitHub" link.
   const pageActions = (
-    <div className="flex flex-row items-center gap-2 border-b pb-6">
+    <div className="flex flex-row flex-wrap items-center gap-2">
       <MarkdownCopyButton markdownUrl={markdownUrl} />
       <ViewOptionsPopover markdownUrl={markdownUrl} />
     </div>
@@ -37,7 +37,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
       <DocsPage full>
         <DocsTitle>{page.data.title}</DocsTitle>
         <DocsDescription className="mb-0">{shortDescription(page.data.description)}</DocsDescription>
-        {pageActions}
+        <div className="border-b pb-6">{pageActions}</div>
         <DocsBody>
           <OpenAPIPage {...page.data.getOpenAPIPageProps()} />
         </DocsBody>
@@ -50,10 +50,13 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   const lastModified = page.data.lastModified;
 
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full}>
+    <DocsPage
+      toc={page.data.toc}
+      full={page.data.full}
+      tableOfContent={{ header: <div className="mb-6">{pageActions}</div> }}
+    >
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
-      {pageActions}
       <DocsBody>
         <MDX
           components={getMDXComponents({

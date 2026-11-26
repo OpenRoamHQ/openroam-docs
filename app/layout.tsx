@@ -1,18 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { DM_Sans, Inter } from 'next/font/google';
+import { Inter, Sora } from 'next/font/google';
 import { Banner } from 'fumadocs-ui/components/banner';
 import { DocsRoot } from '@/components/docs-root';
 import { WebMCP } from '@/components/webmcp';
 import { appDescription, appName, siteUrl } from '@/lib/shared';
 import '@fontsource-variable/geist-mono';
-import '@fontsource-variable/familjen-grotesk';
 import './global.css';
 
-const dmSans = DM_Sans({
+const sora = Sora({
   subsets: ['latin'],
-  style: ['normal', 'italic'],
-  variable: '--font-dm-sans',
+  variable: '--font-sora',
   display: 'swap',
 });
 
@@ -54,7 +52,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${inter.variable}`}
+      className={`${sora.variable} ${inter.variable}`}
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col">

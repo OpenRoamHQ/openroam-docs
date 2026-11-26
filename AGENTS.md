@@ -56,7 +56,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Learned User Preferences
 
-- Prefer a dark-first docs UI with glass chrome; use Linear.app docs and Resend docs as the visual reference.
+- Prefer a dark-first docs UI; the visual reference is the Prisma docs (full-width top bar, floating sidebar card, Sora headings, bordered code cards) with the OpenRoam lime as the accent.
 - Product nav label is Utility (not Utility bill payments); Storefront (formerly Your own pages) sits below Products.
 - When rewriting guide copy, follow `.agents/skills/documentation-writer/SKILL.md` and `OPENROAM.md`.
 

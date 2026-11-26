@@ -96,7 +96,9 @@ export default function HomePage() {
         <div aria-hidden className="home-aurora pointer-events-none absolute inset-0 -z-10" />
         <div aria-hidden className="home-fade pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-48" />
 
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+        <div aria-hidden className="home-grid pointer-events-none absolute inset-0 -z-10" />
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-14 lg:grid-cols-[1.05fr_1fr]">
+        <div className="flex w-full max-w-3xl flex-col gap-5">
           <div className="home-enter home-enter-1">
             <Logo heightClassName="h-12 sm:h-14" className="home-brand" />
           </div>
@@ -119,6 +121,27 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
+        </div>
+
+        <div className="home-code home-enter home-enter-3 overflow-hidden" aria-label="Example request">
+          <div className="flex items-center gap-2 border-b border-[var(--home-line)] px-4 py-3">
+            <span className="size-2.5 rounded-full bg-white/10" />
+            <span className="size-2.5 rounded-full bg-white/10" />
+            <span className="size-2.5 rounded-full bg-white/10" />
+            <span className="ml-2 font-mono text-xs text-[var(--home-muted)]">search.sh</span>
+          </div>
+          <pre className="overflow-x-auto p-5 font-mono text-[13px] leading-relaxed text-[#d8d8d4]">
+            <code>
+              <span className="text-[var(--home-muted)]"># Find eSIM offers for France</span>
+              {'\n'}
+              <span className="text-[var(--brand)]">curl</span>{' '}
+              {'"$OPENROAM_URL/v1/esims/search?countryCode=FR"'} \{'\n'}
+              {'  '}-H {'"X-Partner-Key: $OPENROAM_API_KEY"'}
+              {'\n\n'}
+              <span className="text-[var(--home-muted)]"># Then quote it, then order it</span>
+            </code>
+          </pre>
+        </div>
         </div>
       </section>
 

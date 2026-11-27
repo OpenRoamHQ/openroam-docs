@@ -95,7 +95,7 @@ There is no whole-order cancellation: quote and confirm each item you want to ca
 - **Confirm / decline** — send `changeId` and `quoteId` from the quote you read. Optional `selectedOptionId`, `maxPrice` and `walletId` apply where the quote offers them.
 - **Cancel** — cancel a manual request before work starts.
 
-A priced change charges your wallet for a price rise and credits it for a price drop. Once it is `applied`, `settlement` states what moved.
+A priced change charges your wallet for a price rise. For a price drop, `settlement` states whether the amount was credited to your wallet or refunded to the traveller's card. Once it is `applied`, `settlement` states what moved.
 
 Read one change with [`GET /v1/order-items/{id}/changes/{changeId}`](/docs/api-reference/order-items/get-change), list an item's changes with [`GET /v1/order-items/{id}/changes`](/docs/api-reference/order-items/list-item-changes), or list across your account with [`GET /v1/changes`](/docs/api-reference/order-items/list-partner-changes). Progress is sent by [`order-item.change.status`](/docs/api-reference/webhooks/order-item-change-status).
 

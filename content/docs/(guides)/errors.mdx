@@ -90,10 +90,9 @@ A `5xx` or a timeout does not prove that a purchase did not happen. Before buyin
 |---|---|---|---|
 | 18000 | `CANCELLATION_NOT_SUPPORTED` | 422 | This kind of item can never be cancelled once delivered (airtime, utility, gift cards, eSIMs). Do not retry |
 | 18001 | `CANCELLATION_NOT_AVAILABLE` | 409 | Not now: `details[0].reason` is `IN_PROGRESS`, `MANUAL_REVIEW` or `NOT_AVAILABLE` |
-| 18002 | `AMENDMENT_NOT_SUPPORTED` | 422 | This kind of item cannot be changed through amendments |
-| 18003 | `AMENDMENT_NOT_AVAILABLE` | 409 | Not now. `MANUAL_REVIEW` points to the manual amendment routes |
-| 18004 | `UPDATE_NOT_SUPPORTED` | 422 | This kind of item cannot be updated. Do not retry |
-| 18005 | `UPDATE_NOT_AVAILABLE` | 409 | Not now; same reasons as above |
+| 18002 | `AMENDMENT_NOT_SUPPORTED` | 422 | This kind of item cannot be changed. Do not retry |
+| 18003 | `AMENDMENT_NOT_AVAILABLE` | 409 | The change cannot be made now. Read the item's `actions.change` |
+| 18005 | `UPDATE_NOT_AVAILABLE` | 409 | A gift recipient or message change cannot be made now: `details[0].reason` is `IN_PROGRESS` or `NOT_AVAILABLE` |
 | 18006 | `EMAIL_NOT_SUPPORTED` | 422 | The order has no traveller email. Do not retry |
 | 18007 | `EMAIL_NOT_AVAILABLE` | 409 | The email cannot be sent as the order reads now; `details[0].reason` says why |
 | 18008 | `CANCELLATION_QUOTE_CHANGED` | 409 | The refund amount no longer matches the quote you accepted. Quote again, then confirm with the new `refundAmount` |

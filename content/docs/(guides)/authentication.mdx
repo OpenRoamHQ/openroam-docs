@@ -34,8 +34,8 @@ Each key has order permissions. They apply to the order and order item routes:
 
 | Permission | Allows |
 |---|---|
-| `read` | Reading orders, order items, fulfillment status, amendments and cancellation previews |
-| `manage` | Everything `read` allows, plus placing orders, cancelling, updating and amending items. A `manage` key always has `read` too |
+| `read` | Reading orders, order items, fulfillment status and item changes |
+| `manage` | Everything `read` allows, plus placing orders, cancelling and changing items. A `manage` key always has `read` too |
 
 Search, browse, catalog and quote routes work with any valid key. A request without the permission it needs is refused with `403 / 10003` (`FORBIDDEN`).
 

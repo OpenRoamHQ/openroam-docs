@@ -92,7 +92,8 @@ const search = await fetch(
           ]
         }
       ],
-      "details": { "serviceType": "postpaid", "deliveryType": "directCredit" }
+      "serviceType": "postpaid",
+      "deliveryType": "directCredit"
     },
     {
       "id": "biller_jeicjoplfgowwmc2h7mbwbatqe",
@@ -114,7 +115,8 @@ const search = await fetch(
           ]
         }
       ],
-      "details": { "serviceType": "prepaid", "deliveryType": "token" }
+      "serviceType": "prepaid",
+      "deliveryType": "token"
     }
   ],
   "pagination": { "currentCount": 2, "totalCount": 2, "skip": 0, "limit": 10, "hasMore": false, "page": 1, "totalPages": 1 }
@@ -126,7 +128,7 @@ const search = await fetch(
 - `id` is the biller's opaque token, starting with `biller_`. It names the biller, not something to buy. Quote and order take an offer's `publicId`. Sending a biller id, or any malformed id, as a `publicId` gives `400 / 11004`.
 - `countryCode` is the biller's ISO 3166-1 alpha-2 country and is never null.
 - `category` is one of the values above. A category OpenRoam does not map is `other`.
-- `details.serviceType` is `prepaid` or `postpaid`. `details.deliveryType` is `token` or `directCredit`.
+- `serviceType` is `prepaid` or `postpaid`. `deliveryType` is `token` or `directCredit`. Both are fields of the biller itself.
 - `billers/{id}` returns `404 / 10004` for an unknown id, an id that does not start with `biller_`, and a biller without an orderable offer. Search does not list such billers either.
 - A search page holds fewer billers than `limit` when some billers on it cannot be priced. `pagination.totalCount` counts billers that match the filters and have an orderable route.
 
@@ -269,7 +271,7 @@ Quote response:
       "value": { "amount": 40, "currency": "AZN" },
       "price": { "amount": 27.5, "currency": "USD" },
       "taxes": { "treatment": "notStated", "amount": null, "lines": [] },
-      "details": { "deliveryType": "directCredit" }
+      "deliveryType": "directCredit"
     },
     {
       "publicId": "utility_k4hv2cq7wnz5jr3xmtb6eyl2pa",
@@ -278,7 +280,7 @@ Quote response:
       "value": { "amount": 50, "currency": "AZN" },
       "price": { "amount": 34.06, "currency": "USD" },
       "taxes": { "treatment": "notStated", "amount": null, "lines": [] },
-      "details": { "deliveryType": "token" }
+      "deliveryType": "token"
     }
   ],
   "total": { "amount": 61.56, "currency": "USD" }
@@ -343,6 +345,12 @@ A payment that is confirmed without the token it promised stays `pending` until 
   "actions": {
     "amendment": { "availability": "notAvailable", "reason": null },
     "cancellation": { "availability": "notAvailable", "reason": null },
+    "change": {
+      "availability": "notAvailable",
+      "reason": null,
+      "requiredInputs": [],
+      "availableInputs": []
+    },
     "update": { "availability": "notAvailable", "reason": null }
   },
   "createdAt": "2026-10-16T05:31:41.959678Z",
@@ -366,7 +374,7 @@ A payment that is confirmed without the token it promised stays `pending` until 
 
 `fulfillment.status` stays `pending` until the payment is confirmed and, for a `token` biller, the token is known. Read the order with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id). The [`order.fulfillment.updated` webhook](/docs/api-reference/webhooks/order-fulfillment-updated) carries the same `result`. See [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
 
-A bill payment cannot be taken back or changed. Once delivered, a cancellation quote or confirm answers `422 / 18000`, amendments `422 / 18002` and update `422 / 18004`. While the payment is pending, cancellation answers `409 / 18001`. A rejected payment is refunded in full automatically and reported by the `order-item.refunded` webhook. A reversal after delivery does not credit your wallet by itself.
+A bill payment cannot be taken back or changed. Once delivered, a cancellation quote or confirm answers `422 / 18000`, and a change request answers `422 / 18002`. While the payment is pending, cancellation answers `409 / 18001`. A rejected payment is refunded in full automatically and reported by the `order-item.refunded` webhook. A reversal after delivery does not credit your wallet by itself.
 
 ## Testing in Sandbox
 

@@ -67,7 +67,7 @@ Each item carries:
 - `taxes`: the tax treatment of the item's `price` and the tax lines stated for it, including any paid on site, as bought. See [Taxes](/docs/taxes).
 - `purchasedProduct`: what was bought, with the inputs you sent. Customer identifiers are masked: phones as `+<country code>***<last 4>`, emails as `a***@domain`, other identifiers as `***<last 4>`.
 - `fulfillment`: `status` (`pending`, `fulfilled` or `rejected`), `result` (only what was delivered, such as a gift card code or a hotel confirmation) and `failure`. While an outcome is being confirmed, a pending item can also carry `progress` with the code `CONFIRMING_OUTCOME`.
-- `actions`: whether you can cancel, change, amend or update the item now (`cancellation`, `change`, `amendment`, `update`).
+- `actions`: what you can do with the item now. Check `cancellation` before you cancel and `change` before you change.
 - `refund`: the item's refund, once there is one.
 
 A rejected item is refunded automatically and reported by the `order-item.refunded` webhook. There is no retry: to deliver it again, place a new order.
@@ -84,7 +84,7 @@ All products share the same item routes. The item id is `items[].id` from the or
 1. **Quote** — `{ "operation": "quote" }` changes nothing and returns `quote`: `penaltyAmount`, `cancellationFee`, `refundAmount`, `isRefundable`, `appliedPenalties` and `effectiveCancellationDate`, in the order currency.
 2. **Confirm** — `{ "operation": "confirm", "reason": "requestedByCustomer", "refundAmount": { ... } }` cancels the item. `reason` is `requestedByCustomer`, `duplicate`, `fraudulent`, or `fulfillmentFailed` (only when fulfillment failed). Send the exact `refundAmount` from the quote you accepted; if the amount would now differ, the call is `409 / 18008` (`CANCELLATION_QUOTE_CHANGED`) and nothing is cancelled—quote again.
 
-[`GET /v1/orders/{id}/cancellation-preview`](/docs/api-reference/orders/get-cancellation-preview) previews every item of an order at once (`read` permission). Previewable items carry the same payload as a cancellation quote.
+There is no whole-order cancellation: quote and confirm each item you want to cancel.
 
 </Accordion>
 <Accordion title="Change" id="orders-change">
@@ -95,33 +95,33 @@ All products share the same item routes. The item id is `items[].id` from the or
 - **Confirm / decline** — send `changeId` and `quoteId` from the quote you read. Optional `selectedOptionId`, `maxPrice` and `walletId` apply where the quote offers them.
 - **Cancel** — cancel a manual request before work starts.
 
+A priced change charges your wallet for a price rise and credits it for a price drop. Once it is `applied`, `settlement` states what moved: `charged` is what your wallet paid, and `credited` is what went back to it.
+
+The exception is an order a traveller paid OpenRoam by card on one of your hosted sites, where part of a price drop can go to their card instead of your wallet:
+
+- What your wallet paid for earlier changes to the item comes back to your wallet first, in `credited`.
+- From the rest, the traveller's share, with its tax, goes back to their card. `settlement.travellerRefund` states its `amount`, `currency` and `status`: `pending`, `refunded`, or `failed` when the card refused it and our team settles it with the traveller.
+- Before you confirm, `travellerRefund` on a quote option states what would go to the card, when that can be stated.
+
 Read one change with [`GET /v1/order-items/{id}/changes/{changeId}`](/docs/api-reference/order-items/get-change), list an item's changes with [`GET /v1/order-items/{id}/changes`](/docs/api-reference/order-items/list-item-changes), or list across your account with [`GET /v1/changes`](/docs/api-reference/order-items/list-partner-changes). Progress is sent by [`order-item.change.status`](/docs/api-reference/webhooks/order-item-change-status).
 
-Hotels and flights also keep priced **amendment** routes and hotel **manual amendments** where `actions.amendment` says so. Prefer `actions.change` and the changes routes when they are available. See [Hotels](/docs/products/hotels) and [Flights](/docs/products/flights).
+When a quote has to be prepared by OpenRoam, the request reads `pendingReview`; the quote is ready when the change reads `awaitingConfirmation`. See [Hotels](/docs/products/hotels) and [Flights](/docs/products/flights).
 
 </Accordion>
-<Accordion title="Other item routes" id="orders-other-routes">
+<Accordion title="Availability and product support" id="orders-other-routes">
 
-| Operation | Route | Permission | `Idempotency-Key` |
-|---|---|---|---|
-| Get an item | [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by-id) | `read` | no |
-| Update | [`POST /v1/order-items/{id}/update`](/docs/api-reference/order-items/update) | `manage` | yes |
-| Quote an amendment | [`POST /v1/order-items/{id}/amendments/quote`](/docs/api-reference/order-items/quote-amendment) | `manage` | yes |
-| Confirm an amendment | [`POST /v1/order-items/{id}/amendments/confirm`](/docs/api-reference/order-items/confirm-amendment) | `manage` | yes |
-| List an item's amendments | [`GET /v1/order-items/{id}/amendments`](/docs/api-reference/order-items/get-amendments) | `read` | no |
-| List all amendments | [`GET /v1/amendments`](/docs/api-reference/order-items/list-partner-amendments) | `read` | no |
-| Hotel manual amendments | [`POST /v1/order-items/{id}/manual-amendments`](/docs/api-reference/hotel-manual-amendments/create-manual-amendment) and its approve, decline and cancel routes | `manage` | create and approve |
+Read one item with [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by-id) (`read` permission).
 
-Check the item's `actions` first. Each of `actions.cancellation`, `actions.change`, `actions.amendment` and `actions.update` has an `availability` and a `reason` (`change` also lists `requiredInputs` and `availableInputs`). A call that is not available now is refused with a `409` from the `18001`-`18005` range; a kind of item that can never do it gives a `422`. See [Errors](/docs/errors#after-purchase).
+Check the item's `actions` first. `actions.cancellation` and `actions.change` each have an `availability` and a `reason`, and `change` also lists `requiredInputs` and `availableInputs`. `actions.amendment` and `actions.update` report the matching capabilities; they have no routes of their own. A call that is not available now is refused with a `409` from the `18001`-`18005` range; a kind of item that can never do it gives a `422`. See [Errors](/docs/errors#after-purchase).
 
 What each product supports:
 
-| Product | Cancel | Change | Amend | Update |
-|---|---|---|---|---|
-| Airtime, utility, eSIMs | Not after delivery (`422 / 18000`). A rejected item is refunded automatically | no | no | no |
-| Gift cards | Not after delivery (`422 / 18000`). A rejected item is refunded automatically | Recipient email and gift message when `actions.change` allows (same fields as update) | no | The gift recipient and message |
-| Hotels | By the cancellation terms of the booking | When `actions.change` allows | Amendments or manual amendments when `actions.amendment` allows | no |
-| Flights | By the rules of the fare | When `actions.change` allows | When `actions.amendment` allows | no |
+| Product | Cancel | Change |
+|---|---|---|
+| Airtime, utility, eSIMs | Not after delivery (`422 / 18000`). A rejected item is refunded automatically | no |
+| Gift cards | Not after delivery (`422 / 18000`). A rejected item is refunded automatically | The gift recipient and message |
+| Hotels | By the cancellation terms of the booking | By automatic quote or manual review, depending on the booking |
+| Flights | By the rules of the fare | By automatic quote |
 
 The product guides explain the details: [Gift cards](/docs/products/gift-cards), [Hotels](/docs/products/hotels) and [Flights](/docs/products/flights).
 

@@ -97,20 +97,18 @@ A destination looks like this (shortened):
       }
     }
   ],
-  "details": {
-    "destinationCode": "EU",
-    "region": "Europe",
-    "coverage": [
-      { "countryCode": "FR", "name": "France", "networks": [ "4G", "5G" ], "carriers": [ "Example Mobile" ] }
-    ]
-  }
+  "destinationCode": "EU",
+  "region": "Europe",
+  "coverage": [
+    { "countryCode": "FR", "name": "France", "networks": [ "4G", "5G" ], "carriers": [ "Example Mobile" ] }
+  ]
 }
 ```
 
 Things to know:
 
 - `id` is the destination id. `publicId` on an offer is the id you quote and order with. Treat both as opaque. A destination id is never orderable; sent as a `publicId` it gives `400 / 11004`.
-- `countryCode` is an ISO 3166-1 alpha-2 code for a local destination and null for a regional or global one. `details.destinationCode` is the destination's own code, such as `FR`, `EU` or `NAM`.
+- `countryCode` is an ISO 3166-1 alpha-2 code for a local destination and null for a regional or global one. `destinationCode` is the destination's own code, such as `FR`, `EU` or `NAM`.
 - `price` is indicative. The quote is authoritative.
 - `details.data.amount` is in MB. It is null when `isUnlimited` is true or the amount is not known.
 - `details.properties.withTopUp` tells you whether the plan can be topped up.
@@ -327,6 +325,12 @@ An eSIM order item carries `purchasedProduct`, what was bought, and `fulfillment
   "actions": {
     "amendment": { "availability": "notAvailable", "reason": null },
     "cancellation": { "availability": "notAvailable", "reason": null },
+    "change": {
+      "availability": "notAvailable",
+      "reason": null,
+      "requiredInputs": [],
+      "availableInputs": []
+    },
     "update": { "availability": "notAvailable", "reason": null }
   },
   "createdAt": "2026-10-16T05:22:43.059969Z",
@@ -362,7 +366,7 @@ A top-up item reads the eSIM it topped up, with `mode` `topUp`, and cannot be pr
 
 `GET /v1/orders/{id}` and the `order.fulfillment.updated` webhook ([reference](/docs/api-reference/webhooks/order-fulfillment-updated)) carry the same `result`. See [Orders](/docs/orders) for order and item statuses.
 
-An eSIM cannot be cancelled, amended or updated once delivered. A cancellation quote or confirm answers `422 / 18000`, amendments `422 / 18002`, and update `422 / 18004`. While the eSIM is still pending, cancellation answers `409 / 18001`. A rejected eSIM is refunded in full automatically and reported by the `order-item.refunded` webhook.
+An eSIM cannot be cancelled or changed once delivered. A cancellation quote or confirm answers `422 / 18000`, and a change request answers `422 / 18002`. While the eSIM is still pending, cancellation answers `409 / 18001`. A rejected eSIM is refunded in full automatically and reported by the `order-item.refunded` webhook.
 
 ## After the purchase
 
@@ -503,7 +507,7 @@ The Sandbox catalog has 73 destinations and 587 finite data-only plans: 64 count
 | Azerbaijan (`AZ`, local) | 5120 MB | 30 days | `eid`, `imei2`, `travelStartDate` | yes |
 | Europe (`EU`, regional) | 3072 MB | 7 days | none | yes |
 
-Find them with `GET /v1/esims/search?countryCode=AZ&category=local`, optionally with `validityDays`. For regional coverage use `countryCode=FR&category=regional` and pick the destination whose `details.destinationCode` is `EU`. For global coverage use `countryCode=US&category=global`.
+Find them with `GET /v1/esims/search?countryCode=AZ&category=local`, optionally with `validityDays`. For regional coverage use `countryCode=FR&category=regional` and pick the destination whose `destinationCode` is `EU`. For global coverage use `countryCode=US&category=global`.
 
 Use synthetic inputs such as `eid` `89049032000000000000000000000001` and `imei2` `490154203237518`. Set `travelStartDate` to tomorrow's UTC date. To test a deferred eSIM with the 3072 MB / 10 day plan, order with `inputs.isInstant: false` and send the date at provisioning.
 

@@ -98,13 +98,13 @@ const search = await fetch(
     }
   ],
   "pagination": { "currentCount": 1, "totalCount": 1, "skip": 0, "limit": 10, "hasMore": false, "page": 1, "totalPages": 1 },
-  "details": { "phoneLookup": { "status": "detected", "carrierName": "Example Mobile", "countryCode": "AZ" } }
+  "phoneLookup": { "status": "detected", "carrierName": "Example Mobile", "countryCode": "AZ" }
 }
 ```
 
 Each search looks the number up once and returns at most one operator, so `page` must be 1. `limit` is 1 to 100 (default 10). `countryCode` and `cursor` are not search parameters.
 
-`details.phoneLookup` tells you what the lookup found:
+`phoneLookup`, beside `items` and `pagination`, tells you what the lookup found:
 
 | `status` | Meaning | `items` |
 |---|---|---|
@@ -115,7 +115,7 @@ Each search looks the number up once and returns at most one operator, so `page`
 
 - `carrierName` is for display only. It is never an operator id.
 - `countryCode` comes from the number itself and is present for every status.
-- When `items` is empty, use the manual flow with `details.phoneLookup.countryCode`.
+- When `items` is empty, use the manual flow with `phoneLookup.countryCode`.
 - A lookup that fails gives `503 / 10007` (`TEMPORARILY_UNAVAILABLE`). Retry later.
 
 ### Offer filters
@@ -247,7 +247,7 @@ Quote response:
       "value": { "amount": 40, "currency": "AZN" },
       "price": { "amount": 25.00, "currency": "USD" },
       "taxes": { "treatment": "notStated", "amount": null, "lines": [] },
-      "details": { "estimatedDeliveredValue": { "amount": 40, "currency": "AZN" } }
+      "estimatedDeliveredValue": { "amount": 40, "currency": "AZN" }
     },
     {
       "publicId": "airtime_ms45o6lwxtqgrsculqdhop74zq",
@@ -256,7 +256,7 @@ Quote response:
       "value": { "amount": 50, "currency": "AZN" },
       "price": { "amount": 31.25, "currency": "USD" },
       "taxes": { "treatment": "notStated", "amount": null, "lines": [] },
-      "details": { "estimatedDeliveredValue": { "amount": 50, "currency": "AZN" } }
+      "estimatedDeliveredValue": { "amount": 50, "currency": "AZN" }
     }
   ],
   "total": { "amount": 56.25, "currency": "USD" }
@@ -290,7 +290,7 @@ Rules for `value`, `maxPrice` and `minDeliveredValue`:
 - When no delivery option can deliver an amount between the minimum and `value`, the item fails with `400 / 10001` (`AMOUNT_UNAVAILABLE`) at `items[i].inputs.value.amount`. Choose another value or allow a minimum.
 - Any other member of `inputs`, and any member beside `inputs`, fails with `INVALID_VALUE`.
 
-`details.estimatedDeliveredValue` in the quote is what the recipient is expected to receive. With `minDeliveredValue` it can be below `value`, so show it as the expected receipt.
+`estimatedDeliveredValue` on a quote item is what the recipient is expected to receive. With `minDeliveredValue` it can be below `value`, so show it as the expected receipt.
 
 ### The number is looked up again
 
@@ -338,6 +338,12 @@ An airtime item carries `purchasedProduct`, what was bought, and `fulfillment.re
   "actions": {
     "amendment": { "availability": "notAvailable", "reason": null },
     "cancellation": { "availability": "notAvailable", "reason": null },
+    "change": {
+      "availability": "notAvailable",
+      "reason": null,
+      "requiredInputs": [],
+      "availableInputs": []
+    },
     "update": { "availability": "notAvailable", "reason": null }
   },
   "createdAt": "2026-10-16T05:27:59.521962Z",
@@ -353,7 +359,7 @@ An airtime item carries `purchasedProduct`, what was bought, and `fulfillment.re
 
 Read the order with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id). The [`order.fulfillment.updated` webhook](/docs/api-reference/webhooks/order-fulfillment-updated) carries the same `result`. See [Webhooks](/docs/webhooks).
 
-A delivered top-up cannot be cancelled, amended or updated. A cancellation quote or confirm answers `422 / 18000`, amendments `422 / 18002` and update `422 / 18004`. While the top-up is pending, cancellation answers `409 / 18001`. A rejected top-up is refunded in full automatically and reported by the `order-item.refunded` webhook. See [Orders](/docs/orders).
+A delivered top-up cannot be cancelled or changed. A cancellation quote or confirm answers `422 / 18000`, and a change request answers `422 / 18002`. While the top-up is pending, cancellation answers `409 / 18001`. A rejected top-up is refunded in full automatically and reported by the `order-item.refunded` webhook. See [Orders](/docs/orders).
 
 ## Testing in Sandbox
 

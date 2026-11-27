@@ -413,6 +413,30 @@ a.home-path-tile:focus-visible {
   }
 }
 
+/*
+ * The lime announcement Banner is the first chrome. Other sticky bars sit below it
+ * (`#nd-nav` is the home header; `#nd-subnav` is the docs mobile header).
+ */
+#nd-nav,
+#nd-subnav {
+  top: var(--fd-banner-height, 0px);
+}
+
+/* Fumadocs `tabMode: top` strip. Guides / API reference stay in the sidebar dropdown. */
+#nd-docs-layout [class*='grid-area:tabs'] {
+  display: none;
+}
+
+/*
+ * Next/prev cards for API reference pages: title + method only. The full OpenAPI
+ * description renders `{ services }` and similar as a wall of inline code.
+ */
+#nd-page
+  a[class*='rounded-lg'][class*='border'][class*='p-4'][href^='/docs/api-reference/']
+  > p.text-fd-muted-foreground {
+  display: none;
+}
+
 /* Faint lime glow behind the page, like the teal glow on Prisma's dark docs. */
 .dark body {
   background-image: radial-gradient(

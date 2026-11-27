@@ -10,6 +10,7 @@ import {
   ViewOptionsPopover,
 } from 'fumadocs-ui/layouts/docs/page';
 import { notFound } from 'next/navigation';
+import { DocsPageFooter } from '@/components/docs-page-footer';
 import { getMDXComponents } from '@/components/mdx';
 import { OpenAPIPage } from '@/components/api-page';
 import type { Metadata } from 'next';
@@ -36,7 +37,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
     // No right rail here: the reference needs the full width for its own request and response
     // column, so the page actions sit under the title.
     return (
-      <DocsPage full>
+      <DocsPage full slots={{ footer: DocsPageFooter }}>
         <DocsTitle>{page.data.title}</DocsTitle>
         <DocsDescription className="mb-0">{shortDescription(page.data.description)}</DocsDescription>
         <div className="border-b pb-6">{pageActions}</div>
@@ -56,6 +57,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
       toc={page.data.toc}
       full={page.data.full}
       tableOfContent={{ header: <div className="mb-6">{pageActions}</div> }}
+      slots={{ footer: DocsPageFooter }}
     >
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>

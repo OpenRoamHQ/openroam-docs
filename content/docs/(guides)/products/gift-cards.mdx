@@ -117,7 +117,8 @@ const search = await fetch(
           ]
         }
       ],
-      "details": { "isRedeemableGlobally": false, "redemptionInstructions": "Go to example.com/redeem and enter the code." }
+      "isRedeemableGlobally": false,
+      "redemptionInstructions": "Go to example.com/redeem and enter the code."
     }
   ],
   "pagination": { "currentCount": 1, "totalCount": 1, "skip": 0, "limit": 10, "hasMore": false, "page": 1, "totalPages": 1 }
@@ -128,7 +129,7 @@ What to know about the catalog:
 
 - `countryCode` is the issuing country, or null for a card without one (a global card). A `countryCode` filter does not
   list a card without one.
-- `details.isRedeemableGlobally` says whether the card can be redeemed outside its issuing country. The
+- `isRedeemableGlobally` says whether the card can be redeemed outside its issuing country. The
   `isRedeemableGlobally=true` filter keeps only such cards.
 - A card with the same brand and country but another face currency is a separate card with its own id.
 - Offers list fixed values from low to high, then at most one range offer. A range always has a `max`, and its `step`
@@ -337,6 +338,12 @@ Read an item with [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/g
   "actions": {
     "amendment": { "availability": "notAvailable", "reason": null },
     "cancellation": { "availability": "notAvailable", "reason": null },
+    "change": {
+      "availability": "available",
+      "reason": null,
+      "requiredInputs": [],
+      "availableInputs": ["recipientEmail", "giftMessage"]
+    },
     "update": { "availability": "available", "reason": null }
   },
   "createdAt": "2026-10-15T20:23:43.489051Z",
@@ -369,19 +376,16 @@ code has not delivered anything. If the item stays pending longer than usual, `f
 
 Gift cards use the shared order-item routes, described in [Orders](/docs/orders).
 
-- **Change the gift recipient.** [`POST /v1/order-items/{id}/update`](/docs/api-reference/order-items/update) changes
-  who a delivered gift card is sent to. It takes `{ "inputs": { "recipientEmail": "...", "giftMessage": "..." } }`,
-  needs the `manage` permission and an `Idempotency-Key`, and never charges or refunds anything. A member you leave
-  out keeps its current value, and a card bought without a recipient needs `recipientEmail`. A successful update sends
-  the gift email again and starts `delivery.status` at `pending` again. `actions.update` is `available` only for a
-  delivered, unrefunded card whose codes can be shown and while no gift email is being sent. Otherwise the update
-  returns `409 / 18005` with the reason `IN_PROGRESS` or `NOT_AVAILABLE`.
-- **Cancel and amend.** An issued card cannot be cancelled or priced-amended. A
-  [cancellation](/docs/api-reference/order-items/cancellation) quote or confirm answers `422 / 18000`
-  (`CANCELLATION_NOT_SUPPORTED`), and amending answers `422 / 18002` (`AMENDMENT_NOT_SUPPORTED`). Changing the
-  recipient or gift message uses update (above), or [`POST /v1/order-items/{id}/changes`](/docs/api-reference/order-items/change)
-  with the same `inputs` when `actions.change` allows. While the card is still pending, cancellation answers
-  `409 / 18001`.
+- **Change the gift recipient.** [`POST /v1/order-items/{id}/changes`](/docs/api-reference/order-items/change) with
+  `{ "operation": "request", "inputs": { "recipientEmail": "...", "giftMessage": "..." } }` changes who a delivered
+  gift card is sent to. It needs the `manage` permission and an `Idempotency-Key`, and never charges or refunds
+  anything. At least one input is required, a member you leave out keeps its current value, and a card bought without a
+  recipient needs `recipientEmail`. The answer is `status: applied` with the updated `item`. The gift email is sent
+  again and `delivery.status` starts at `pending` again. `actions.change` is `available` only for a delivered,
+  unrefunded card whose codes can be shown and while no gift email is being sent. Otherwise the request returns
+  `409 / 18005` with the reason `IN_PROGRESS` or `NOT_AVAILABLE`.
+- **Cancel.** An issued card cannot be cancelled: a [cancellation](/docs/api-reference/order-items/cancellation) quote or confirm answers
+  `422 / 18000` (`CANCELLATION_NOT_SUPPORTED`). While the card is still pending, cancellation answers `409 / 18001`.
 - **Rejected cards are refunded.** If fulfillment is rejected, the item is refunded in full automatically and the
   [`order-item.refunded`](/docs/api-reference/webhooks/order-item-refunded) webhook reports it. Confirming a
   cancellation with the reason `fulfillmentFailed` returns that refund.
@@ -468,7 +472,7 @@ Shared error handling is in [Errors](/docs/errors). Gift card specific cases:
 | `409 / 11003` | `UNAVAILABLE` | `items[i]` | The offer cannot be sold now. |
 | `409 / 11002` | `PRICE_CHANGED` | `items[i].inputs.maxPrice` | The current unit price is above `maxPrice`. Nothing is charged. |
 | `422 / 18000` | none | none | Cancelling an issued card. |
-| `409 / 18005` | `IN_PROGRESS` or `NOT_AVAILABLE` | `id` | A recipient update while the gift email is being sent, or on a card that cannot be updated. |
+| `409 / 18005` | `IN_PROGRESS` or `NOT_AVAILABLE` | `id` | A recipient change while the gift email is being sent, or on a card that cannot be changed. |
 
 </Accordion>
 </Accordions>

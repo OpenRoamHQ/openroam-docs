@@ -1,6 +1,6 @@
 ---
 title: Hotels
-description: Search hotel stays, quote a rate, book it for named guests, and manage cancellations and amendments.
+description: Search hotel stays, quote a rate, book it for named guests, and manage cancellations and changes.
 ---
 
 Book prepaid hotel stays: search by place or hotel id, quote a rate before its `publicId` expires, and order with guest and holder details.
@@ -31,7 +31,7 @@ Resolve a place if you need to, search stays and rates, quote before the offer e
 Reference data routes:
 
 - [`GET /v1/hotels/amenities/catalog`](/docs/api-reference/hotels/get-amenity-catalog) lists every amenity code and
-  group with a label, to label `details.amenityGroups` and to fill the `amenityCodes` filter. Labels follow the
+  group with a label, to label a hotel's `amenityGroups` and to fill the `amenityCodes` filter. Labels follow the
   `Accept-Language` header.
 - [`GET /v1/hotels/catalog/files`](/docs/api-reference/hotels/get-catalog-files) links downloadable files of the whole
   hotel catalog, so you can build hotel pages up front. The files hold content only, never prices.
@@ -203,22 +203,23 @@ after 30 minutes, so do not store it.
           }
         }
       ],
-      "details": {
-        "starRating": 5,
-        "address": { "line1": "1 Example Street", "line2": null, "city": "Dubai", "stateProvince": null, "postalCode": null, "countryCode": "AE", "countryName": null },
-        "coordinates": { "latitude": 25.2, "longitude": 55.3 },
-        "imageUrls": ["https://cdn.example.com/hotel-1.jpg"],
-        "amenityGroups": [ { "key": "PropertyAmenities", "codes": ["FreeWifi", "Pool"] } ],
-        "contact": null,
-        "displayGroup": null
-      }
+      "starRating": 5,
+      "address": { "line1": "1 Example Street", "line2": null, "city": "Dubai", "stateProvince": null, "postalCode": null, "countryCode": "AE", "countryName": null },
+      "coordinates": { "latitude": 25.2, "longitude": 55.3 },
+      "imageUrls": ["https://cdn.example.com/hotel-1.jpg"],
+      "amenityGroups": [ { "key": "PropertyAmenities", "codes": ["FreeWifi", "Pool"] } ],
+      "contact": null,
+      "displayGroup": null
     }
   ],
   "pagination": { "currentCount": 1, "limit": 20, "hasMore": false },
   "nextCursor": null,
-  "details": { "availableFilters": null }
+  "availableFilters": null
 }
 ```
+
+The hotel's facts (`starRating`, `address`, `coordinates`, `imageUrls`, `amenityGroups`, `contact`, `displayGroup`) are
+fields of the item itself, and `availableFilters` sits beside `items`. An offer keeps its own facts under `details`.
 
 The offer fields partners use most:
 
@@ -232,7 +233,7 @@ The offer fields partners use most:
 | `details.terms` | The [booking terms](#booking-terms): payment, cancellation and changes. |
 | `details.surcharges` | Fees outside the room rate, such as a resort fee or a deposit. A tax paid at the hotel is an `onSite` line of `taxes` instead. See [Surcharges](#surcharges). |
 | `details.minimumSellingPrice` | When present, the lowest price at which you may resell the stay. See below. |
-| `details.amendabilityStatus` | `yes`, `no` or `unknown`: whether the booking can be amended. |
+| `details.amendabilityStatus` | `yes`, `no` or `unknown`: whether the booking can be changed. |
 | `details.guestNameRules` | What the booking accepts as a first and last name, so your form can validate before ordering. |
 | `details.allowsSpecialRequests`, `details.specialRequestOptions` | When stated, whether requests are accepted and the `{ code, name }` options to send as `specialRequestCodes`. |
 
@@ -242,7 +243,7 @@ are not sold at the moment: they are left out of search and refused at quote and
 **Minimum selling price.** When `details.minimumSellingPrice` is set, you must not sell the stay to the traveller below
 that amount. It covers the whole stay and is separate from `price`. A null value means no minimum can be stated, not
 that you may ignore a retail restriction. The quote returns the refreshed amount at
-`items[].details.rate.minimumSellingPrice`, so check it again before you sell.
+`items[].rate.minimumSellingPrice`, so check it again before you sell.
 
 ## Quote and order
 
@@ -315,28 +316,26 @@ Hotel stays have no monetary value, so `inputs.value` is not accepted.
       "name": "Hotel Example · Deluxe King, Breakfast, Free cancellation",
       "price": { "amount": 648.90, "currency": "USD" },
       "taxes": { "treatment": "included", "amount": { "amount": 41.64, "currency": "USD" }, "lines": [ { "...": "..." } ] },
-      "details": {
-        "expiresAt": "2027-02-01T10:42:00Z",
-        "availability": "confirmed",
-        "checkInDate": "2027-03-10",
-        "checkOutDate": "2027-03-13",
-        "requestedRooms": [ { "adults": 2, "children": 1, "childrenAges": [7] } ],
-        "terms": { "payment": { "...": "..." }, "cancellation": { "...": "..." }, "changes": { "...": "..." } },
-        "rate": { "rooms": [], "board": {}, "surcharges": [], "rateConditions": [], "...": "..." }
-      }
+      "expiresAt": "2027-02-01T10:42:00Z",
+      "availability": "confirmed",
+      "checkInDate": "2027-03-10",
+      "checkOutDate": "2027-03-13",
+      "requestedRooms": [ { "adults": 2, "children": 1, "childrenAges": [7] } ],
+      "terms": { "payment": { "...": "..." }, "cancellation": { "...": "..." }, "changes": { "...": "..." } },
+      "rate": { "rooms": [], "board": {}, "surcharges": [], "rateConditions": [], "...": "..." }
     }
   ],
   "total": { "amount": 648.90, "currency": "USD" }
 }
 ```
 
-- `publicId` is a new offer id for the rate at the quoted `price`. It is accepted until `details.expiresAt`, at most 30
+- `publicId` is a new offer id for the rate at the quoted `price`. It is accepted until the item's `expiresAt`, at most 30
   minutes after the quote. The id you quoted keeps the price it was returned with.
-- `details.availability` is `confirmed` when the rate can be booked now, or `onRequest` when it can only be held on
+- `availability` is `confirmed` when the rate can be booked now, or `onRequest` when it can only be held on
   request. An order refuses an `onRequest` rate with `409 / 11003`.
-- `details.terms` are the terms you are buying, stated at the time of the quote on the quoted `price`.
+- `terms` are the terms you are buying, stated at the time of the quote on the quoted `price`.
 - `taxes` are the rate's taxes on the quoted `price`, in the same shape as in search. See [Taxes](/docs/taxes).
-- `details.rate` holds the rate in detail. Its `surcharges` list is the binding one.
+- `rate` holds the rate in detail. Its `surcharges` list is the binding one.
 - If the rate is no longer sold, the quote answers `409 / 11003`.
 
 ### Price cap at order
@@ -419,8 +418,8 @@ the [`order.fulfillment.updated`](/docs/api-reference/webhooks/order-fulfillment
 
 ## Booking terms
 
-Every offer, quote item and purchased booking states its terms in `details.terms`, with the same shape for hotels and
-flights: `{ payment, cancellation, changes }`. Money is `{ amount, currency }` in the response currency, with
+Hotels and flights state their terms in one shape: in `details.terms` on an offer and a purchased booking, and in
+`terms` on a quote item. The shape is `{ payment, cancellation, changes }`. Money is `{ amount, currency }` in the response currency, with
 OpenRoam's fees already included.
 
 - **Payment.** `payment.type` is `payNow` for every hotel rate sold today: `dueNow` is the price, and `dueLater` and
@@ -430,7 +429,7 @@ OpenRoam's fees already included.
   `{ from, fromLocalTime, refund, penalty }`: cancelling at or after `from`, and before the next step, gives back
   `refund` and keeps `penalty`. `fee` is OpenRoam's cancellation fee, or null; it is already included in every penalty
   and turns a free window into a `partiallyRefundable` one.
-- **Changes.** `changes.allowed` says whether the booking can be amended, and `changes.fee` is OpenRoam's fee per
+- **Changes.** `changes.allowed` says whether the booking can be changed, and `changes.fee` is OpenRoam's fee per
   change, or null.
 - The offer's `name` follows the cancellation type: `Free cancellation` only for `fullyRefundable`, `Non-refundable`
   for `nonRefundable`, and no terms part for `partiallyRefundable`.
@@ -449,7 +448,7 @@ whatever the date has `from` set to `0001-01-01T00:00:00Z` and a null clock.
 
 ### Surcharges
 
-`details.surcharges` lists fees outside the room rate, such as a resort fee or a deposit. Each entry is
+An offer's `details.surcharges` (a quote item's `rate.surcharges`) lists fees outside the room rate, such as a resort fee or a deposit. Each entry is
 `{ type, description, price, approxPrice, includedInTotal, payableAt }`. A tax that the rate states as paid at the
 hotel is not a surcharge: it is an `onSite` line of the offer's or item's `taxes`.
 
@@ -540,7 +539,7 @@ Read it with [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by
   residence are returned as sent, so you can service the booking. The holder's `email` and `phone` are masked (for
   example `a***@example.com` and `+34***3456`): show them as returned and do not use them as contact details. The
   `maxPrice` cap is not echoed.
-- `details` holds the stay dates, `requestedRooms`, the `hotel` content as stored with the purchase, the `terms` you
+- `purchasedProduct.details` holds the stay dates, `requestedRooms`, the `hotel` content as stored with the purchase, the `terms` you
   bought and the `rate` (rooms, board, nightly prices, surcharges and so on). `rate.surcharges[].approxPrice`
   is derived again on every read in the order currency, so it moves with exchange rates.
 - The item's `taxes` are the rate's taxes as bought, in the shape of an offer's `taxes`. An `onSite` line's
@@ -552,17 +551,17 @@ Read it with [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by
 |---|---|
 | `bookingStatus` | `confirmed`, `pending`, `onRequest`, `cancelled` or `failed`. |
 | `hotelConfirmationNumber` | The hotel's own confirmation number, the one the guest gives at the front desk. Null until the hotel issues one, and it can arrive after the item is `fulfilled`. |
-| `amendmentComposition` | What an amendment may change about the booking: guests, rooms, dates and holder. It is decided per booking. When OpenRoam cannot tell, every value is `false`. |
-| `booking` | The stay as booked now, always filled: `checkInDate`, `checkOutDate`, `holder` and `roomGuests`. It reads as the stay bought until an amendment changes it. Show the stay from `booking`. |
+| `amendmentComposition` | What a change may alter in the booking: guests, rooms, dates and holder. It is decided per booking. When OpenRoam cannot tell, every value is `false`. |
+| `booking` | The stay as booked now, always filled: `checkInDate`, `checkOutDate`, `holder` and `roomGuests`. It reads as the stay bought until a change is applied. Show the stay from `booking`. |
 
 A hotel confirmation number that arrives after fulfillment creates a new `fulfillmentVersion`, and an
-`order.fulfillment.updated` webhook carries the number, once per new number. An amendment changes what a read returns
-without sending that webhook, so read the order again after an amendment.
+`order.fulfillment.updated` webhook carries the number, once per new number. A booking change alters what a read returns
+without sending that webhook, so read the order again after
+[`order-item.change.status`](/docs/api-reference/webhooks/order-item-change-status).
 
 ## After purchase
 
-These calls are shared by every product; see [Orders](/docs/orders). Prefer `actions.change` and the changes routes when
-they are available. Priced amendments and manual amendments remain when `actions.amendment` says so.
+These calls are shared by every product; see [Orders](/docs/orders).
 
 ### Cancel
 
@@ -583,10 +582,7 @@ A booking whose penalty keeps everything that was paid is not cancelled on confi
 `actions.cancellation.availability` is `notAvailable`. Confirm prices the cancellation again with the band in effect at
 that moment.
 
-To preview a whole trip, such as a hotel and a flight in one order, use
-[`GET /v1/orders/{id}/cancellation-preview`](/docs/api-reference/orders/get-cancellation-preview). Each item reads
-`previewable` with the same payload as a cancellation quote, or `notCancellable` with a reason, and `totals.isComplete`
-is `true` only when every item can be previewed.
+To cancel a whole trip, such as a hotel and a flight in one order, quote and confirm each item.
 
 ### Change
 
@@ -606,60 +602,38 @@ Where `actions.change.availability` is `available`, use
 Read one change with [`GET /v1/order-items/{id}/changes/{changeId}`](/docs/api-reference/order-items/get-change), list an
 item's changes with [`GET /v1/order-items/{id}/changes`](/docs/api-reference/order-items/list-item-changes), or list
 across your account with [`GET /v1/changes`](/docs/api-reference/order-items/list-partner-changes). Progress is sent by
-[`order-item.change.status`](/docs/api-reference/webhooks/order-item-change-status). A committed change shows in
+[`order-item.change.status`](/docs/api-reference/webhooks/order-item-change-status). An applied change shows in
 `fulfillment.result.details.booking`; read the order after each event.
 
-`amendmentComposition` on the booking still says what can change: guests, rooms, dates and holder. Some bookings of two
-or more rooms can lose a room: send `roomGuests` listing the rooms to keep, as booked. The last room cannot be removed;
-cancel the booking instead. A change the booking does not allow returns `400 / 21114` (rooms and guests) or
-`400 / 21115` (dates and holder).
+### What can change
 
-### Amend by API
+`amendmentComposition` on the booking says what can change: guests, rooms, dates and holder. Some bookings of two
+or more rooms can lose a room: send `roomGuests` listing the rooms to keep, as booked. One room is removed per change,
+and the last room cannot be removed; cancel the booking instead. A change the booking does not allow returns
+`400 / 21114` (rooms and guests) or `400 / 21115` (dates and holder).
 
-Where a booking can still be amended by the older priced routes (`actions.amendment.availability` is `available`):
+The holder's `email` and `phone` are masked on reads: send one back as returned, or empty, to keep the booked one.
 
-1. [`POST /v1/order-items/{id}/amendments/quote`](/docs/api-reference/order-items/quote-amendment) takes
-   `{ "attributes": { ... } }` with the changes you want and returns `amendmentRequestId`, `expiresAt` and `options`,
-   each `{ id, amountToPay, amountToRefund, amendmentFee }`. Nothing is charged yet.
-2. [`POST /v1/order-items/{id}/amendments/confirm`](/docs/api-reference/order-items/confirm-amendment) takes
-   `{ "amendmentRequestId": "...", "paymentMethod": "balance", "selectedOptionId": "...", "maxPrice": { ... } }`.
-   `maxPrice` is optional and caps what you accept to pay for this amendment.
+### Price of a change
 
-An amendment is priced on the terms the booking was bought on. By default it adds to the price, or refunds part of it,
+A change is priced on the terms the booking was bought on. By default it adds to the price, or refunds part of it,
 in the same proportion as it changes the stay. Your account's booking terms can add a change fee, which is already
-included in `amountToPay` and `amountToRefund`. A change never refunds more than your share of what you paid for the
-part it removes. Only one amendment runs at a time: a confirm answers `409` while another is in progress. List
-amendments with [`GET /v1/order-items/{id}/amendments`](/docs/api-reference/order-items/get-amendments), or across
-items with [`GET /v1/amendments`](/docs/api-reference/order-items/list-partner-amendments).
+included in each option's `amountToPay` and `amountToRefund`. A change never refunds more than your share of what you
+paid for the part it removes. Only one change of an item runs at a time: a confirm answers `409` while another is in
+progress.
 
-### Manual amendments
-
-When a booking cannot be changed by the priced amendment routes, `actions.amendment.availability` reads `manualReview`
-and the amendment quote answers `409 / 18003` with the reason `MANUAL_REVIEW`. Prefer the changes route when
-`actions.change` is available; otherwise use a manual amendment, which OpenRoam quotes.
-
-| Step | Route |
-|---|---|
-| Request one | [`POST /v1/order-items/{id}/manual-amendments`](/docs/api-reference/hotel-manual-amendments/create-manual-amendment) with `{ "attributes": { ... } }`. Returns `{ amendmentId }`. Needs an `Idempotency-Key`. |
-| Approve the quote | [`POST /v1/order-items/{id}/manual-amendments/{amendmentId}/approve`](/docs/api-reference/hotel-manual-amendments/approve-manual-amendment). Charges your wallet. Needs an `Idempotency-Key`. The body can carry an optional `walletId` to settle from another of your wallets. |
-| Decline the quote | [`POST /v1/order-items/{id}/manual-amendments/{amendmentId}/decline`](/docs/api-reference/hotel-manual-amendments/decline-manual-amendment). Nothing is charged. |
-| Cancel an unquoted request | [`POST /v1/order-items/{id}/manual-amendments/{amendmentId}/cancel`](/docs/api-reference/hotel-manual-amendments/cancel-manual-amendment). Any other status returns `400 / 21103`. |
-
-Read an amendment and its quoted amounts with `GET /v1/order-items/{id}/amendments` and
-`GET /v1/order-items/{id}/amendments/{amendmentId}`. The `attributes` object can hold `checkInDate` and
-`checkOutDate`, a `holder`, and `roomGuests` with a 1-based `roomIndex` and its `guests`. Anything you leave out keeps
-its booked value. The holder's `email` and `phone` are masked on reads: send one back as returned, or empty, to keep
-the booked one. Any other masked value is refused with `400 / 10001`.
-
-Manual amendments, like any amendment, need hotels to be enabled for your account. Approving a quote with a wallet
-balance that is too low returns `400 / 21107`: fund the wallet and approve again.
+A booking that needs manual review starts in `pendingReview`. When its quote is ready, the change reads
+`awaitingConfirmation`: confirm or decline it with that `quoteId`. Confirming collects any surcharge, from `walletId`
+when you send one.
 
 ## Hotel catalog files
 
 [`GET /v1/hotels/catalog/files`](/docs/api-reference/hotels/get-catalog-files) returns `generatedAt`, `hotelCount` and
 links to downloadable zips: `withoutImages` (the main image only) and `withImages` (every gallery image). It also
 returns a `replacements` file that maps replaced hotel ids to current ones. Each zip holds `hotels.jsonl`, one hotel per
-line, in the shape `GET /v1/hotels/properties/{id}` returns, without offers and prices. Price a catalog hotel with a
+line, in the shape `GET /v1/hotels/properties/{id}` returns, without offers and prices: the hotel's facts, such as
+`starRating`, `address` and `imageUrls`, are fields of the line itself. This is line format 3; no files are listed until
+the first build in this format. Price a catalog hotel with a
 `hotelIds` search. The files are rebuilt about twice a month and are empty until the first build. Download from the link
 directly, and keep your last import until new files are listed. Use the same `generatedAt` for the hotel file and the
 replacement map, and replace your previous map instead of appending to it.
@@ -671,7 +645,7 @@ catalog and test wallet funds; see [Environments](/docs/environments). Search is
 time, and availability does not run out.
 
 <Accordions multiple>
-<Accordion title="Destinations, stays and amendments" id="hotels-sandbox-catalog">
+<Accordion title="Destinations, stays and changes" id="hotels-sandbox-catalog">
 
 - **Destinations.** There are 103 synthetic hotels in 16 destinations. Search by `cityCode` or coordinates:
   `GYD` (Baku), `DXB` (Dubai), `AUH` (Abu Dhabi), `TYO` (Tokyo), `PAR` (Paris), `KUL` (Kuala Lumpur), `BKK` (Bangkok),
@@ -680,7 +654,7 @@ time, and availability does not run out.
   Sandbox.
 - **Stays.** Normal validation applies: 1 to 9 rooms and 1 to 30 nights. Every hotel has a standard room-only rate paid
   now, and a standard cancellation: free until check-in at 00:00 UTC, the full price from then.
-- **Amendments.** Amendments are not available in Sandbox. Cancel and book a new stay.
+- **Changes.** Booking changes are not available in Sandbox. Cancel and book a new stay.
 
 Baku walkthrough: search `GYD` with `guestNationality` `AZ`, `currency` `USD`, future dates and `rooms` of
 `[{"adults":2}]`. Find Sandbox Baku City Hotel and copy its `id`, then search again with
@@ -763,19 +737,18 @@ support.
 | `503 / 21003` | `HOTEL_RATE_CONTEXT_UNAVAILABLE` | Hotel offers are temporarily unavailable. Retry a search or quote later. After an order, check the existing order before retrying. |
 | `502 / 21007`, `504 / 21008`, `503 / 21009` | `HOTEL_REQUEST_FAILED`, `HOTEL_RESPONSE_TIMEOUT`, `HOTEL_TEMPORARILY_UNAVAILABLE` | The hotel request failed, timed out or is unavailable. Retry read-only calls later. For writes, check the order state before retrying. |
 | `503 / 10007` | none | The destination lookup is unavailable. Retry. |
-| `400 / 21004` | `HOTEL_BOOKING_UNAVAILABLE` | The item has no valid booking to cancel or amend. Reload the order. |
-| `400 / 21005` | `HOTEL_AMENDMENT_UNSUPPORTED` | This booking does not support the amendment mode you tried. |
-| `400 / 21102` | `HOTEL_AMENDMENT_TICKET_ALREADY_OPEN` | A manual amendment is already open for this booking. Use the existing one. |
-| `400 / 21103` | `HOTEL_AMENDMENT_INVALID_STATE` | The action is not allowed in the amendment's current state. Reload it first. |
-| `400 / 21107` | `HOTEL_AMENDMENT_INSUFFICIENT_BALANCE` | The wallet cannot cover the amendment. Fund it, then approve again. |
+| `400 / 21004` | `HOTEL_BOOKING_UNAVAILABLE` | The item has no valid booking to cancel or change. Reload the order. |
+| `400 / 21005` | `HOTEL_AMENDMENT_UNSUPPORTED` | This booking does not support the kind of change you tried. |
+| `400 / 21102` | `HOTEL_AMENDMENT_TICKET_ALREADY_OPEN` | A change is already open for this booking. Use the existing one. |
+| `400 / 21103` | `HOTEL_AMENDMENT_INVALID_STATE` | The operation is not allowed in the change's current state. Read the change first. |
+| `400 / 21107` | `HOTEL_AMENDMENT_INSUFFICIENT_BALANCE` | The wallet cannot cover the change. Fund it, then confirm again. |
 | `409 / 21111` | `HOTEL_AMENDMENT_ORDER_BUSY` | The booking is being processed. Try again shortly. |
-| `409 / 21112` | `HOTEL_AMENDMENT_CONCURRENT_CHANGE` | Another request updated the amendment. Reload and retry. |
+| `409 / 21112` | `HOTEL_AMENDMENT_CONCURRENT_CHANGE` | Another request updated the change. Read it and retry. |
 | `400 / 21113` | `HOTEL_AMENDMENT_INVALID_GUEST_COMPOSITION` | The requested rooms, guests, names or ages are invalid. |
 | `400 / 21114`, `400 / 21115` | `HOTEL_AMENDMENT_GUEST_COMPOSITION_CHANGE_UNSUPPORTED`, `HOTEL_AMENDMENT_CHANGE_UNSUPPORTED` | The room or guest change (21114), or the date or holder change (21115), is not supported for this booking. Check `amendmentComposition`. |
-| `400 / 21108`, `409 / 21109` | `HOTEL_AMENDMENT_SETTLEMENT_FAILED`, `HOTEL_AMENDMENT_SETTLEMENT_CONFLICT` | The settlement could not be completed. Do not retry automatically: reload the amendment and contact support. |
-| `409 / 18003` | `MANUAL_REVIEW`, `IN_PROGRESS` or `NOT_AVAILABLE` | An amendment cannot be quoted or confirmed now. `MANUAL_REVIEW` points to manual amendments. |
+| `400 / 21108`, `409 / 21109` | `HOTEL_AMENDMENT_SETTLEMENT_FAILED`, `HOTEL_AMENDMENT_SETTLEMENT_CONFLICT` | The settlement could not be completed. Do not retry automatically: read the change and contact support. |
+| `409 / 18003` | `MANUAL_REVIEW`, `IN_PROGRESS` or `NOT_AVAILABLE` | The change cannot be made now. Read `actions.change`. |
 | `409 / 18008` | `CANCELLATION_QUOTE_CHANGED` | The refund amount no longer matches the quote. Quote again, then confirm with the new `refundAmount`. |
-| `422 / 18004` | none | `update` is not supported for hotel bookings. Use changes or amendments. |
 
 </Accordion>
 </Accordions>

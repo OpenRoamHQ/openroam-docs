@@ -8,7 +8,7 @@ Send an `Idempotency-Key` on every route that buys, refunds or changes data. The
 ## Which routes need it
 
 - Placing an order: every product's `POST /v1/<product>/order` and the mixed `POST /v1/orders`.
-- After purchase: cancellation quote and confirm, item changes (`request` / `confirm` / `decline` / `cancel`), update, amendment quote and confirm, manual amendment create and approve (`/v1/order-items/{id}/...`).
+- After purchase: cancellation quote and confirm, and item changes (`request` / `confirm` / `decline` / `cancel`) under `/v1/order-items/{id}/`.
 - eSIM provisioning, wallet transfers, and resending a traveller email.
 
 Each route in the [API reference](/docs/api-reference) shows whether it takes the header.
@@ -66,11 +66,9 @@ A timeout or a `5xx` does not prove that nothing was bought. Repeat with the sam
 
 | Route | Repeat with the same key and body, once the first call completed |
 |---|---|
-| Cancellation confirm, change confirm, update, amendment confirm, manual amendment approve, eSIM provisioning, wallet transfer, email resend | `200` with the result of the first call, as it reads now. Nothing runs again: a resend sends no second email |
+| Cancellation confirm, eSIM provisioning, wallet transfer, email resend | `200` with the result of the first call, as it reads now. Nothing runs again: a resend sends no second email |
 | Cancellation quote | `200` with a fresh quote. The same key and body price the cancellation again |
-| Manual amendment create | `409 / 12000` `IDEMPOTENCY_KEY_ALREADY_USED`. Read the request it made with `GET /v1/order-items/{id}/amendments` |
-| Amendment quote | `409 / 12000` `IDEMPOTENCY_KEY_ALREADY_USED`. A quote is not kept, so a lost one cannot be read back: request a new quote with a new key |
-| Change request | After a timeout or `5xx`, resend the **same** key and body. Do not mint a new key until you know no change exists: list with [`GET /v1/order-items/{id}/changes`](/docs/api-reference/order-items/list-item-changes) or read [`GET /v1/order-items/{id}/changes/{changeId}`](/docs/api-reference/order-items/get-change) when you have the id. A completed key that cannot return the change is `409 / 12000`; recover from those routes before starting another request |
+| Change commands | `200` with the same change, as it reads now. After a timeout or `5xx`, resend the **same** key and body; do not mint a new key until you know no change exists ([list the item's changes](/docs/api-reference/order-items/list-item-changes)). Repeating an automatic confirmation can resume it. An expired automatic quote needs a new request and key |
 
 On every keyed route, a request still running is `409 / 12002` with `Retry-After`, and a changed body is `409 / 12001`.
 

@@ -27,10 +27,11 @@ order is a real booking for named passengers, charged to your wallet.
 
 ## The flow
 
-Search itineraries and fares, optionally read the seat map, quote with extras, then book before `details.expiresAt`.
+Search itineraries and fares, optionally read the seat map, quote with extras, then book before the quote item's `expiresAt`.
 
 | Step | Route |
 |---|---|
+| Find a city or airport (optional) | [`GET /v1/flights/places`](/docs/api-reference/flights/get-places) |
 | Search itineraries and fares | [`POST /v1/flights/search`](/docs/api-reference/flights/search) |
 | Read a fare's seat map (optional) | [`GET /v1/flights/offers/{publicId}/seat-map`](/docs/api-reference/flights/get-seat-map) |
 | Quote a fare | [`POST /v1/flights/quote`](/docs/api-reference/flights/quote) |
@@ -40,8 +41,10 @@ Differences from the other products:
 
 - **Search is a POST with a JSON body**, because trips and passengers do not fit a query string. It takes no query
   parameters.
-- **There is no browse list, one-item route or catalog.** An itinerary exists only in the search response that returned
-  it. There is also no airport or city lookup: send three-letter IATA airport or city codes.
+- **There is no one-item route or catalog.** An itinerary exists only in the search response that returned it. Search
+  takes three-letter IATA airport or city codes; find them by name with
+  [`GET /v1/flights/places?q=`](/docs/api-reference/flights/get-places), where each place has `iataCode`, `cityName`,
+  `cityIataCode`, `timezone` and, for a city, `airports`.
 - **Offers expire.** A fare's `publicId` (`flight_...`) is accepted until `details.expiresAt`. A fare that has already
   expired is not listed.
 - **Quote returns a new `publicId`** that keeps the quoted price. A quote charges nothing.
@@ -119,7 +122,8 @@ path, for example `$.filters.minPrice`.
 ### Response
 
 An item is one itinerary: the same flights sold by the same airline. The fares bookable on it are its `offers`,
-cheapest first. Items are ordered by their cheapest fare.
+cheapest first. Items are ordered by their cheapest fare. The itinerary's facts (`owner`, `slices`, the totals and the
+carrier lists) are fields of the item itself; each offer keeps its own facts under `details`.
 
 ```json
 {
@@ -158,22 +162,20 @@ cheapest first. Items are ordered by their cheapest fare.
           }
         }
       ],
-      "details": {
-        "owner": { "iataCode": "EX", "name": "Example Air", "logoUrl": "https://cdn.example.com/airlines/EX.png" },
-        "slices": [
-          {
-            "origin": { "iataCode": "LHR", "name": "Heathrow", "city": "London", "countryCode": "GB", "timezone": "Europe/London" },
-            "destination": { "iataCode": "JFK", "name": "Kennedy International", "city": "New York", "countryCode": "US", "timezone": "America/New_York" },
-            "departureAt": "2027-03-12T08:30:00Z", "departureLocalTime": "2027-03-12T08:30:00",
-            "arrivalAt": "2027-03-12T16:20:00Z", "arrivalLocalTime": "2027-03-12T12:20:00",
-            "durationMinutes": 470, "stops": 0,
-            "segments": [ { "marketingFlightNumber": "117", "isCodeshare": false, "...": "..." } ]
-          }
-        ],
-        "totalDurationMinutes": 905,
-        "totalStops": 0,
-        "totalEmissionsKg": 612
-      }
+      "owner": { "iataCode": "EX", "name": "Example Air", "logoUrl": "https://cdn.example.com/airlines/EX.png" },
+      "slices": [
+        {
+          "origin": { "iataCode": "LHR", "name": "Heathrow", "city": "London", "countryCode": "GB", "timezone": "Europe/London" },
+          "destination": { "iataCode": "JFK", "name": "Kennedy International", "city": "New York", "countryCode": "US", "timezone": "America/New_York" },
+          "departureAt": "2027-03-12T08:30:00Z", "departureLocalTime": "2027-03-12T08:30:00",
+          "arrivalAt": "2027-03-12T16:20:00Z", "arrivalLocalTime": "2027-03-12T12:20:00",
+          "durationMinutes": 470, "stops": 0,
+          "segments": [ { "marketingFlightNumber": "117", "isCodeshare": false, "...": "..." } ]
+        }
+      ],
+      "totalDurationMinutes": 905,
+      "totalStops": 0,
+      "totalEmissionsKg": 612
     }
   ],
   "pagination": { "currentCount": 10, "totalCount": 37, "skip": 0, "limit": 10, "hasMore": true, "page": 1, "totalPages": 4 }
@@ -269,7 +271,7 @@ Positions (`passengerIndex`, `sliceIndex`, `segmentIndex`) are 1-based.
 | `passengers[].phoneNumber` | yes | International format with a leading `+`, for example `+442080160509`. |
 | `passengers[].identityDocuments` | when the fare's `identityDocumentsRequired` is `true` | At most one document. When required, every passenger needs a passport. Otherwise a document is optional and of a type in `supportedDocumentTypes`. Each has `type`, `uniqueIdentifier` (the number as printed), `issuingCountryCode` (ISO 3166-1 alpha-2) and `expiresOn`. |
 | `passengers[].selectedSeats` | no | Seats from the seat map, at most one per segment: `sliceIndex`, `segmentIndex` and `seatDesignator` (for example `14B`). |
-| `selectedServices` | no | Paid extras from the quote item's `details.availableServices`, such as bags. Send the service `id` (or `type` of `baggage` or `meal` with positions), and optionally `passengerIndex`, `sliceIndex`, `segmentIndex` and `quantity` (default 1, at most the service's `maxQuantity`). |
+| `selectedServices` | no | Paid extras from the quote item's `availableServices`, such as bags. Send the service `id` (or `type` of `baggage` or `meal` with positions), and optionally `passengerIndex`, `sliceIndex`, `segmentIndex` and `quantity` (default 1, at most the service's `maxQuantity`). |
 | `maxPrice` | no | The price cap. See below. |
 
 Flights have no monetary value, so `inputs.value` is not accepted. An invalid input gives `400 / 10001` at its path
@@ -297,23 +299,21 @@ under `items[i].inputs`, for example `items[0].inputs.passengers[0].email`. Pass
           { "code": "YQ", "codeSystem": "iata", "name": "Carrier charge", "kind": "carrierCharge", "payableAt": "prepaid", "per": null, "jurisdiction": null, "amount": { "amount": 120.00, "currency": "USD" }, "approxAmount": null }
         ]
       },
-      "details": {
-        "expiresAt": "2027-02-01T10:30:00Z",
-        "quotedAt": "2027-02-01T10:05:12Z",
-        "hasSeatMaps": true,
-        "terms": { "payment": { "...": "..." }, "cancellation": { "...": "..." }, "changes": { "...": "..." } },
-        "includedBaggage": [ { "type": "carryOn", "quantity": 1, "weightKg": null, "description": null } ],
-        "availableServices": [
-          {
-            "id": "flight_service1234567890abcdefg", "type": "baggage", "price": { "amount": 30.00, "currency": "USD" },
-            "passengerIndexes": [1], "segments": [ { "sliceIndex": 1, "segmentIndex": 1 } ], "maxQuantity": 2,
-            "baggage": { "type": "checked", "maximumWeightKg": 23 }
-          }
-        ],
-        "fareOptions": [
-          { "publicId": "flight_example3234567890abcdefgh", "name": "Economy Standard", "price": { "amount": 1290.00, "currency": "USD" }, "taxes": { "treatment": "included", "amount": { "amount": 204.20, "currency": "USD" }, "lines": [ { "...": "..." } ] }, "details": { "...": "the fare's details, as in search" } }
-        ]
-      }
+      "expiresAt": "2027-02-01T10:30:00Z",
+      "quotedAt": "2027-02-01T10:05:12Z",
+      "hasSeatMaps": true,
+      "terms": { "payment": { "...": "..." }, "cancellation": { "...": "..." }, "changes": { "...": "..." } },
+      "includedBaggage": [ { "type": "carryOn", "quantity": 1, "weightKg": null, "description": null } ],
+      "availableServices": [
+        {
+          "id": "flight_service1234567890abcdefg", "type": "baggage", "price": { "amount": 30.00, "currency": "USD" },
+          "passengerIndexes": [1], "segments": [ { "sliceIndex": 1, "segmentIndex": 1 } ], "maxQuantity": 2,
+          "baggage": { "type": "checked", "maximumWeightKg": 23 }
+        }
+      ],
+      "fareOptions": [
+        { "publicId": "flight_example3234567890abcdefgh", "name": "Economy Standard", "price": { "amount": 1290.00, "currency": "USD" }, "taxes": { "treatment": "included", "amount": { "amount": 204.20, "currency": "USD" }, "lines": [ { "...": "..." } ] }, "details": { "...": "the fare's details, as in search" } }
+      ]
     }
   ],
   "total": { "amount": 1214.20, "currency": "USD" }
@@ -325,7 +325,7 @@ under `items[i].inputs`, for example `items[0].inputs.passengers[0].email`. Pass
 - `taxes` are the fare's taxes, with the airline's tax lines by IATA code when it gives them. `amount` is null here
   because `price` includes a paid extra, which states no tax of its own, so the whole tax of `price` is not known. Each
   fare option's `taxes` are its fare's alone, with their `amount`. See [Taxes](/docs/taxes#flights).
-- The new `publicId` keeps the fare's price as the cap of an order without `maxPrice`. Order it before `details.expiresAt`.
+- The new `publicId` keeps the fare's price as the cap of an order without `maxPrice`. Order it before the item's `expiresAt`.
 - `terms` are the terms you are buying, on the item's price.
 - `hasSeatMaps` says whether the fare offers seats to choose.
 - `availableServices` lists paid extras. A service `id` expires with the item's `publicId`.
@@ -439,7 +439,7 @@ Follow the booking with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-b
 fare each time, so seats can change between calls. Use a fare's `publicId` from search or quote. The response is
 `{ isSupported, segments, warnings }`.
 
-- A segment is known by its 1-based `sliceIndex` and `segmentIndex` in the itinerary's `details.slices[].segments[]`.
+- A segment is known by its 1-based `sliceIndex` and `segmentIndex` in the itinerary's `slices[].segments[]`.
   A segment the airline has no seat map for is left out.
 - Each seat lists the passengers who can take it in `availableFor`, as `{ passengerIndex, price }`. Prices are in your API
   key's currency.
@@ -448,8 +448,8 @@ fare each time, so seats can change between calls. Use a fare's `publicId` from 
 
 ## Booking terms
 
-Every fare, quote item and purchased booking states its terms in `details.terms`, with the same shape as hotels:
-`{ payment, cancellation, changes }`. Money is in the response currency and includes OpenRoam's fees.
+A fare and a purchased booking state their terms in `details.terms`, and a quote item in `terms`, with the same shape
+as hotels: `{ payment, cancellation, changes }`. Money is in the response currency and includes OpenRoam's fees.
 
 - **Payment.** A flight is always `payNow`: `dueNow` is the price, and `dueLater` is null.
 - **Cancellation.** `cancellation.type` comes from the fare's refund rule before departure: `fullyRefundable` (a full refund
@@ -550,19 +550,18 @@ Read it with [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by
 | `ticketDocuments` | The ticket documents issued, each `{ type, uniqueIdentifier }`. `type` is `electronicTicket`, `electronicMiscellaneousDocumentAssociated`, `electronicMiscellaneousDocumentStandalone` or `other`, and `uniqueIdentifier` is the document number, for example the e-ticket number. |
 | `booking` | What is booked now: `slices`, `cabinClass`, `passengers`, `terms`, `includedBaggage`, `selectedServices`, `totalDurationMinutes` and `totalStops`. |
 
-`booking` reads as the purchased product until a committed amendment changes it; then it has the flights, passengers and
+`booking` reads as the purchased product until an applied change alters it; then it has the flights, passengers and
 extras booked now. Show "your trip" from `booking`, and what was paid for from `purchasedProduct`. The booking record
 keeps no identity documents, so each passenger in `booking` has an empty `identityDocuments`. Changes the airline makes to
 the schedule by itself are not processed yet.
 
-The `order.fulfillment.updated` webhook is sent when the item's fulfillment changes. A priced amendment sends no
+The `order.fulfillment.updated` webhook is sent when the item's fulfillment changes. A booking change sends no
 fulfillment webhook; item changes send [`order-item.change.status`](/docs/api-reference/webhooks/order-item-change-status).
 Read the order to see the changed `booking`.
 
 ## After purchase
 
-These calls are shared by every product; see [Orders](/docs/orders). Prefer `actions.change` and the changes routes when
-they are available.
+These calls are shared by every product; see [Orders](/docs/orders).
 
 - **Cancel.** [`POST /v1/order-items/{id}/cancellation`](/docs/api-reference/order-items/cancellation) quotes and
   confirms. Both operations need the `manage` permission and an `Idempotency-Key`; a quote and its confirm have
@@ -580,9 +579,7 @@ they are available.
   paid yet, both calls answer `400 / 10001` and nothing is cancelled.
 - **Airline unavailable.** When the airline cannot answer while pricing a cancellation (an error, a timeout or a rate
   limit), the quote, and confirm before any refund exists, answer `503 / 10007`. Nothing is cancelled: retry later.
-- **Whole trip.** [`GET /v1/orders/{id}/cancellation-preview`](/docs/api-reference/orders/get-cancellation-preview)
-  previews every item of an order in one call. A flight that cannot be cancelled is listed as `notCancellable` with the
-  reason `notAllowed`. If the airline cannot answer, the whole call fails with `503 / 10007`.
+- **Whole trip.** To cancel every item of an order, quote and confirm each one.
 - **Change.** [`POST /v1/order-items/{id}/changes`](/docs/api-reference/order-items/change) with
   `{ "operation": "request", "inputs": { "requestedSlices": [ { "origin", "destination", "departureDate" } ], "cabinClass": "economy" } }`.
   An immediate change returns `applied`. A priced change returns `awaitingConfirmation` with a quote (confirm or
@@ -590,12 +587,6 @@ they are available.
   item's terms have one, is already included in each option's amounts. Progress is sent by
   [`order-item.change.status`](/docs/api-reference/webhooks/order-item-change-status). A committed change shows in
   `fulfillment.result.details.booking`.
-- **Amendments.** The older priced flow is
-  [`POST /v1/order-items/{id}/amendments/quote`](/docs/api-reference/order-items/quote-amendment) and then
-  [`POST /v1/order-items/{id}/amendments/confirm`](/docs/api-reference/order-items/confirm-amendment), the same two-step
-  flow as hotels. Prefer the changes routes when `actions.change` is available. List amendments with
-  [`GET /v1/order-items/{id}/amendments`](/docs/api-reference/order-items/get-amendments).
-- **Update.** `POST /v1/order-items/{id}/update` is not supported for flights (`422 / 18004`). Use changes or amendments.
 
 ## Testing in Sandbox
 
@@ -634,8 +625,7 @@ Shared error handling is in [Errors](/docs/errors). Flight specific cases:
 |---|---|---|---|
 | `503 / 10007` | none | none | The airline cannot answer a cancellation quote or confirm. Retry later. |
 | `409 / 18008` | `CANCELLATION_QUOTE_CHANGED` | none | The refund amount no longer matches the quote. Quote again, then confirm with the new `refundAmount`. |
-| `409 / 18003` | `IN_PROGRESS` or `NOT_AVAILABLE` | `id` | An amendment cannot be quoted or confirmed now. |
-| `422 / 18004` | none | none | `update` is not supported for flights. |
+| `409 / 18003` | `IN_PROGRESS` or `NOT_AVAILABLE` | `id` | A change cannot be made now. Read `actions.change`. |
 
 </Accordion>
 </Accordions>

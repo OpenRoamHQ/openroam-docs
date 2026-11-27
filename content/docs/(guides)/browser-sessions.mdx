@@ -3,7 +3,7 @@ title: Browser sessions
 description: Mint a short-lived token on your server so a page on your site can browse and quote at traveller prices, without your API key in the browser.
 ---
 
-Use this guide to let a page on your own website search the catalogue and quote prices for one of your hosted sites. Your server mints a short-lived token with your API key and returns it to the page. The page calls the Partner API with `Authorization: Bearer` and sees **traveller prices** for that site only—it never sees your key or what OpenRoam charges you. To complete a purchase, send the traveller to a [checkout link](/docs/checkout-links) on the site's address (`siteUrl`).
+Let a page on your own website search the catalog and quote prices for one of your hosted sites. Your server mints a short-lived token with your API key and returns it to the page. The page calls the Partner API with `Authorization: Bearer` and sees **traveller prices** for that site only. It never sees your key or what OpenRoam charges you. To complete a purchase, send the traveller to a [checkout link](/docs/checkout-links) on the site's address (`siteUrl`).
 
 <Callout title="Pre-release">
 Browser sessions are new and rolling out on Sandbox. They are not on Production (Live) yet. See [Environments](/docs/environments).
@@ -72,18 +72,18 @@ curl -X POST https://api.sandbox.openroam.com/v1/browser-sessions \
 ```
 
 ```ts tab="TypeScript"
-const response = await fetch('https://api.sandbox.openroam.com/v1/browser-sessions', {
-  method: 'POST',
-  headers: {
-    'X-Partner-Key': process.env.OPENROAM_API_KEY!,
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify({
-    siteId: '01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90',
-    origin: 'https://shop.acme-travel.com',
-    productTypes: ['esim', 'airtime'],
-    ttlSeconds: 900,
-  }),
+import { OpenRoam } from '@openroam/sdk';
+
+const openroam = new OpenRoam({
+  apiKey: process.env.OPENROAM_API_KEY,
+  environment: 'sandbox',
+});
+
+const session = await openroam.browserSessions.create({
+  siteId: '01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90',
+  origin: 'https://shop.acme-travel.com',
+  productTypes: ['esim', 'airtime'],
+  ttlSeconds: 900,
 });
 ```
 
@@ -116,32 +116,33 @@ A minimal mint route with Node.js and Express. Server-side `fetch` sends no `Ori
 
 ```ts
 import express from 'express';
+import { OpenRoam } from '@openroam/sdk';
 
 const app = express();
+const openroam = new OpenRoam({
+  apiKey: process.env.OPENROAM_API_KEY,
+  environment: 'sandbox',
+});
 
 // Put your own sign-in, bot check or visitor limit in front of this route.
 app.post('/api/openroam-session', async (_req, res) => {
-  const response = await fetch('https://api.sandbox.openroam.com/v1/browser-sessions', {
-    method: 'POST',
-    headers: {
-      'X-Partner-Key': process.env.OPENROAM_API_KEY!,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      siteId: process.env.OPENROAM_SITE_ID,
+  try {
+    const { token, expiresAt, siteUrl } = await openroam.browserSessions.create({
+      siteId: process.env.OPENROAM_SITE_ID!,
       origin: 'https://shop.acme-travel.com',
       productTypes: ['esim'],
-    }),
-  });
-  if (!response.ok) return res.sendStatus(502);
-
-  // Pass the token on, never the key.
-  const { token, expiresAt, siteUrl } = await response.json();
-  res.set('Cache-Control', 'no-store').json({ token, expiresAt, siteUrl });
+    });
+    // Pass the token on, never the key.
+    res.set('Cache-Control', 'no-store').json({ token, expiresAt, siteUrl });
+  } catch {
+    res.sendStatus(502);
+  }
 });
 ```
 
 ## Use the token in the page
+
+The page sends `Authorization: Bearer`. Do not use `@openroam/sdk` in the browser: it sends your API key.
 
 ```ts
 // `session` is what your mint route returned: { token, expiresAt, siteUrl }.

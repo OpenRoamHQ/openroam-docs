@@ -3,7 +3,7 @@ title: Quickstart
 description: Search, quote and order an eSIM in Sandbox, then follow its delivery.
 ---
 
-This tutorial is your first end-to-end purchase: search for an eSIM in Sandbox, quote it, order it, and read delivery status. Other products follow the same steps; only search parameters and inputs change.
+Search, quote and order an eSIM in Sandbox, then read delivery. Other products follow the same steps; only search parameters and inputs change.
 
 Before you start: a Sandbox API key with the `manage` permission (see [Authentication](/docs/authentication)) and a funded Sandbox wallet.
 
@@ -13,8 +13,12 @@ export OPENROAM_URL="https://api.sandbox.openroam.com"
 ```
 
 ```ts tab="TypeScript"
-const OPENROAM_API_KEY = process.env.OPENROAM_API_KEY!;
-const OPENROAM_URL = 'https://api.sandbox.openroam.com';
+import { OpenRoam } from '@openroam/sdk';
+
+const openroam = new OpenRoam({
+  apiKey: process.env.OPENROAM_API_KEY,
+  environment: 'sandbox',
+});
 ```
 
 <Steps>
@@ -29,9 +33,7 @@ curl "$OPENROAM_URL/v1/account/services" -H "X-Partner-Key: $OPENROAM_API_KEY"
 ```
 
 ```ts tab="TypeScript"
-const services = await fetch(`${OPENROAM_URL}/v1/account/services`, {
-  headers: { 'X-Partner-Key': OPENROAM_API_KEY },
-});
+const services = await openroam.account.listServices();
 ```
 
 </Step>
@@ -47,10 +49,11 @@ curl "$OPENROAM_URL/v1/esims/search?countryCode=FR&currency=USD&limit=5" \
 ```
 
 ```ts tab="TypeScript"
-const search = await fetch(
-  `${OPENROAM_URL}/v1/esims/search?countryCode=FR&currency=USD&limit=5`,
-  { headers: { 'X-Partner-Key': OPENROAM_API_KEY } },
-);
+const search = await openroam.esims.search({
+  countryCode: 'FR',
+  currency: 'USD',
+  limit: 5,
+});
 ```
 
 ```json
@@ -102,16 +105,9 @@ curl -X POST "$OPENROAM_URL/v1/esims/quote" \
 ```
 
 ```ts tab="TypeScript"
-const quote = await fetch(`${OPENROAM_URL}/v1/esims/quote`, {
-  method: 'POST',
-  headers: {
-    'X-Partner-Key': OPENROAM_API_KEY,
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify({
-    currency: 'USD',
-    items: [{ publicId: 'esim_...', quantity: 1, inputs: {} }],
-  }),
+const quote = await openroam.esims.quote({
+  currency: 'USD',
+  items: [{ publicId: 'esim_...', quantity: 1, inputs: {} }],
 });
 ```
 
@@ -159,14 +155,8 @@ curl -X POST "$OPENROAM_URL/v1/esims/order" \
 ```ts tab="TypeScript"
 const idempotencyKey = crypto.randomUUID();
 
-const order = await fetch(`${OPENROAM_URL}/v1/esims/order`, {
-  method: 'POST',
-  headers: {
-    'X-Partner-Key': OPENROAM_API_KEY,
-    'Idempotency-Key': idempotencyKey,
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify({
+const order = await openroam.esims.order(
+  {
     currency: 'USD',
     referenceId: 'my-order-42',
     items: [
@@ -176,8 +166,9 @@ const order = await fetch(`${OPENROAM_URL}/v1/esims/order`, {
         inputs: { maxPrice: { amount: 9.5, currency: 'USD' } },
       },
     ],
-  }),
-});
+  },
+  { idempotencyKey },
+);
 ```
 
 The response is the order. OpenRoam charged your wallet and is delivering the item:
@@ -223,10 +214,7 @@ curl "$OPENROAM_URL/v1/orders/04b817c4-05d4-4e06-954b-e2470a87b620" \
 ```
 
 ```ts tab="TypeScript"
-const orderRead = await fetch(
-  `${OPENROAM_URL}/v1/orders/04b817c4-05d4-4e06-954b-e2470a87b620`,
-  { headers: { 'X-Partner-Key': OPENROAM_API_KEY } },
-);
+const orderRead = await openroam.orders.get('04b817c4-05d4-4e06-954b-e2470a87b620');
 ```
 
 </Step>

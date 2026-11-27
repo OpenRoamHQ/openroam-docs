@@ -1,4 +1,5 @@
 import type { OpenAPIPageData } from 'fumadocs-openapi/server';
+import { matchSdkOperation, sdkCallLabel } from './sdk-operations';
 
 /**
  * The Markdown of an API reference page, for llms.txt, llms-full.txt and the page's `.md` copy.
@@ -68,21 +69,40 @@ export function renderOperationMarkdown(url: string, data: OpenAPIPageData): str
       title: `\`${item.method.toUpperCase()} ${item.path}\``,
       pathItem: resolve(document, paths[item.path]),
       method: item.method,
+      path: item.path,
+      webhook: false,
     })),
     ...(props.webhooks ?? []).map((item) => ({
       title: `Webhook \`${item.name}\`: OpenRoam sends a \`${item.method.toUpperCase()}\` to your endpoint.`,
       pathItem: resolve(document, webhooks[item.name]),
       method: item.method,
+      path: item.name,
+      webhook: true,
     })),
   ];
   const lines: string[] = [`# ${data.title} (${url})`, ''];
 
-  for (const { title, pathItem, method } of entries) {
+  for (const { title, pathItem, method, path, webhook } of entries) {
     const operation = resolve(document, pathItem?.[method]);
     if (!pathItem || !operation) continue;
 
     lines.push(title, '');
     if (typeof operation.description === 'string') lines.push(operation.description.trim(), '');
+
+    if (webhook) {
+      lines.push(
+        'TypeScript SDK: verify the delivery with `verifyWebhook` from `@openroam/sdk`.',
+        '',
+      );
+    } else {
+      const sdk = matchSdkOperation(method, path);
+      if (sdk) {
+        lines.push(
+          `TypeScript SDK: \`${sdkCallLabel(sdk.operation)}\` from \`@openroam/sdk\`.`,
+          '',
+        );
+      }
+    }
 
     const parameters = [
       ...(Array.isArray(pathItem.parameters) ? pathItem.parameters : []),

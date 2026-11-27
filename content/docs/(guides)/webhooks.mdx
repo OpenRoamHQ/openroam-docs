@@ -3,7 +3,7 @@ title: Webhooks
 description: Receive signed events when orders are delivered, refunded or changed, and when eSIMs update.
 ---
 
-Register an HTTPS endpoint in the partner dashboard to receive signed JSON events when orders, refunds, item changes, eSIMs or wallet balances update. Sandbox and Production (Live) each have separate webhooks and signing secrets. When you create a webhook you choose its events; for `order.fulfillment.updated` you can also filter by order origin (`api`, `dashboard`, or both).
+Register an HTTPS endpoint in the partner dashboard to receive signed JSON events when orders, refunds, item changes, eSIMs or wallet balances update. Sandbox and Production (Live) each have their own webhooks and signing secrets. When you create a webhook you choose its events. For `order.fulfillment.updated` you can also filter by order origin (`api`, `dashboard`, or both).
 
 ## Events
 
@@ -65,7 +65,33 @@ OpenRoam signs the string `timestamp.eventId.rawBody` with your webhook's signin
 signature = hex(HMAC_SHA256(signingSecret, `${timestamp}.${eventId}.${rawBody}`))
 ```
 
-`rawBody` is the request body exactly as received, before any JSON parsing. A minimal Node.js receiver with Express:
+`rawBody` is the request body exactly as received, before any JSON parsing. Prefer `verifyWebhook` from `@openroam/sdk`. A minimal Express receiver:
+
+```ts tab="TypeScript"
+import { verifyWebhook } from '@openroam/sdk';
+import express from 'express';
+
+const app = express();
+const secret = process.env.OPENROAM_WEBHOOK_SECRET!;
+
+app.post('/webhooks/openroam', express.raw({ type: '*/*' }), async (req, res) => {
+  try {
+    await verifyWebhook({
+      secret,
+      timestamp: req.header('X-OpenRoam-Timestamp') ?? '',
+      eventId: req.header('X-OpenRoam-Event-Id') ?? '',
+      signature: req.header('X-OpenRoam-Signature') ?? '',
+      rawBody: req.body,
+    });
+  } catch {
+    return res.sendStatus(401);
+  }
+
+  const event = JSON.parse(req.body.toString('utf8'));
+  // Store the event, deduplicated by event.eventId, then process it in the background.
+  res.sendStatus(200);
+});
+```
 
 ```ts tab="Node.js"
 import crypto from 'node:crypto';

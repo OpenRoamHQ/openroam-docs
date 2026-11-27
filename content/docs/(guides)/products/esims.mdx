@@ -165,10 +165,13 @@ curl -X POST https://api.sandbox.openroam.com/v1/esims/order \
 ```
 
 ```ts tab="TypeScript"
-const headers = {
-  'X-Partner-Key': process.env.OPENROAM_API_KEY!,
-  'Content-Type': 'application/json',
-};
+import { OpenRoam } from '@openroam/sdk';
+
+const openroam = new OpenRoam({
+  apiKey: process.env.OPENROAM_API_KEY,
+  environment: 'sandbox',
+});
+
 const requestBody = {
   currency: 'USD',
   referenceId: 'partner-order-42',
@@ -183,19 +186,9 @@ const requestBody = {
     },
   ],
 };
-const body = JSON.stringify(requestBody);
 
-await fetch('https://api.sandbox.openroam.com/v1/esims/quote', {
-  method: 'POST',
-  headers,
-  body,
-});
-
-await fetch('https://api.sandbox.openroam.com/v1/esims/order', {
-  method: 'POST',
-  headers: { ...headers, 'Idempotency-Key': crypto.randomUUID() },
-  body,
-});
+await openroam.esims.quote(requestBody);
+await openroam.esims.order(requestBody, { idempotencyKey: crypto.randomUUID() });
 ```
 
 The quote response:
@@ -441,7 +434,7 @@ Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, pricing
 <Accordions multiple>
 <Accordion title="Scenarios" id="esim-sandbox-scenarios">
 
-`POST /v1/esims/order` and the shared `POST /v1/orders` accept the `OpenRoam-Sandbox-Scenario` header:
+`POST /v1/esims/order` and the shared `POST /v1/orders` accept the `OpenRoam-Sandbox-Scenario` header. The TypeScript client does not send it; use curl to choose an outcome.
 
 | Value | Result |
 |---|---|
@@ -461,31 +454,30 @@ curl -X POST https://api.sandbox.openroam.com/v1/esims/order \
 ```
 
 ```ts tab="TypeScript"
-const requestBody = {
-  currency: 'USD',
-  referenceId: 'partner-order-42',
-  items: [
-    {
-      publicId: 'esim_k7m2q4t6v3x5z2b4d6f3h5jn2p',
-      quantity: 1,
-      inputs: {
-        isInstant: true,
-        maxPrice: { amount: 25, currency: 'USD' },
-      },
-    },
-  ],
-};
+import { OpenRoam } from '@openroam/sdk';
 
-await fetch('https://api.sandbox.openroam.com/v1/esims/order', {
-  method: 'POST',
-  headers: {
-    'X-Partner-Key': process.env.OPENROAM_API_KEY!,
-    'Idempotency-Key': crypto.randomUUID(),
-    'OpenRoam-Sandbox-Scenario': 'fulfillment.late_success',
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify(requestBody),
+const openroam = new OpenRoam({
+  apiKey: process.env.OPENROAM_API_KEY,
+  environment: 'sandbox',
 });
+
+await openroam.esims.order(
+  {
+    currency: 'USD',
+    referenceId: 'partner-order-42',
+    items: [
+      {
+        publicId: 'esim_k7m2q4t6v3x5z2b4d6f3h5jn2p',
+        quantity: 1,
+        inputs: {
+          isInstant: true,
+          maxPrice: { amount: 25, currency: 'USD' },
+        },
+      },
+    ],
+  },
+  { idempotencyKey: crypto.randomUUID() },
+);
 ```
 
 - The scenario is saved with the order and takes part in idempotency. The same key and body replay the order. The same key with a different scenario returns `409`.

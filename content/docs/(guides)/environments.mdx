@@ -14,16 +14,18 @@ An API key only works on the environment that issued it. Moving from Sandbox to 
 
 ## Sandbox
 
-Sandbox behaves like Production (Live): authentication, validation, pricing, idempotency, orders, refunds and webhooks follow the same contract. The differences:
+Sandbox follows the same contract as Production (Live): authentication, validation, pricing, idempotency, orders, refunds and webhooks. The differences:
 
 - **Test money.** Your Sandbox wallet holds test funds. Dashboard top-ups and card payments run in test mode; no real card is charged.
-- **Fixture catalog.** Products come from a fixed Sandbox catalog, and fulfillment uses local fixtures instead of real deliveries.
+- **Fixture catalog.** Products come from a fixed Sandbox catalog. Fulfillment uses local fixtures instead of real deliveries.
 - **Products.** Sandbox supports eSIMs, airtime, gift cards, utility and hotels. Flights are not available in Sandbox yet.
 - **Chosen outcomes.** You can choose how an order's fulfillment ends with the `OpenRoam-Sandbox-Scenario` header.
 
 ### Choose a fulfillment outcome
 
 <include cwd>content/includes/sandbox-scenarios.mdx</include>
+
+The TypeScript client does not send `OpenRoam-Sandbox-Scenario`. Use curl (or your own HTTP client) for that header.
 
 ```bash tab="curl"
 curl -X POST https://api.sandbox.openroam.com/v1/esims/order \
@@ -35,18 +37,16 @@ curl -X POST https://api.sandbox.openroam.com/v1/esims/order \
 ```
 
 ```ts tab="TypeScript"
-const order = await fetch('https://api.sandbox.openroam.com/v1/esims/order', {
-  method: 'POST',
-  headers: {
-    'X-Partner-Key': process.env.OPENROAM_API_KEY!,
-    'Idempotency-Key': crypto.randomUUID(),
-    'OpenRoam-Sandbox-Scenario': 'fulfillment.rejected',
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify({
-    currency: 'USD',
-    items: [{ publicId: 'esim_...', quantity: 1 }],
-  }),
+import { OpenRoam } from '@openroam/sdk';
+
+const openroam = new OpenRoam({
+  apiKey: process.env.OPENROAM_API_KEY,
+  environment: 'sandbox',
+});
+
+const order = await openroam.esims.order({
+  currency: 'USD',
+  items: [{ publicId: 'esim_...', quantity: 1 }],
 });
 ```
 

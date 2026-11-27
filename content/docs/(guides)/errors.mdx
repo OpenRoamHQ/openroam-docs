@@ -3,7 +3,7 @@ title: Errors
 description: The error body, the shared error codes and how to handle each one.
 ---
 
-When a Partner API request fails, the JSON body always has the same fields. Branch on `code`, not on `message`. HTTP status and `code` are separate—a missing key is HTTP `401` with `code` `10002`.
+When a Partner API request fails, the JSON body always has the same fields. Branch on `code`, not on `message`. HTTP status and `code` are separate. A missing key is HTTP `401` with `code` `10002`.
 
 ```json
 {

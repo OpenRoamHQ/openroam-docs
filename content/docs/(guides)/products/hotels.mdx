@@ -7,14 +7,9 @@ Book prepaid hotel stays: search by place or hotel id, quote a rate before its `
 
 ## What you can sell
 
-Hotel stays, booked and paid in advance. You search a place (or a list of hotels) for dates, rooms and a guest market,
-pick a rate, quote it, and book it in the name of a lead guest. Every price you see is for the whole stay: all rooms
-and all nights.
+Hotel stays, booked and paid in advance. Search a place (or a list of hotels) for dates, rooms and a guest market, pick a rate, quote it, and book it in the name of a lead guest. Every price is for the whole stay: all rooms and all nights.
 
-This page covers what is specific to hotels. Authentication, environments, idempotency, errors, webhooks and the
-order envelope are shared by every product:
-[Quickstart](/docs/quickstart), [Authentication](/docs/authentication), [Environments](/docs/environments),
-[Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
+This page covers hotel routes and fields. Authentication, environments, idempotency, errors, webhooks and the order envelope are shared by every product: [Quickstart](/docs/quickstart), [Authentication](/docs/authentication), [Environments](/docs/environments), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
 
 ## The flow
 
@@ -68,22 +63,22 @@ curl -X POST https://api.sandbox.openroam.com/v1/hotels/search \
 ```
 
 ```ts tab="TypeScript"
-const search = await fetch('https://api.sandbox.openroam.com/v1/hotels/search', {
-  method: 'POST',
-  headers: {
-    'X-Partner-Key': process.env.OPENROAM_API_KEY!,
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify({
-    searchCriteria: { location: { cityCode: 'DXB' } },
-    checkIn: '2027-03-10',
-    checkOut: '2027-03-13',
-    rooms: [{ adults: 2, children: 1, childrenAges: [7] }],
-    guestNationality: 'GB',
-    currency: 'USD',
-    filters: { minStarRating: 4, boardTypes: ['breakfast'], maxPrice: 900 },
-    limit: 20,
-  }),
+import { OpenRoam } from '@openroam/sdk';
+
+const openroam = new OpenRoam({
+  apiKey: process.env.OPENROAM_API_KEY,
+  environment: 'sandbox',
+});
+
+const search = await openroam.hotels.search({
+  searchCriteria: { location: { cityCode: 'DXB' } },
+  checkIn: '2027-03-10',
+  checkOut: '2027-03-13',
+  rooms: [{ adults: 2, children: 1, childrenAges: [7] }],
+  guestNationality: 'GB',
+  currency: 'USD',
+  filters: { minStarRating: 4, boardTypes: ['breakfast'], maxPrice: 900 },
+  limit: 20,
 });
 ```
 
@@ -370,47 +365,47 @@ curl -X POST https://api.sandbox.openroam.com/v1/hotels/order \
 ```
 
 ```ts tab="TypeScript"
-const requestBody = {
-  currency: 'USD',
-  referenceId: 'partner-booking-42',
-  items: [
-    {
-      publicId: 'rate_example1234567890abcdefgh',
-      quantity: 1,
-      inputs: {
-        holder: {
-          title: 'Ms',
-          firstName: 'Ana',
-          lastName: 'Garcia',
-          email: 'ana@example.com',
-          phone: '+34600123456',
-        },
-        roomGuests: [
-          {
-            roomIndex: 1,
-            guests: [
-              { title: 'Ms', firstName: 'Ana', lastName: 'Garcia', age: 34 },
-              { title: 'Mr', firstName: 'Luis', lastName: 'Garcia', age: 36 },
-              { title: 'Miss', firstName: 'Sofia', lastName: 'Garcia', age: 7 },
-            ],
-          },
-        ],
-        specialRequests: 'Late arrival',
-        maxPrice: { amount: 650.0, currency: 'USD' },
-      },
-    },
-  ],
-};
+import { OpenRoam } from '@openroam/sdk';
 
-await fetch('https://api.sandbox.openroam.com/v1/hotels/order', {
-  method: 'POST',
-  headers: {
-    'X-Partner-Key': process.env.OPENROAM_API_KEY!,
-    'Idempotency-Key': '8c3f6a1e-2b7d-4e55-9b0a-1d2c3e4f5a60',
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify(requestBody),
+const openroam = new OpenRoam({
+  apiKey: process.env.OPENROAM_API_KEY,
+  environment: 'sandbox',
 });
+
+await openroam.hotels.order(
+  {
+    currency: 'USD',
+    referenceId: 'partner-booking-42',
+    items: [
+      {
+        publicId: 'rate_example1234567890abcdefgh',
+        quantity: 1,
+        inputs: {
+          holder: {
+            title: 'Ms',
+            firstName: 'Ana',
+            lastName: 'Garcia',
+            email: 'ana@example.com',
+            phone: '+34600123456',
+          },
+          roomGuests: [
+            {
+              roomIndex: 1,
+              guests: [
+                { title: 'Ms', firstName: 'Ana', lastName: 'Garcia', age: 34 },
+                { title: 'Mr', firstName: 'Luis', lastName: 'Garcia', age: 36 },
+                { title: 'Miss', firstName: 'Sofia', lastName: 'Garcia', age: 7 },
+              ],
+            },
+          ],
+          specialRequests: 'Late arrival',
+          maxPrice: { amount: 650.0, currency: 'USD' },
+        },
+      },
+    ],
+  },
+  { idempotencyKey: '8c3f6a1e-2b7d-4e55-9b0a-1d2c3e4f5a60' },
+);
 ```
 
 The booking completes after payment. Follow it with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id) or
@@ -682,7 +677,7 @@ Ways to exercise the edge cases:
 <Accordion title="Scenarios" id="hotels-sandbox-scenarios">
 
 On `POST /v1/hotels/order` (and the shared `POST /v1/orders`), the `OpenRoam-Sandbox-Scenario` header selects the
-outcome:
+outcome. The TypeScript client does not send this header; use curl (see [Environments](/docs/environments#choose-a-fulfillment-outcome)).
 
 | Header value | Result |
 |---|---|

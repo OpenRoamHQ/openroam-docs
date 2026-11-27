@@ -3,18 +3,21 @@ import { preload } from 'react-dom';
 import { useLayoutEffect, type ReactNode } from 'react';
 import { createOpenAPIPage } from 'fumadocs-openapi/ui';
 import { createCodeUsageGeneratorRegistry } from 'fumadocs-openapi/requests/generators';
-import { registerDefault } from 'fumadocs-openapi/requests/generators/all';
+import { curl } from 'fumadocs-openapi/requests/generators/curl';
 import { useExampleRequests, useOperation } from 'fumadocs-openapi/operation';
 import type { AuthProvider } from 'fumadocs-openapi/playground';
+import { typescriptSdk } from '@/lib/sdk-sample';
 
 /** Same placeholder as the guides — never a real key. */
 const PARTNER_API_KEY_PLACEHOLDER = '$OPENROAM_API_KEY';
 const PARTNER_API_KEY_HEADER = 'X-Partner-Key';
 
-// Code samples (curl, JavaScript, Python, Go and others) are generated in the browser from the
-// specification. Partner-key injection is operation-aware (see InjectPartnerKeySamples).
+// Code samples are generated in the browser from the specification. TypeScript uses the real
+// `@openroam/sdk` client; curl stays for raw HTTP. Partner-key injection is operation-aware
+// (see InjectPartnerKeySamples) and never runs on browserSession-only operations.
 const codeUsages = createCodeUsageGeneratorRegistry();
-registerDefault(codeUsages);
+codeUsages.add('ts', typescriptSdk);
+codeUsages.add('curl', curl);
 
 const partnerApiKeyAuth: AuthProvider = {
   on: 'PartnerApiKey',

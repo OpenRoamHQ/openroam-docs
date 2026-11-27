@@ -7,14 +7,9 @@ Book flight tickets: search a trip and fares, quote with optional seats and paid
 
 ## What you can sell
 
-Flight tickets for one-way, return and multi-city trips. You search a trip for a set of passengers, get itineraries with
-the fares bookable on each, quote a fare (with optional seats and paid extras such as bags), and book it for named
-passengers. Prices are for all passengers together.
+Flight tickets for one-way, return and multi-city trips. Search a trip for a set of passengers, get itineraries with the fares bookable on each, quote a fare (with optional seats and paid extras such as bags), and book it for named passengers. Prices are for all passengers together.
 
-This page covers what is specific to flights. Authentication, environments, idempotency, errors, webhooks and the order
-envelope are shared by every product:
-[Quickstart](/docs/quickstart), [Authentication](/docs/authentication), [Environments](/docs/environments),
-[Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
+This page covers flight routes and fields. Authentication, environments, idempotency, errors, webhooks and the order envelope are shared by every product: [Quickstart](/docs/quickstart), [Authentication](/docs/authentication), [Environments](/docs/environments), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
 
 <Callout type="warn">
 Flights are not available in Sandbox yet. Sandbox supports airtime, eSIM, gift cards, hotels and utility. See
@@ -74,26 +69,24 @@ curl -X POST "$OPENROAM_URL/v1/flights/search" \
 ```
 
 ```ts tab="TypeScript"
-const OPENROAM_URL = process.env.OPENROAM_URL ?? 'https://api.openroam.com';
+import { OpenRoam } from '@openroam/sdk';
 
-const search = await fetch(`${OPENROAM_URL}/v1/flights/search`, {
-  method: 'POST',
-  headers: {
-    'X-Partner-Key': process.env.OPENROAM_API_KEY!,
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify({
-    currency: 'USD',
-    slices: [
-      { origin: 'LHR', destination: 'JFK', departureDate: '2027-03-12' },
-      { origin: 'JFK', destination: 'LHR', departureDate: '2027-03-19' },
-    ],
-    passengers: [{ type: 'adult' }, { type: 'child', age: 7 }],
-    cabinClass: 'economy',
-    filters: { maxStops: 1, refundableOnly: false, maxPrice: 1500 },
-    page: 1,
-    limit: 10,
-  }),
+const openroam = new OpenRoam({
+  apiKey: process.env.OPENROAM_API_KEY,
+  environment: 'production',
+});
+
+const search = await openroam.flights.search({
+  currency: 'USD',
+  slices: [
+    { origin: 'LHR', destination: 'JFK', departureDate: '2027-03-12' },
+    { origin: 'JFK', destination: 'LHR', departureDate: '2027-03-19' },
+  ],
+  passengers: [{ type: 'adult' }, { type: 'child', age: 7 }],
+  cabinClass: 'economy',
+  filters: { maxStops: 1, refundableOnly: false, maxPrice: 1500 },
+  page: 1,
+  limit: 10,
 });
 ```
 
@@ -364,70 +357,69 @@ curl -X POST "$OPENROAM_URL/v1/flights/order" \
 ```
 
 ```ts tab="TypeScript"
-const OPENROAM_URL = process.env.OPENROAM_URL ?? 'https://api.openroam.com';
-const requestBody = {
-  currency: 'USD',
-  referenceId: 'partner-trip-7',
-  items: [
-    {
-      publicId: 'flight_example1234567890abcdefgh',
-      quantity: 1,
-      inputs: {
-        passengers: [
-          {
-            passengerIndex: 1,
-            title: 'mr',
-            givenName: 'Tom',
-            familyName: 'Lee',
-            gender: 'm',
-            bornOn: '1988-04-02',
-            email: 'tom@example.com',
-            phoneNumber: '+447700900123',
-            identityDocuments: [
-              {
-                type: 'passport',
-                uniqueIdentifier: '000000001',
-                issuingCountryCode: 'GB',
-                expiresOn: '2031-06-30',
-              },
-            ],
-            selectedSeats: [{ sliceIndex: 1, segmentIndex: 1, seatDesignator: '32A' }],
-          },
-          {
-            passengerIndex: 2,
-            title: 'ms',
-            givenName: 'Mia',
-            familyName: 'Lee',
-            gender: 'f',
-            bornOn: '2019-03-14',
-            email: 'tom@example.com',
-            phoneNumber: '+447700900123',
-            identityDocuments: [
-              {
-                type: 'passport',
-                uniqueIdentifier: '000000002',
-                issuingCountryCode: 'GB',
-                expiresOn: '2030-01-31',
-              },
-            ],
-          },
-        ],
-        selectedServices: [{ id: 'flight_service1234567890abcdefg', quantity: 1 }],
-        maxPrice: { amount: 1250.0, currency: 'USD' },
-      },
-    },
-  ],
-};
+import { OpenRoam } from '@openroam/sdk';
 
-await fetch(`${OPENROAM_URL}/v1/flights/order`, {
-  method: 'POST',
-  headers: {
-    'X-Partner-Key': process.env.OPENROAM_API_KEY!,
-    'Idempotency-Key': '2f6a9d41-7c3b-4b8e-a1d0-5e9f3c7b2a10',
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify(requestBody),
+const openroam = new OpenRoam({
+  apiKey: process.env.OPENROAM_API_KEY,
+  environment: 'production',
 });
+
+await openroam.flights.order(
+  {
+    currency: 'USD',
+    referenceId: 'partner-trip-7',
+    items: [
+      {
+        publicId: 'flight_example1234567890abcdefgh',
+        quantity: 1,
+        inputs: {
+          passengers: [
+            {
+              passengerIndex: 1,
+              title: 'mr',
+              givenName: 'Tom',
+              familyName: 'Lee',
+              gender: 'm',
+              bornOn: '1988-04-02',
+              email: 'tom@example.com',
+              phoneNumber: '+447700900123',
+              identityDocuments: [
+                {
+                  type: 'passport',
+                  uniqueIdentifier: '000000001',
+                  issuingCountryCode: 'GB',
+                  expiresOn: '2031-06-30',
+                },
+              ],
+              selectedSeats: [{ sliceIndex: 1, segmentIndex: 1, seatDesignator: '32A' }],
+            },
+            {
+              passengerIndex: 2,
+              title: 'ms',
+              givenName: 'Mia',
+              familyName: 'Lee',
+              gender: 'f',
+              bornOn: '2019-03-14',
+              email: 'tom@example.com',
+              phoneNumber: '+447700900123',
+              identityDocuments: [
+                {
+                  type: 'passport',
+                  uniqueIdentifier: '000000002',
+                  issuingCountryCode: 'GB',
+                  expiresOn: '2030-01-31',
+                },
+              ],
+            },
+          ],
+          selectedServices: [{ id: 'flight_service1234567890abcdefg', quantity: 1 }],
+          maxPrice: { amount: 1250.0, currency: 'USD' },
+        },
+      },
+    ],
+  },
+  { idempotencyKey: '2f6a9d41-7c3b-4b8e-a1d0-5e9f3c7b2a10' },
+);
 ```
 
 Follow the booking with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id) or the

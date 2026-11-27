@@ -3,24 +3,18 @@ title: Gift cards
 description: Search the gift card catalog, quote a card at a fixed or custom value, order it, and read the issued codes.
 ---
 
-Sell digital gift cards at a fixed face value or a value you choose within a range, then read issued codes on the order item or send them by gift email.
+Sell digital gift cards at a fixed face value or a value you choose within a range. Read issued codes on the order item, or send them by gift email.
 
 ## What you can sell
 
-Gift cards are digital cards from retail, gaming, travel, entertainment and other brands. A card is one brand in one
-issuing country, and it lists one or more offers:
+Gift cards are digital cards from retail, gaming, travel, entertainment and other brands. A card is one brand in one issuing country, and it lists one or more offers:
 
 - A **fixed** offer sells one face value, for example 50 USD.
-- A **range** offer sells any value between a minimum and a maximum, on a step, for example 1 to 500 USD. You choose
-  the value when you quote and order.
+- A **range** offer sells any value between a minimum and a maximum, on a step, for example 1 to 500 USD. You choose the value when you quote and order.
 
-An order delivers the card number and PIN (or whichever parts the card has) in the order item. You can also ask
-OpenRoam to email the card to a recipient as a gift.
+An order delivers the card number and PIN (or whichever parts the card has) in the order item. You can also ask OpenRoam to email the card to a recipient as a gift.
 
-This page covers what is specific to gift cards. Authentication, environments, idempotency, errors, webhooks and the
-order envelope are shared by every product:
-[Quickstart](/docs/quickstart), [Authentication](/docs/authentication), [Environments](/docs/environments),
-[Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
+This page covers gift-card routes and fields. Authentication, environments, idempotency, errors, webhooks and the order envelope are shared by every product: [Quickstart](/docs/quickstart), [Authentication](/docs/authentication), [Environments](/docs/environments), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
 
 ## The flow
 
@@ -75,10 +69,14 @@ curl "https://api.sandbox.openroam.com/v1/giftcards/search?countryCode=US&limit=
 ```
 
 ```ts tab="TypeScript"
-const search = await fetch(
-  'https://api.sandbox.openroam.com/v1/giftcards/search?countryCode=US&limit=10',
-  { headers: { 'X-Partner-Key': process.env.OPENROAM_API_KEY! } },
-);
+import { OpenRoam } from '@openroam/sdk';
+
+const openroam = new OpenRoam({
+  apiKey: process.env.OPENROAM_API_KEY,
+  environment: 'sandbox',
+});
+
+const search = await openroam.giftCards.search({ countryCode: 'US', limit: 10 });
 ```
 
 ```json
@@ -247,37 +245,37 @@ curl -X POST https://api.sandbox.openroam.com/v1/giftcards/order \
 ```
 
 ```ts tab="TypeScript"
-const requestBody = {
-  currency: 'USD',
-  referenceId: 'partner-order-42',
-  items: [
-    {
-      publicId: 'giftcard_example1fixed00000000000',
-      quantity: 1,
-      inputs: { maxPrice: { amount: 50, currency: 'USD' } },
-    },
-    {
-      publicId: 'giftcard_example1range0000000000',
-      quantity: 1,
-      inputs: {
-        recipientEmail: 'friend@example.com',
-        giftMessage: 'Happy birthday!',
-        value: { amount: 25, currency: 'USD' },
-        maxPrice: { amount: 30, currency: 'USD' },
-      },
-    },
-  ],
-};
+import { OpenRoam } from '@openroam/sdk';
 
-await fetch('https://api.sandbox.openroam.com/v1/giftcards/order', {
-  method: 'POST',
-  headers: {
-    'X-Partner-Key': process.env.OPENROAM_API_KEY!,
-    'Idempotency-Key': '5a1f0c3e-8d1a-4c1e-9a55-0f6b7a2d9e10',
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify(requestBody),
+const openroam = new OpenRoam({
+  apiKey: process.env.OPENROAM_API_KEY,
+  environment: 'sandbox',
 });
+
+await openroam.giftCards.order(
+  {
+    currency: 'USD',
+    referenceId: 'partner-order-42',
+    items: [
+      {
+        publicId: 'giftcard_example1fixed00000000000',
+        quantity: 1,
+        inputs: { maxPrice: { amount: 50, currency: 'USD' } },
+      },
+      {
+        publicId: 'giftcard_example1range0000000000',
+        quantity: 1,
+        inputs: {
+          recipientEmail: 'friend@example.com',
+          giftMessage: 'Happy birthday!',
+          value: { amount: 25, currency: 'USD' },
+          maxPrice: { amount: 30, currency: 'USD' },
+        },
+      },
+    ],
+  },
+  { idempotencyKey: '5a1f0c3e-8d1a-4c1e-9a55-0f6b7a2d9e10' },
+);
 ```
 
 ### Price limit at order time
@@ -399,7 +397,7 @@ email is sent.
 <Accordions multiple>
 <Accordion title="Scenarios" id="gift-cards-sandbox-scenarios">
 
-On `POST /v1/giftcards/order`, set the `OpenRoam-Sandbox-Scenario` header to choose the fulfillment outcome:
+On `POST /v1/giftcards/order`, set the `OpenRoam-Sandbox-Scenario` header to choose the fulfillment outcome. The TypeScript client does not send this header; use curl (see [Environments](/docs/environments#choose-a-fulfillment-outcome)).
 
 | Header value | Result |
 |---|---|

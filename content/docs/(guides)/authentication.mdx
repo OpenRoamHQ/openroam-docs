@@ -11,9 +11,14 @@ curl https://api.sandbox.openroam.com/v1/account/services \
 ```
 
 ```ts tab="TypeScript"
-const response = await fetch('https://api.sandbox.openroam.com/v1/account/services', {
-  headers: { 'X-Partner-Key': process.env.OPENROAM_API_KEY! },
+import { OpenRoam } from '@openroam/sdk';
+
+const openroam = new OpenRoam({
+  apiKey: process.env.OPENROAM_API_KEY,
+  environment: 'sandbox',
 });
+
+const services = await openroam.account.listServices();
 ```
 
 ## Get a key
@@ -23,10 +28,10 @@ Create API keys in the OpenRoam partner dashboard of the environment you want to
 Treat a key like a password:
 
 - Keep it on your server. Never put it in a mobile app, a browser page or a public repository.
-- Read it from a secret store or an environment variable, as the examples on this site do with `$OPENROAM_API_KEY`.
+- Read it from a secret store or an environment variable. Examples on this site use `$OPENROAM_API_KEY`.
 - Rotate it from the dashboard if it may have leaked, and revoke keys you no longer use.
 
-For a page of your own website, mint a [browser session](/docs/browser-sessions) on your server instead: a short-lived token that browses and quotes one of your sites at its traveller prices, sent as `Authorization: Bearer`. It cannot order or spend.
+For a page of your own website, mint a [browser session](/docs/browser-sessions) on your server instead. That short-lived token browses and quotes one of your sites at its traveller prices, sent as `Authorization: Bearer`. It cannot order or spend.
 
 ## Permissions
 
@@ -41,7 +46,7 @@ Search, browse, catalog and quote routes work with any valid key. A request with
 
 ## Key currency
 
-Each key has a currency. Search, catalog and quote prices are in that currency when the request does not name one, and an order is charged in the order's `currency`. Send `currency` explicitly when you want another supported currency; [`GET /v1/currencies`](/docs/api-reference/currencies/get-all) lists them.
+Each key has a currency. Search, catalog and quote prices use that currency when the request does not name one. An order is charged in the order's `currency`. Send `currency` when you want another supported currency. [`GET /v1/currencies`](/docs/api-reference/currencies/get-all) lists them.
 
 ## Services enabled for your account
 

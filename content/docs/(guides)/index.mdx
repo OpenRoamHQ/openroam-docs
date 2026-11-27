@@ -3,7 +3,7 @@ title: Introduction
 description: Sell travel and digital products through one Partner API integration.
 ---
 
-Use the OpenRoam Partner API to sell eSIMs, airtime, utility bills, gift cards, hotels and flights to your customers. Every product uses the same search → quote → order flow, the same order shape, errors and webhooks—so learning one product covers the rest.
+The OpenRoam Partner API sells eSIMs, airtime, utility bills, gift cards, hotels and flights. Every product uses the same search → quote → order flow, the same order shape, errors and webhooks. Learn one product and the rest follow.
 
 ## Start here
 
@@ -41,21 +41,21 @@ Use the OpenRoam Partner API to sell eSIMs, airtime, utility bills, gift cards, 
 
 ### Search
 
-Find what to sell. A search returns **items** (an operator, a biller, a gift card brand, an eSIM destination, a hotel or a flight itinerary), and each item lists the **offers** you can buy. An offer's `publicId` is the only id you order with.
+Find what to sell. Search returns **items** (an operator, a biller, a gift card brand, an eSIM destination, a hotel or a flight itinerary). Each item lists the **offers** you can buy. An offer's `publicId` is the only id you order with.
 
 </Step>
 <Step>
 
 ### Quote
 
-Send the offer with the customer's inputs to the product's `quote` route. The quote validates everything the order would, and returns the current price without buying anything.
+Send the offer and the customer's inputs to the product's `quote` route. The quote validates everything the order would, and returns the current price without buying.
 
 </Step>
 <Step>
 
 ### Order
 
-Send the quoted body to the product's `order` route—or to `POST /v1/orders` to mix products in one order—with an `Idempotency-Key`. Set each item's `publicId` to the value the quote returned (for hotels, flights and gift cards it may differ from search). OpenRoam charges your wallet and delivers the product. Track delivery with an order read or the `order.fulfillment.updated` webhook.
+Send the quoted body to the product's `order` route — or to `POST /v1/orders` to mix products — with an `Idempotency-Key`. Use the `publicId` the quote returned (for hotels, flights and gift cards it can differ from search). OpenRoam charges your wallet and delivers the product. Track delivery with an order read or the `order.fulfillment.updated` webhook.
 
 </Step>
 </Steps>
@@ -68,7 +68,7 @@ Send the quoted body to the product's `order` route—or to `POST /v1/orders` to
 
 See [Environments](/docs/environments) and [Authentication](/docs/authentication).
 
-- **Money.** Amounts are `{ "amount": 10.5, "currency": "USD" }`. OpenRoam charges you a `price`; airtime, utility and gift cards also state the `value` your customer receives.
+- **Money.** Amounts are `{ "amount": 10.5, "currency": "USD" }`. OpenRoam charges you a `price`. Airtime, utility and gift cards also state the `value` your customer receives.
 - **Times.** Every time is a UTC instant in ISO 8601 ending in `Z`, such as `2026-11-16T10:00:00Z`. A time bound to a place, such as a flight departure, also comes with the place's time zone and its local clock. A calendar date, such as a check-in date, is a plain date (`2026-11-16`).
 - **Names.** JSON members and enum values are camelCase, in responses and in webhooks.
 - **Ids.** Product and offer ids are opaque strings with a prefix, such as `esim_…` or `rate_…`. Orders and order items have UUIDs.

@@ -3,19 +3,15 @@ title: SDKs
 description: Install an official OpenRoam client library and call the Partner API with typed helpers and shared error handling.
 ---
 
-Use this guide to pick a client library for your stack and call the Partner API from your server. Each SDK is generated from the same [OpenAPI specification](/openapi.json) as this site, ships with the others under one version number, and targets Sandbox or Production (Live) with a single configuration change.
+Official clients wrap the Partner API. They are generated from the same [OpenAPI specification](/openapi.json) as this site, ship under one version number, and switch Sandbox or Production (Live) with one setting.
 
-<Callout title="Private beta">
-The SDKs are in private beta and not on public package registries yet. OpenRoam sends you the release files to install. Before version 1.0 the API of the clients can change between minor versions.
+<Callout title="Release candidate">
+The TypeScript client is a release candidate. Install the exact version OpenRoam gives you. Before 1.0 the client API can change between minor versions.
 </Callout>
 
-Install from the release archive OpenRoam sends you (not from a public registry yet), for example:
-
 ```bash
-npm i ./openroam-sdk-0.x.x.tgz
+npm install @openroam/sdk@0.1.0-rc.7
 ```
-
-The package names below are what the clients will use when they are published:
 
 | Language | Package |
 |---|---|
@@ -37,7 +33,7 @@ Every SDK:
 - has an opt-in retry layer for network errors, `429` and `502`, `503` and `504`, which repeats purchases with the same `Idempotency-Key`;
 - includes a helper that verifies [webhook](/docs/webhooks) signatures.
 
-## TypeScript example
+## TypeScript
 
 ```ts
 import { OpenRoam, OpenRoamError } from '@openroam/sdk';
@@ -69,12 +65,14 @@ if (offer) {
 }
 ```
 
-Each product is a property of the client: `esims`, `airtime`, `utilities`, `giftCards`, `hotels` and `flights`, plus `orders`, `orderItems`, `wallets`, `account`, `currencies`, `countries` and `mobileNetworks`. Buying is always `search`, `quote`, `order`.
+The client is `OpenRoam`. Each product is a property: `esims`, `airtime`, `utilities`, `giftCards`, `hotels` and `flights`, plus `orders`, `orderItems`, `wallets`, `account`, `browserSessions`, `checkouts`, `currencies`, `countries` and `mobileNetworks`. Buying is always `search`, `quote`, `order`. A path id is the first argument. A body is passed as it is.
 
-Each SDK's README covers installation, configuration for [environments](/docs/environments), and language-specific examples.
+`checkouts.confirm` and `checkouts.fail` need a client whose `apiKey` is that site's confirmation key (`orck_...`). A partner API key gets `403`.
+
+Pass `{ idempotencyKey }` when your own process might retry a purchase. Otherwise `order()` creates a key for you.
 
 ## Where to next
 
 - Authenticate with [Authentication](/docs/authentication) and [Idempotency](/docs/idempotency) for orders.
-- Follow the [Quickstart](/docs/quickstart) flow with or without an SDK.
+- Follow the [Quickstart](/docs/quickstart) with the TypeScript client.
 - Look up request and response fields in the [API reference](/docs/api-reference).

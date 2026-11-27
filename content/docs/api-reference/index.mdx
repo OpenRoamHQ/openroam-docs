@@ -1,32 +1,30 @@
 ---
 title: Overview
-description: Navigate every Partner API operation and webhook event, generated from the OpenAPI specification.
+description: Every Partner API operation and webhook event, generated from the OpenAPI specification.
 ---
 
-Use this section when you know **which operation** you need and want exact parameters, bodies and response shapes. It is generated from the Partner API [OpenAPI specification](/openapi.json). Guides under [Introduction](/docs) explain how to integrate; each page here is the contract for one route or event, with Sandbox examples unless noted.
+This is the Partner API contract. Each page is one route or webhook event: parameters, body and responses. Guides under [Introduction](/docs) cover how to integrate. Code samples on each operation use Sandbox, curl and `@openroam/sdk`.
 
 <include cwd>content/includes/api-hosts.mdx</include>
 
-Code samples in this section use the Sandbox host.
-
 <include cwd>content/includes/partner-key-header.mdx</include>
 
-On a page of your own website, mint a [browser session](/docs/browser-sessions) token instead: `Authorization: Bearer` replaces the API key, and the two are never sent together.
+On a page of your own website, mint a [browser session](/docs/browser-sessions) token instead. Send `Authorization: Bearer`. Never send it with your API key.
 
-Every error has the body described in [Errors](/docs/errors).
+Every error uses the body in [Errors](/docs/errors).
 
 ## Shared
 
 | Section | Covers |
 |---|---|
-| [Account](/docs/api-reference/account/get-services) | The products enabled for your account |
+| [Account](/docs/api-reference/account/get-services) | Products enabled for your account |
 | [Orders](/docs/api-reference/orders/create-order) | Mixed orders and quotes, reading orders, email resend |
 | [Order items](/docs/api-reference/order-items/get-by-id) | Reading, cancelling and changing what you bought |
 | [Wallets](/docs/api-reference/wallets/get-all) | Wallet balances, transactions and transfers |
 | [Currencies](/docs/api-reference/currencies/get-all) | Supported currencies and their rates |
 | [Reference data](/docs/api-reference/common/get-countries) | Countries and mobile network codes |
-| [Browser sessions](/docs/api-reference/browser-sessions/create) | Minting and revoking the tokens a page of your website uses. See the [Browser sessions guide](/docs/browser-sessions) |
-| [Checkouts](/docs/api-reference/checkouts/get-by-id) | Reading, confirming and failing the checkouts of your sites whose travellers pay on your own payment page |
+| [Browser sessions](/docs/api-reference/browser-sessions/create) | Minting and revoking page tokens. See the [Browser sessions guide](/docs/browser-sessions) |
+| [Checkouts](/docs/api-reference/checkouts/get-by-id) | Reading, confirming and failing checkouts whose travellers pay on your payment page |
 
 ## Products
 
@@ -41,7 +39,7 @@ Every error has the body described in [Errors](/docs/errors).
 
 ## Webhook events
 
-The [webhook events](/docs/api-reference/webhooks/order-fulfillment-updated) section documents the body of every event OpenRoam sends. See [Webhooks](/docs/webhooks) for signatures and delivery.
+[Webhook events](/docs/api-reference/webhooks/order-fulfillment-updated) document the body of every event OpenRoam sends. See [Webhooks](/docs/webhooks) for signatures and delivery.
 
 ## Where to next
 

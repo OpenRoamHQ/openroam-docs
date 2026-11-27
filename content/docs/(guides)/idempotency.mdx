@@ -3,7 +3,7 @@ title: Idempotency
 description: Retry purchases and other changes safely with the Idempotency-Key header.
 ---
 
-Send an `Idempotency-Key` on every route that buys, refunds or changes data. The same key and body never run twice—you get the first call's result. That makes timeouts and `5xx` responses safe to retry.
+Send an `Idempotency-Key` on every route that buys, refunds or changes data. The same key and body never run twice: you get the first call's result. Timeouts and `5xx` responses are safe to retry.
 
 ## Which routes need it
 

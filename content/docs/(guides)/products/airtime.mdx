@@ -3,7 +3,7 @@ title: Airtime
 description: Top up mobile numbers in many countries with fixed or range-priced airtime offers, from number lookup to delivered value.
 ---
 
-Top up a mobile number: let OpenRoam detect the operator from the number, or let the customer pick one, then quote and order.
+Top up a mobile number. Let OpenRoam detect the operator from the number, or let the customer pick one, then quote and order.
 
 This page covers airtime-specific routes and fields. Authentication, environments, idempotency, errors, webhooks and the order envelope are shared by every product: [Quickstart](/docs/quickstart), [Authentication](/docs/authentication), [Environments](/docs/environments), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
 
@@ -53,10 +53,14 @@ curl "https://api.sandbox.openroam.com/v1/airtime/search?phoneNumber=%2B99450123
 ```
 
 ```ts tab="TypeScript"
-const search = await fetch(
-  'https://api.sandbox.openroam.com/v1/airtime/search?phoneNumber=%2B994501234567',
-  { headers: { 'X-Partner-Key': process.env.OPENROAM_API_KEY! } },
-);
+import { OpenRoam } from '@openroam/sdk';
+
+const openroam = new OpenRoam({
+  apiKey: process.env.OPENROAM_API_KEY,
+  environment: 'sandbox',
+});
+
+const search = await openroam.airtime.search({ phoneNumber: '+994501234567' });
 ```
 
 ```json
@@ -192,10 +196,13 @@ curl -X POST https://api.sandbox.openroam.com/v1/airtime/order \
 ```
 
 ```ts tab="TypeScript"
-const headers = {
-  'X-Partner-Key': process.env.OPENROAM_API_KEY!,
-  'Content-Type': 'application/json',
-};
+import { OpenRoam } from '@openroam/sdk';
+
+const openroam = new OpenRoam({
+  apiKey: process.env.OPENROAM_API_KEY,
+  environment: 'sandbox',
+});
+
 const requestBody = {
   currency: 'USD',
   referenceId: 'partner-order-42',
@@ -219,19 +226,9 @@ const requestBody = {
     },
   ],
 };
-const body = JSON.stringify(requestBody);
 
-await fetch('https://api.sandbox.openroam.com/v1/airtime/quote', {
-  method: 'POST',
-  headers,
-  body,
-});
-
-await fetch('https://api.sandbox.openroam.com/v1/airtime/order', {
-  method: 'POST',
-  headers: { ...headers, 'Idempotency-Key': crypto.randomUUID() },
-  body,
-});
+await openroam.airtime.quote(requestBody);
+await openroam.airtime.order(requestBody, { idempotencyKey: crypto.randomUUID() });
 ```
 
 Quote response:
@@ -368,7 +365,7 @@ Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, validat
 <Accordions multiple>
 <Accordion title="Scenarios" id="airtime-sandbox-scenarios">
 
-`POST /v1/airtime/order` and the shared `POST /v1/orders` accept the `OpenRoam-Sandbox-Scenario` header:
+`POST /v1/airtime/order` and the shared `POST /v1/orders` accept the `OpenRoam-Sandbox-Scenario` header. The TypeScript client does not send it; use curl to choose an outcome.
 
 | Value | Result |
 |---|---|
@@ -388,31 +385,30 @@ curl -X POST https://api.sandbox.openroam.com/v1/airtime/order \
 ```
 
 ```ts tab="TypeScript"
-const requestBody = {
-  currency: 'USD',
-  referenceId: 'partner-order-42',
-  items: [
-    {
-      publicId: 'airtime_raanuxyz6cxzie3w3my6c3r2wm',
-      quantity: 1,
-      inputs: {
-        phoneNumber: '+994501234567',
-        maxPrice: { amount: 25, currency: 'USD' },
-      },
-    },
-  ],
-};
+import { OpenRoam } from '@openroam/sdk';
 
-await fetch('https://api.sandbox.openroam.com/v1/airtime/order', {
-  method: 'POST',
-  headers: {
-    'X-Partner-Key': process.env.OPENROAM_API_KEY!,
-    'Idempotency-Key': crypto.randomUUID(),
-    'OpenRoam-Sandbox-Scenario': 'fulfillment.rejected',
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify(requestBody),
+const openroam = new OpenRoam({
+  apiKey: process.env.OPENROAM_API_KEY,
+  environment: 'sandbox',
 });
+
+await openroam.airtime.order(
+  {
+    currency: 'USD',
+    referenceId: 'partner-order-42',
+    items: [
+      {
+        publicId: 'airtime_raanuxyz6cxzie3w3my6c3r2wm',
+        quantity: 1,
+        inputs: {
+          phoneNumber: '+994501234567',
+          maxPrice: { amount: 25, currency: 'USD' },
+        },
+      },
+    ],
+  },
+  { idempotencyKey: crypto.randomUUID() },
+);
 ```
 
 - The scenario is saved with the order and takes part in idempotency. The same key and body replay the order. The same key with a different scenario returns `409 / 12001`. Use a new key to try another scenario. While the first request is still being accepted, the same key returns `409 / 12002`: retry after the `Retry-After` seconds.

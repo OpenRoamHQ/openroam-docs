@@ -1,5 +1,5 @@
 import type { OpenAPIPageData } from 'fumadocs-openapi/server';
-import { matchSdkOperation, sdkCallLabel } from './sdk-operations';
+import { matchSdkOperation, sdkCallLabel, usesCheckoutConfirmationKey } from './sdk-operations';
 
 /**
  * The Markdown of an API reference page, for llms.txt, llms-full.txt and the page's `.md` copy.
@@ -97,8 +97,11 @@ export function renderOperationMarkdown(url: string, data: OpenAPIPageData): str
     } else {
       const sdk = matchSdkOperation(method, path);
       if (sdk) {
+        const confirmation = usesCheckoutConfirmationKey(sdk.operation)
+          ? ' Use a site confirmation key (`orck_...`), not a partner API key.'
+          : '';
         lines.push(
-          `TypeScript SDK: \`${sdkCallLabel(sdk.operation)}\` from \`@openroam/sdk\`.`,
+          `TypeScript SDK: \`${sdkCallLabel(sdk.operation)}\` from \`@openroam/sdk\`.${confirmation}`,
           '',
         );
       }

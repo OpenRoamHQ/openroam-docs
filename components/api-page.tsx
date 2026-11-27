@@ -6,10 +6,12 @@ import { createCodeUsageGeneratorRegistry } from 'fumadocs-openapi/requests/gene
 import { curl } from 'fumadocs-openapi/requests/generators/curl';
 import { useExampleRequests, useOperation } from 'fumadocs-openapi/operation';
 import type { AuthProvider } from 'fumadocs-openapi/playground';
+import { matchSdkOperation, usesCheckoutConfirmationKey } from '@/lib/sdk-operations';
 import { typescriptSdk } from '@/lib/sdk-sample';
 
-/** Same placeholder as the guides — never a real key. */
+/** Same placeholders as the guides — never a real key. */
 const PARTNER_API_KEY_PLACEHOLDER = '$OPENROAM_API_KEY';
+const CHECKOUT_CONFIRMATION_KEY_PLACEHOLDER = '$OPENROAM_CHECKOUT_CONFIRMATION_KEY';
 const PARTNER_API_KEY_HEADER = 'X-Partner-Key';
 
 // Code samples are generated in the browser from the specification. TypeScript uses the real
@@ -54,12 +56,25 @@ function hasAuthorizationHeader(header: Record<string, unknown>): boolean {
   });
 }
 
+function samplePartnerKeyPlaceholder(path: string, method: string): string {
+  const matched = matchSdkOperation(method, path);
+  if (matched && usesCheckoutConfirmationKey(matched.operation)) {
+    return CHECKOUT_CONFIRMATION_KEY_PLACEHOLDER;
+  }
+  return PARTNER_API_KEY_PLACEHOLDER;
+}
+
+function isSampleKeyPlaceholder(value: unknown): boolean {
+  return value === PARTNER_API_KEY_PLACEHOLDER || value === CHECKOUT_CONFIRMATION_KEY_PLACEHOLDER;
+}
+
 /**
- * Seed `$OPENROAM_API_KEY` into example requests only for PartnerApiKey operations.
+ * Seed a key placeholder into example requests only for PartnerApiKey operations.
+ * Confirm and fail use `$OPENROAM_CHECKOUT_CONFIRMATION_KEY`; everything else uses `$OPENROAM_API_KEY`.
  * Skips when a bearer token is already present so samples never show both credentials.
  */
 function InjectPartnerKeySamples() {
-  const { security, type } = useOperation();
+  const { security, type, path, method } = useOperation();
   const { items, selected, update } = useExampleRequests();
 
   useLayoutEffect(() => {
@@ -70,17 +85,21 @@ function InjectPartnerKeySamples() {
 
     const header = { ...item.data.header };
     if (hasAuthorizationHeader(header)) return;
+    const placeholder = samplePartnerKeyPlaceholder(path, method);
     const existing = header[PARTNER_API_KEY_HEADER];
-    if (existing !== null && existing !== undefined && existing !== '') return;
+    if (existing === placeholder) return;
+    if (existing !== null && existing !== undefined && existing !== '' && !isSampleKeyPlaceholder(existing)) {
+      return;
+    }
 
     update({
       ...item.data,
       header: {
         ...header,
-        [PARTNER_API_KEY_HEADER]: PARTNER_API_KEY_PLACEHOLDER,
+        [PARTNER_API_KEY_HEADER]: placeholder,
       },
     });
-  }, [type, security, items, selected, update]);
+  }, [type, security, path, method, items, selected, update]);
 
   return null;
 }

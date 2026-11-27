@@ -57,6 +57,135 @@ export function sdkCallLabel(operation: SdkOperation): string {
   return `openroam.${operation.resource}.${operation.name}(${args.join(', ')})`;
 }
 
+export type SdkQueryType = 'string' | 'number' | 'integer' | 'boolean' | 'string[]';
+
+/**
+ * OpenAPI query-parameter types, keyed by operationId then parameter name.
+ * Samples must follow these types: a string example such as `mcc: "400"` stays a string.
+ */
+export const sdkQueryTypes: Record<string, Record<string, SdkQueryType>> = {
+  airtimeCatalog: { countryCode: 'string', cursor: 'string', limit: 'integer' },
+  airtimeSearch: {
+    phoneNumber: 'string',
+    valueType: 'string',
+    valueCurrency: 'string',
+    minValue: 'number',
+    maxValue: 'number',
+    minPrice: 'number',
+    maxPrice: 'number',
+    currency: 'string',
+    page: 'integer',
+    limit: 'integer',
+  },
+  airtimeLookupNumber: { phoneNumber: 'string' },
+  airtimeGetOperators: { countryCode: 'string' },
+  airtimeGetOperator: {
+    phoneNumber: 'string',
+    valueType: 'string',
+    valueCurrency: 'string',
+    minValue: 'number',
+    maxValue: 'number',
+    minPrice: 'number',
+    maxPrice: 'number',
+    currency: 'string',
+  },
+  commonGetMobileNetworks: { countryCode: 'string', mcc: 'string' },
+  esimsSearch: {
+    countryCode: 'string',
+    category: 'string',
+    region: 'string',
+    validityDays: 'integer',
+    isUnlimited: 'boolean',
+    iccid: 'string',
+    currency: 'string',
+    page: 'integer',
+    limit: 'integer',
+  },
+  esimsGetDestinations: { category: 'string', region: 'string' },
+  esimsGetDestination: { currency: 'string' },
+  esimsGetCatalog: {
+    countryCode: 'string',
+    category: 'string',
+    region: 'string',
+    validityDays: 'integer',
+    isUnlimited: 'boolean',
+    currency: 'string',
+    cursor: 'string',
+    limit: 'integer',
+  },
+  esimsGetUsageHistory: { page: 'integer', limit: 'integer', from: 'string', to: 'string' },
+  esimsGetStatusEvents: { page: 'integer', limit: 'integer', from: 'string', to: 'string' },
+  esimsGetLocationEvents: { page: 'integer', limit: 'integer', from: 'string', to: 'string' },
+  flightsGetPlaces: { q: 'string', category: 'string', limit: 'integer' },
+  giftCardsSearch: {
+    countryCode: 'string',
+    category: 'string',
+    valueType: 'string',
+    q: 'string',
+    isRedeemableGlobally: 'boolean',
+    currency: 'string',
+    page: 'integer',
+    limit: 'integer',
+  },
+  giftCardsGetCatalog: {
+    countryCode: 'string',
+    category: 'string',
+    valueType: 'string',
+    isRedeemableGlobally: 'boolean',
+    currency: 'string',
+    cursor: 'string',
+    limit: 'integer',
+  },
+  giftCardsGetCard: { currency: 'string' },
+  hotelsGetDestinations: { q: 'string', countryCode: 'string', limit: 'integer' },
+  orderItemsListItemChanges: { updatedSince: 'string', cursor: 'string', limit: 'integer' },
+  orderItemsListPartnerChanges: { updatedSince: 'string', cursor: 'string', limit: 'integer' },
+  ordersGetAll: {
+    page: 'integer',
+    limit: 'integer',
+    startDate: 'string',
+    endDate: 'string',
+    minAmount: 'number',
+    maxAmount: 'number',
+    search: 'string',
+    referenceId: 'string',
+    channel: 'string',
+    productTypes: 'string[]',
+    orderStatuses: 'string[]',
+  },
+  utilitySearch: {
+    countryCode: 'string',
+    category: 'string',
+    serviceType: 'string',
+    q: 'string',
+    currency: 'string',
+    page: 'integer',
+    limit: 'integer',
+  },
+  utilityGetBiller: { currency: 'string' },
+  utilityGetCatalog: {
+    countryCode: 'string',
+    category: 'string',
+    serviceType: 'string',
+    currency: 'string',
+    cursor: 'string',
+    limit: 'integer',
+  },
+  walletsGetTransactions: {
+    page: 'integer',
+    limit: 'integer',
+    startDate: 'string',
+    endDate: 'string',
+    type: 'string',
+    source: 'string',
+  },
+};
+
+/** Flights are not on Sandbox. Every other generated sample uses Sandbox. */
+export function sdkClientEnvironment(operation: SdkOperation): 'sandbox' | 'production' {
+  return operation.resource === 'flights' ? 'production' : 'sandbox';
+}
+
 export const sdkOperations: readonly SdkOperation[] = [
   {
     httpMethod: 'GET',

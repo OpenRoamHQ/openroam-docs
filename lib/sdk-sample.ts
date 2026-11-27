@@ -1,13 +1,22 @@
 import type { CodeUsageGenerator } from 'fumadocs-openapi/requests/generators';
 import type { RequestData } from 'fumadocs-openapi/requests';
-import { matchSdkOperation } from './sdk-operations';
+import {
+  matchSdkOperation,
+  sdkClientEnvironment,
+  sdkQueryTypes,
+  type SdkOperation,
+  type SdkQueryType,
+} from './sdk-operations';
 
-const CLIENT_SETUP = `import { OpenRoam } from '@openroam/sdk';
+function clientSetup(operation: SdkOperation): string {
+  const environment = sdkClientEnvironment(operation);
+  return `import { OpenRoam } from '@openroam/sdk';
 
 const openroam = new OpenRoam({
   apiKey: process.env.OPENROAM_API_KEY,
-  environment: 'sandbox',
+  environment: '${environment}',
 });`;
+}
 
 const WEBHOOK_SAMPLE = `import { verifyWebhook } from '@openroam/sdk';
 
@@ -64,21 +73,32 @@ function toTsLiteral(value: unknown, indent = 0): string {
   return 'undefined';
 }
 
-function coerceQueryValue(raw: string): unknown {
-  if (raw === 'true') return true;
-  if (raw === 'false') return false;
-  if (raw === 'null') return null;
-  if (/^-?\d+$/.test(raw)) return Number(raw);
-  if (/^-?\d+\.\d+$/.test(raw)) return Number(raw);
+function coerceQueryValue(raw: string, type: SdkQueryType | undefined): unknown {
+  if (type === 'boolean') {
+    if (raw === 'true') return true;
+    if (raw === 'false') return false;
+    return raw;
+  }
+  if (type === 'integer' || type === 'number') {
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? parsed : raw;
+  }
   return raw;
 }
 
-function queryObject(query: EncodedQuery): Record<string, unknown> {
+function queryObject(query: EncodedQuery, operationId: string): Record<string, unknown> {
+  const types = sdkQueryTypes[operationId] ?? {};
   const result: Record<string, unknown> = {};
   for (const [name, encoded] of Object.entries(query)) {
     const values = encoded.values;
     if (values.length === 0) continue;
-    result[name] = values.length === 1 ? coerceQueryValue(values[0] ?? '') : values.map(coerceQueryValue);
+    const type = types[name];
+    if (type === 'string[]') {
+      result[name] = values.map((value) => coerceQueryValue(value, 'string'));
+      continue;
+    }
+    result[name] =
+      values.length === 1 ? coerceQueryValue(values[0] ?? '', type) : values.map((value) => coerceQueryValue(value, type));
   }
   return result;
 }
@@ -118,7 +138,7 @@ function generateSdkCall(data: RequestData & { url: string }): string {
     args.push(toTsLiteral(pathValues[param] ?? param));
   }
 
-  const query = queryObject((data.query ?? {}) as EncodedQuery);
+  const query = queryObject((data.query ?? {}) as EncodedQuery, operation.operationId);
   const includeQuery =
     operation.query === 'required' || (operation.query === 'optional' && Object.keys(query).length > 0);
   if (includeQuery) args.push(toTsLiteral(query));
@@ -133,7 +153,7 @@ function generateSdkCall(data: RequestData & { url: string }): string {
   if (idempotencyKey) args.push(`{ idempotencyKey: ${toTsLiteral(idempotencyKey)} }`);
 
   const call = `await openroam.${operation.resource}.${operation.name}(${args.join(', ')})`;
-  return `${CLIENT_SETUP}\n\nconst result = ${call};`;
+  return `${clientSetup(operation)}\n\nconst result = ${call};`;
 }
 
 export const typescriptSdk: CodeUsageGenerator = {

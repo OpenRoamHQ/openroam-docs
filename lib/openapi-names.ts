@@ -53,9 +53,21 @@ function webhookEventsByPage(): Map<string, string> {
   return new Map(events.map((event) => [kebabCase(event), event]));
 }
 
+function hasOpenApiMeta(data: unknown): data is { _openapi: object } {
+  return (
+    typeof data === 'object' &&
+    data !== null &&
+    '_openapi' in data &&
+    typeof data._openapi === 'object' &&
+    data._openapi !== null
+  );
+}
+
 /**
- * Names each webhook page in the sidebar after its event, such as `order.fulfillment.updated`,
- * instead of the sentence that describes it.
+ * Page-tree tweaks for the API reference:
+ * - Name each webhook page after its event, such as `order.fulfillment.updated`.
+ * - Drop the full OpenAPI description from nav (next/prev). The Fumadocs OpenAPI
+ *   plugin already puts the HTTP method on the title; that is enough for those cards.
  */
 export function webhookEventNamesPlugin(): LoaderPlugin {
   const events = webhookEventsByPage();
@@ -65,10 +77,19 @@ export function webhookEventNamesPlugin(): LoaderPlugin {
     name: 'openroam:webhook-event-names',
     enforce: 'post',
     transformPageTree: {
-      file(node) {
-        if (!node.url.startsWith(prefix)) return node;
-        const event = events.get(node.url.slice(prefix.length));
-        return event ? { ...node, name: event } : node;
+      file(node, filePath) {
+        let next = node;
+        if (node.url.startsWith(prefix)) {
+          const event = events.get(node.url.slice(prefix.length));
+          if (event) next = { ...next, name: event };
+        }
+        if (filePath) {
+          const file = this.storage.read(filePath);
+          if (file?.format === 'page' && hasOpenApiMeta(file.data)) {
+            next = { ...next, description: undefined };
+          }
+        }
+        return next;
       },
     },
   };

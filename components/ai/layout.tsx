@@ -21,6 +21,8 @@ function ChatLayout(props: DocsLayoutProps) {
       <DocsTopBar />
       <Layout
         {...props}
+        // Sidebar dropdown switches Guides / API reference. Never the top tab strip.
+        tabMode="auto"
         aiChat={{ open, onOpenChange: setOpen, panel: <AIChatPanel /> }}
         slots={{
           ...props.slots,

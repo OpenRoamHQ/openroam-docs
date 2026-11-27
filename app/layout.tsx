@@ -60,6 +60,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
           <Banner
             id="cancellation-api-2026-11"
             variant="rainbow"
+            className="z-50"
             rainbowColors={[
               'rgba(198, 242, 78, 0.45)',
               'rgba(198, 242, 78, 0.45)',

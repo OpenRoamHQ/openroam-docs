@@ -1,3 +1,5 @@
+import { environments } from './shared';
+
 /**
  * `@openroam/sdk` methods, mapped from OpenRoamHQ/openroam-sdks `sdks/typescript/src/client.ts`
  * and `spec/names.json`. Do not invent methods; keep this in lockstep with that client.
@@ -184,6 +186,11 @@ export const sdkQueryTypes: Record<string, Record<string, SdkQueryType>> = {
 /** Flights are not on Sandbox. Every other generated sample uses Sandbox. */
 export function sdkClientEnvironment(operation: SdkOperation): 'sandbox' | 'production' {
   return operation.resource === 'flights' ? 'production' : 'sandbox';
+}
+
+/** API host for the operation's sample environment. Curl uses this to force Production on flights. */
+export function sampleApiHost(operation: SdkOperation): string {
+  return environments[sdkClientEnvironment(operation)].apiUrl;
 }
 
 /**

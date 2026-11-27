@@ -9,7 +9,9 @@ import { environments } from './shared';
  *
  * The specification lists Production as its only server. The reference also offers Sandbox and
  * lists it first, so copied code samples point at test money by default. Production is shown as
- * Production (Live). This is done here, in memory, and the file on disk stays exactly as published.
+ * Production (Live). Flights are not on Sandbox: those paths override the document servers with
+ * Production only, so curl on `/v1/flights/*` uses that host. This is done here, in memory, and
+ * the file on disk stays exactly as published.
  */
 async function loadPartnerApi() {
   const file = path.join(process.cwd(), 'openapi', 'openapi.json');
@@ -26,11 +28,24 @@ async function loadPartnerApi() {
       'Partner API key in the `X-Partner-Key` header. Examples on this site use `$OPENROAM_API_KEY`.';
   }
 
+  const productionServer = {
+    url: environments.production.apiUrl,
+    description: environments.production.name,
+  };
+  const paths = document.paths as Record<string, Record<string, unknown>> | undefined;
+  if (paths) {
+    for (const [path, pathItem] of Object.entries(paths)) {
+      if (path.startsWith('/v1/flights')) {
+        pathItem.servers = [productionServer];
+      }
+    }
+  }
+
   return {
     ...document,
     servers: [
       { url: environments.sandbox.apiUrl, description: environments.sandbox.name },
-      { url: environments.production.apiUrl, description: environments.production.name },
+      productionServer,
     ],
   };
 }

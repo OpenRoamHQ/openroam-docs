@@ -1,7 +1,9 @@
 import type { CodeUsageGenerator } from 'fumadocs-openapi/requests/generators';
+import { curl as fumadocsCurl } from 'fumadocs-openapi/requests/generators/curl';
 import type { RequestData } from 'fumadocs-openapi/requests';
 import {
   matchSdkOperation,
+  sampleApiHost,
   sdkClientEnvironment,
   sdkQueryTypes,
   usesCheckoutConfirmationKey,
@@ -44,6 +46,19 @@ function requestPathname(url: string): string {
   } catch {
     const [path] = url.split('?');
     return path ?? url;
+  }
+}
+
+function rewriteSampleUrl(url: string, host: string): string {
+  try {
+    const parsed = new URL(url, host);
+    const next = new URL(host);
+    next.pathname = parsed.pathname;
+    next.search = parsed.search;
+    next.hash = parsed.hash;
+    return next.toString();
+  } catch {
+    return url;
   }
 }
 
@@ -165,5 +180,22 @@ export const typescriptSdk: CodeUsageGenerator = {
   lang: 'ts',
   generate(data) {
     return generateSdkCall(data);
+  },
+};
+
+/**
+ * Fumadocs builds `data.url` from the document's first server (Sandbox). Flights are Production
+ * (Live) only, so rewrite the host from the matched operation before emitting curl.
+ */
+export const curlSample: CodeUsageGenerator = {
+  ...fumadocsCurl,
+  generate(data, ctx) {
+    const pathname = requestPathname(data.url);
+    const matched = matchSdkOperation(data.method, pathname);
+    if (!matched) return fumadocsCurl.generate(data, ctx);
+    return fumadocsCurl.generate(
+      { ...data, url: rewriteSampleUrl(data.url, sampleApiHost(matched.operation)) },
+      ctx,
+    );
   },
 };

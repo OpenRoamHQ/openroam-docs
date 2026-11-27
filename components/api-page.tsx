@@ -3,11 +3,10 @@ import { preload } from 'react-dom';
 import { useLayoutEffect, type ReactNode } from 'react';
 import { createOpenAPIPage } from 'fumadocs-openapi/ui';
 import { createCodeUsageGeneratorRegistry } from 'fumadocs-openapi/requests/generators';
-import { curl } from 'fumadocs-openapi/requests/generators/curl';
 import { useExampleRequests, useOperation } from 'fumadocs-openapi/operation';
 import type { AuthProvider } from 'fumadocs-openapi/playground';
 import { matchSdkOperation, usesCheckoutConfirmationKey } from '@/lib/sdk-operations';
-import { typescriptSdk } from '@/lib/sdk-sample';
+import { curlSample, typescriptSdk } from '@/lib/sdk-sample';
 
 /** Same placeholders as the guides — never a real key. */
 const PARTNER_API_KEY_PLACEHOLDER = '$OPENROAM_API_KEY';
@@ -19,7 +18,7 @@ const PARTNER_API_KEY_HEADER = 'X-Partner-Key';
 // (see InjectPartnerKeySamples) and never runs on browserSession-only operations.
 const codeUsages = createCodeUsageGeneratorRegistry();
 codeUsages.add('ts', typescriptSdk);
-codeUsages.add('curl', curl);
+codeUsages.add('curl', curlSample);
 
 const partnerApiKeyAuth: AuthProvider = {
   on: 'PartnerApiKey',

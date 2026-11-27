@@ -188,7 +188,7 @@ export function sdkClientEnvironment(operation: SdkOperation): 'sandbox' | 'prod
   return operation.resource === 'flights' ? 'production' : 'sandbox';
 }
 
-/** Host copied into curl samples. Flights use Production (Live); everything else uses Sandbox. */
+/** API host for the operation's sample environment. Curl uses this to force Production on flights. */
 export function sampleApiHost(operation: SdkOperation): string {
   return environments[sdkClientEnvironment(operation)].apiUrl;
 }

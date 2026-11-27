@@ -184,15 +184,17 @@ export const typescriptSdk: CodeUsageGenerator = {
 };
 
 /**
- * Fumadocs builds `data.url` from the document's first server (Sandbox). Flights are Production
- * (Live) only, so rewrite the host from the matched operation before emitting curl.
+ * Fumadocs passes the selected server in `data.url`. Keep it for every operation except Flights,
+ * which are Production (Live) only and must not copy the Sandbox host.
  */
 export const curlSample: CodeUsageGenerator = {
   ...fumadocsCurl,
   generate(data, ctx) {
     const pathname = requestPathname(data.url);
     const matched = matchSdkOperation(data.method, pathname);
-    if (!matched) return fumadocsCurl.generate(data, ctx);
+    if (!matched || matched.operation.resource !== 'flights') {
+      return fumadocsCurl.generate(data, ctx);
+    }
     return fumadocsCurl.generate(
       { ...data, url: rewriteSampleUrl(data.url, sampleApiHost(matched.operation)) },
       ctx,

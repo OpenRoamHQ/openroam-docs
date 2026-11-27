@@ -68,7 +68,7 @@ A timeout or a `5xx` does not prove that nothing was bought. Repeat with the sam
 |---|---|
 | Cancellation confirm, eSIM provisioning, wallet transfer, email resend | `200` with the result of the first call, as it reads now. Nothing runs again: a resend sends no second email |
 | Cancellation quote | `200` with a fresh quote. The same key and body price the cancellation again |
-| Change commands | `200` with the same change, as it reads now. After a timeout or `5xx`, resend the **same** key and body; do not mint a new key until you know no change exists ([list the item's changes](/docs/api-reference/order-items/list-item-changes)). Repeating an automatic confirmation can resume it. An expired automatic quote needs a new request and key |
+| Change commands | `200` with the same change, as it reads now. After a timeout or `5xx`, resend the **same** key and body; do not mint a new key until you know no change exists ([list the item's changes](/docs/api-reference/order-items/list-item-changes)). Repeating an automatic confirmation can resume it. Once an automatic quote has expired unconfirmed, repeating its `request` answers `404 / 10004`: send a new request with a new key |
 
 On every keyed route, a request still running is `409 / 12002` with `Retry-After`, and a changed body is `409 / 12001`.
 

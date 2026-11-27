@@ -61,19 +61,22 @@ Agent rules that mirror these checks live in `AGENTS.md`.
 
 ## Spec sync
 
-`openapi/openapi.json` is a byte-for-byte copy of `spec/openapi.json` on the `main` branch of
-`OpenRoamHQ/openroam-sdks`, which the backend publishes. The API reference, code samples, Markdown
-copies and `/openapi.json` all come from it.
+`openapi/openapi.json` is a byte-for-byte copy of `spec/openapi.source.json` on the `main` branch of
+`OpenRoamHQ/openroam-sdks`: the specification as the backend publishes it. The API reference, code
+samples, Markdown copies and `/openapi.json` all come from it.
+
+Do not copy `spec/openapi.json` from that repository. It is the generator input, and a one-line package
+description replaces its API overview.
 
 **Never edit `openapi/openapi.json` by hand.** Change the backend, let it publish, then refresh:
 
 ```bash
 # from a local clone of openroam-sdks
 git -C ../openroam-sdks fetch origin
-git -C ../openroam-sdks show origin/main:spec/openapi.json | pnpm sync:spec -
+git -C ../openroam-sdks show origin/main:spec/openapi.source.json | pnpm sync:spec -
 
 # or from a file or a URL
-pnpm sync:spec ../openroam-sdks/spec/openapi.json
+pnpm sync:spec ../openroam-sdks/spec/openapi.source.json
 pnpm sync:spec https://example.com/openapi.json
 ```
 

@@ -186,6 +186,14 @@ export function sdkClientEnvironment(operation: SdkOperation): 'sandbox' | 'prod
   return operation.resource === 'flights' ? 'production' : 'sandbox';
 }
 
+/**
+ * Confirm and fail take a site confirmation key (`orck_...`) in `X-Partner-Key`.
+ * A partner API key is `403`. Other checkout methods still use the partner key.
+ */
+export function usesCheckoutConfirmationKey(operation: SdkOperation): boolean {
+  return operation.resource === 'checkouts' && (operation.name === 'confirm' || operation.name === 'fail');
+}
+
 export const sdkOperations: readonly SdkOperation[] = [
   {
     httpMethod: 'GET',

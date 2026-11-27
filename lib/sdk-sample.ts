@@ -4,16 +4,20 @@ import {
   matchSdkOperation,
   sdkClientEnvironment,
   sdkQueryTypes,
+  usesCheckoutConfirmationKey,
   type SdkOperation,
   type SdkQueryType,
 } from './sdk-operations';
 
 function clientSetup(operation: SdkOperation): string {
   const environment = sdkClientEnvironment(operation);
+  const apiKey = usesCheckoutConfirmationKey(operation)
+    ? 'process.env.OPENROAM_CHECKOUT_CONFIRMATION_KEY'
+    : 'process.env.OPENROAM_API_KEY';
   return `import { OpenRoam } from '@openroam/sdk';
 
 const openroam = new OpenRoam({
-  apiKey: process.env.OPENROAM_API_KEY,
+  apiKey: ${apiKey},
   environment: '${environment}',
 });`;
 }

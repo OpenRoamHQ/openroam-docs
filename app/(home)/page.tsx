@@ -152,7 +152,7 @@ export default function HomePage() {
               Choose a path
             </h2>
             <p className="home-muted mt-2 text-sm leading-relaxed text-pretty">
-              Auth, Sandbox, orders, webhooks, reference and SDKs — the six jobs partners hit first.
+              Auth, Sandbox, orders, webhooks, the API reference, or an SDK.
             </p>
           </div>
 
@@ -188,10 +188,10 @@ export default function HomePage() {
         <div className="mx-auto w-full max-w-5xl">
           <div className="mb-8 max-w-xl md:mb-10">
             <h2 className="font-heading text-xl font-medium tracking-tight md:text-2xl">
-              The same three steps for every product.
+              Search, quote, then order.
             </h2>
             <p className="home-muted mt-2 text-sm">
-              Search, quote, then order. One model across the catalogue.
+              The same three steps for every product.
             </p>
           </div>
 

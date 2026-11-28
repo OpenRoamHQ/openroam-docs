@@ -3,7 +3,7 @@ title: Browser sessions
 description: Mint a short-lived token on your server so a page on your site can browse and quote at traveller prices, without your API key in the browser.
 ---
 
-Let a page on your own website search the catalog and quote prices for one of your hosted sites. Your server mints a short-lived token with your API key and returns it to the page. The page calls the Partner API with `Authorization: Bearer` and sees **traveller prices** for that site only. It never sees your key or what OpenRoam charges you. To complete a purchase, send the traveller to a [checkout link](/docs/checkout-links) on the site's address (`siteUrl`).
+Let a page on your own website search the catalog and quote prices for one of your hosted sites. Your server mints a short-lived token with your API key and returns it to the page. The page calls the Partner API with `Authorization: Bearer` and sees **traveller prices** for that site only. It never sees your key or what OpenRoam charges you. To complete a purchase, send the traveller to a [checkout link](/docs/checkout-links) on `siteUrl`.
 
 <Callout title="Pre-release">
 Browser sessions are new and rolling out on Sandbox. They are not on Production (Live) yet. See [Environments](/docs/environments).
@@ -19,8 +19,8 @@ A token:
 ## Before you start
 
 1. **A live hosted site.** The site is published and selling now.
-2. **Your page's origin on the site.** In the partner dashboard, open the site's settings and add the origin to **Allowed embed origins**: `https://` and a domain, with a port only if your page uses one, such as `https://shop.acme-travel.com`. No path, no slash at the end, no wildcard; at most 10. A site with no origins cannot mint a session.
-3. **Any active API key.** No order permission applies: a `read` key may mint.
+2. **Your page's origin on the site.** In the partner dashboard, open the site's settings and add the origin to **Allowed embed origins**: `https://` and a domain, with a port only if your page uses one, such as `https://shop.acme-travel.com`. No path, no trailing slash, no wildcard. At most 10. A site with no origins cannot mint a session.
+3. **Any active API key.** No order permission applies. A `read` key may mint.
 
 ## How it works
 
@@ -36,7 +36,7 @@ Add a route to your own server, behind your own sign-in, bot check or visitor li
 
 ### Your server mints a session
 
-It calls `POST /v1/browser-sessions` with `X-Partner-Key`, and returns the `token`, `expiresAt` and `siteUrl` to the page. Never the key.
+It calls `POST /v1/browser-sessions` with `X-Partner-Key`, and returns `token`, `expiresAt` and `siteUrl` to the page. Never the key.
 
 </Step>
 <Step>
@@ -101,7 +101,7 @@ The answer is `201`:
 
 - `token` is shown this once. OpenRoam keeps only a hash of it.
 - `siteUrl` is the site's address for travellers: its verified custom domain, else its subdomain. It is `null` while the site was never published.
-- There is no `Idempotency-Key`. A retried mint makes a second token, and both expire.
+- There is no `Idempotency-Key`. A retried mint makes a second token. Both expire.
 - A token cannot be renewed. Mint a new one before `expiresAt`.
 
 A minimal mint route with Node.js and Express. Server-side `fetch` sends no `Origin` header:
@@ -134,7 +134,7 @@ app.post('/api/openroam-session', async (_req, res) => {
 
 ## Use the token in the page
 
-The page sends `Authorization: Bearer`. Do not use `@openroam/sdk` in the browser: it sends your API key.
+The page sends `Authorization: Bearer`. Do not use `@openroam/sdk` in the browser. It sends your API key.
 
 ```ts
 // `session` is what your mint route returned: { token, expiresAt, siteUrl }.
@@ -168,7 +168,7 @@ The [API reference](/docs/api-reference) names the token `browserSession`, an HT
 
 ### What a page may not send
 
-The page quotes new purchases that the site sells. The site's checkout quotes again with its own price check before the traveller pays. So a session refuses these with `400 / 10001`, `NOT_ALLOWED` at the member:
+The page quotes new purchases that the site sells. The site's checkout quotes again with its own price check before the traveller pays. A session refuses these with `400 / 10001`, `NOT_ALLOWED` at the member:
 
 | Request | Refused member |
 |---|---|
@@ -202,9 +202,9 @@ Under a session, every price is the site's traveller price: the site's price rul
 | Costly calls of each token: every quote, the mixed quote, airtime search and number lookup | 30 over the token's life. A mixed quote counts once |
 | Mints with each API key | 10 a second, 300 a minute, 10,000 an hour |
 
-Past one of these limits, the answer is `429 / 10006` with `Retry-After`. The page can read `Retry-After` and the `X-Rate-Limit-Limit`, `X-Rate-Limit-Remaining` and `X-Rate-Limit-Reset` headers, which show the token's budget (the key's budget for a mint).
+Past one of these limits, the answer is `429 / 10006` with `Retry-After`. The page can read `Retry-After` and the `X-Rate-Limit-Limit`, `X-Rate-Limit-Remaining` and `X-Rate-Limit-Reset` headers. Those show the token's budget, or the key's budget for a mint.
 
-A site also holds at most **100 live sessions** at once. This is a cap, not a rate: a mint beyond it is `409 / 19008`, `BROWSER_SESSION_LIMIT_REACHED`, with no `Retry-After`. Expired sessions do not count, so wait for one to expire, or revoke the site's sessions.
+A site also holds at most **100 live sessions** at once. This is a cap, not a rate. A mint beyond it is `409 / 19008`, `BROWSER_SESSION_LIMIT_REACHED`, with no `Retry-After`. Expired sessions do not count. Wait for one to expire, or revoke the site's sessions.
 
 ## Errors
 
@@ -241,7 +241,7 @@ The checks run in this order, and the first that fails answers:
 | `403 / 10003`, `SITE_NOT_LIVE` at `headers.Authorization` | The site does not sell now |
 | `403 / 10003`, `NOT_ALLOWED` at `headers.Authorization` | The site no longer sells the route's product |
 
-Every `401` reads the same, so it says nothing about the token. A mixed quote item whose product is not in the session, or no longer sold by the site, is `403 / 10003`, `NOT_ALLOWED` at `items[i].productType`. Rate limits answer `429 / 10006` before any of these checks. See [Errors](/docs/errors) for the error body.
+Every `401` reads the same, so it says nothing about the token. A mixed quote item whose product is not in the session, or no longer sold by the site, is `403 / 10003`, `NOT_ALLOWED` at `items[i].productType`. Rate limits answer `429 / 10006` before any of these checks. See [Errors](/docs/errors).
 
 </Accordion>
 </Accordions>
@@ -274,10 +274,10 @@ A session never takes a payment. Send the traveller to a [checkout link](/docs/c
 
 ## Local page origins (Sandbox only)
 
-While you test against Sandbox, you can mint a session for a local page origin even when the site does not list it: `http://localhost` or a name under `.localhost`, with or without a port, such as `http://localhost:3000`. Production (Live) never accepts a local origin, and `https://localhost` is not one.
+While you test against Sandbox, you can mint a session for a local page origin even when the site does not list it: `http://localhost` or a name under `.localhost`, with or without a port, such as `http://localhost:3000`. Production (Live) never accepts a local origin. `https://localhost` is not one.
 
 ## Where to next
 
-- Match hosts and keys in [Environments](/docs/environments).
-- Send travellers to pay with [Checkout links](/docs/checkout-links).
-- Read [`POST /v1/browser-sessions`](/docs/api-reference/browser-sessions/create) in the API reference.
+- Hosts and keys: [Environments](/docs/environments).
+- Send travellers to pay: [Checkout links](/docs/checkout-links).
+- Mint route: [`POST /v1/browser-sessions`](/docs/api-reference/browser-sessions/create).

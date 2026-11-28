@@ -3,24 +3,24 @@ title: eSIMs
 description: Sell data eSIM plans for a country, a region or the world, deliver the install details, and manage the eSIM after purchase.
 ---
 
-Sell data eSIM plans by destination: search the catalog, quote and order, then deliver installation details or manage the line after purchase.
+Search, quote and order data eSIM plans by destination. Then deliver install details or manage the line.
 
-This page covers eSIM-specific routes and fields. Authentication, environments, idempotency, errors, webhooks and the order envelope are shared by every product: [Quickstart](/docs/quickstart), [Authentication](/docs/authentication), [Environments](/docs/environments), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
+Shared rules: [Authentication](/docs/authentication), [Orders](/docs/orders), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks).
 
 ## What you can sell
 
-OpenRoam sells data eSIM plans by destination. A destination is one country (`local`), a region such as Europe (`regional`) or the whole world (`global`). Each destination lists offers: plans with a data allowance, a validity in days and a price.
+A destination is one country (`local`), a region such as Europe (`regional`) or the whole world (`global`). Each destination lists offers: plans with a data allowance, a validity in days and a price.
 
 You can sell:
 
 - **A new eSIM.** Installed at once (the default) or as a deferred entitlement that you provision later.
 - **A top-up.** An extra plan added to an eSIM you already bought, addressed by its ICCID.
 
-An eSIM has no monetary value, so there is no `inputs.value` on this product. The price guard is `inputs.maxPrice`.
+An eSIM has no monetary value, so there is no `inputs.value`. The price guard is `inputs.maxPrice`.
 
 ## The flow
 
-Search destinations, price the cart with quote, then place the order with an `Idempotency-Key`.
+Search destinations, quote, then order with an `Idempotency-Key`.
 
 <Steps>
 <Step>
@@ -43,19 +43,19 @@ Unknown query parameters are rejected with `400 / 10001` (`UNSUPPORTED_FIELD`).
 
 ### Quote
 
-[`POST /v1/esims/quote`](/docs/api-reference/esims/quote) prices an order body. It has no side effects: nothing is charged or reserved, and a quote does not expire or bind the order. To hold a quoted price, send it as `inputs.maxPrice` in the order.
+[`POST /v1/esims/quote`](/docs/api-reference/esims/quote) prices an order body. Nothing is charged or reserved. A quote does not expire or bind the order. To hold a quoted price, send it as `inputs.maxPrice` in the order.
 
 </Step>
 <Step>
 
 ### Order
 
-[`POST /v1/esims/order`](/docs/api-reference/esims/create-order) takes the same body as the quote. It needs an `Idempotency-Key` header and an API key with the `manage` permission. The response is the shared order envelope, read later with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id). See [Idempotency](/docs/idempotency) and [Orders](/docs/orders).
+[`POST /v1/esims/order`](/docs/api-reference/esims/create-order) takes the same body as the quote. It needs an `Idempotency-Key` and an API key with the `manage` permission. The response is the shared order envelope. Read it later with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id). See [Idempotency](/docs/idempotency) and [Orders](/docs/orders).
 
 </Step>
 </Steps>
 
-You can also buy eSIMs together with other products through [`POST /v1/orders`](/docs/api-reference/orders/create-order), where each item adds `productType: "esim"`.
+You can also buy eSIMs with other products through [`POST /v1/orders`](/docs/api-reference/orders/create-order). Each item adds `productType: "esim"`.
 
 ## Destinations and offers
 
@@ -105,7 +105,7 @@ A destination looks like this (shortened):
 }
 ```
 
-Things to know:
+Notes:
 
 - `id` is the destination id. `publicId` on an offer is the id you quote and order with. Treat both as opaque. A destination id is never orderable; sent as a `publicId` it gives `400 / 11004`.
 - `countryCode` is an ISO 3166-1 alpha-2 code for a local destination and null for a regional or global one. `destinationCode` is the destination's own code, such as `FR`, `EU` or `NAM`.
@@ -225,7 +225,7 @@ A top-up adds a plan to an eSIM you already bought.
 ```
 
 <Callout type="warn">
-`inputs.iccid` is what makes an item a top-up. A top-up offer has the same `publicId` as the plan sold as a new eSIM. The same item without `inputs.iccid` is quoted and ordered as a new eSIM, and no error reports the missing ICCID. Always send `inputs.iccid` with a top-up offer.
+`inputs.iccid` is what makes an item a top-up. A top-up offer has the same `publicId` as the plan sold as a new eSIM. The same item without `inputs.iccid` is quoted and ordered as a new eSIM. No error reports the missing ICCID. Always send `inputs.iccid` with a top-up offer.
 </Callout>
 
 Top-up rules:
@@ -420,12 +420,12 @@ Subscribe to these events to follow an eSIM without polling. See [Webhooks](/doc
 
 ## Testing in Sandbox
 
-Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, pricing, wallet payment, refunds and webhooks behave as in Production (Live). The catalog is synthetic: prices and outcomes are test data, and the install details cannot install a working eSIM.
+Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, pricing, wallet payment, refunds and webhooks behave as in Production (Live). The catalog is synthetic. Install details cannot install a working eSIM.
 
 <Accordions multiple>
 <Accordion title="Scenarios" id="esim-sandbox-scenarios">
 
-`POST /v1/esims/order` and the shared `POST /v1/orders` accept the `OpenRoam-Sandbox-Scenario` header. Official clients do not send it; use curl to choose an outcome.
+`POST /v1/esims/order` and `POST /v1/orders` accept `OpenRoam-Sandbox-Scenario`. Official clients do not send it. Use curl to choose an outcome.
 
 | Value | Result |
 |---|---|
@@ -509,11 +509,11 @@ Paths below are for the `items[]` bodies. They are prefixed with `items[i].` on 
 </Accordion>
 </Accordions>
 
-Check which services are enabled with [`GET /v1/account/services`](/docs/api-reference/account/get-services). Idempotency errors are shared across products; see [Idempotency](/docs/idempotency). For the common error format and the remaining codes, see [Errors](/docs/errors).
+Check enabled products with [`GET /v1/account/services`](/docs/api-reference/account/get-services). Shared idempotency errors: [Idempotency](/docs/idempotency). Shared error body: [Errors](/docs/errors).
 
 ## Next steps
 
-- [Quickstart](/docs/quickstart) for your first order.
-- [Authentication](/docs/authentication) and [Environments](/docs/environments) for keys and hosts.
-- [Orders](/docs/orders) for order and item status, cancellation and changes.
-- [Webhooks](/docs/webhooks) for signing and retries.
+- First order: [Quickstart](/docs/quickstart).
+- Keys and hosts: [Authentication](/docs/authentication), [Environments](/docs/environments).
+- Order status: [Orders](/docs/orders).
+- Signing and retries: [Webhooks](/docs/webhooks).

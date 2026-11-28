@@ -3,13 +3,13 @@ title: Hotels
 description: Search hotel stays, quote a rate, book it for named guests, and manage cancellations and changes.
 ---
 
-Book prepaid hotel stays: search by place or hotel id, quote a rate before its `publicId` expires, and order with guest and holder details.
+Search by place or hotel id, quote a rate before its `publicId` expires, and order with guest and holder details.
 
 ## What you can sell
 
 Hotel stays, booked and paid in advance. Search a place (or a list of hotels) for dates, rooms and a guest market, pick a rate, quote it, and book it in the name of a lead guest. Every price is for the whole stay: all rooms and all nights.
 
-This page covers hotel routes and fields. Authentication, environments, idempotency, errors, webhooks and the order envelope are shared by every product: [Quickstart](/docs/quickstart), [Authentication](/docs/authentication), [Environments](/docs/environments), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
+Shared rules: [Authentication](/docs/authentication), [Orders](/docs/orders), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks).
 
 ## The flow
 
@@ -31,7 +31,7 @@ Reference data routes:
 - [`GET /v1/hotels/catalog/files`](/docs/api-reference/hotels/get-catalog-files) links downloadable files of the whole
   hotel catalog, so you can build hotel pages up front. The files hold content only, never prices.
 
-Four things work differently from the other products:
+Four differences from the other products:
 
 - **Search is a POST with a JSON body.** Rooms with child ages do not fit a query string. It is the one route that
   does not browse with GET.
@@ -42,7 +42,7 @@ Four things work differently from the other products:
 - **A price cap protects the order.** See [Price cap at order](#price-cap-at-order).
 
 Every route needs your partner key and hotels enabled for your account. Only `order` also needs the `manage`
-permission and an `Idempotency-Key` header.
+permission and an `Idempotency-Key`.
 
 ## Search
 
@@ -206,9 +206,9 @@ after 30 minutes, so do not store it.
 ```
 
 The hotel's facts (`starRating`, `address`, `coordinates`, `imageUrls`, `amenityGroups`, `contact`, `displayGroup`) are
-fields of the item itself, and `availableFilters` sits beside `items`. An offer keeps its own facts under `details`.
+fields of the item itself. `availableFilters` sits beside `items`. An offer keeps its own facts under `details`.
 
-The offer fields partners use most:
+Offer fields you use most:
 
 | Field | Meaning |
 |---|---|
@@ -224,13 +224,13 @@ The offer fields partners use most:
 | `details.guestNameRules` | What the booking accepts as a first and last name, so your form can validate before ordering. |
 | `details.allowsSpecialRequests`, `details.specialRequestOptions` | When stated, whether requests are accepted and the `{ code, name }` options to send as `specialRequestCodes`. |
 
-A rate that OpenRoam does not sell to you is not listed. Rates that are paid at the property or that need a deposit
-are not sold at the moment: they are left out of search and refused at quote and order with `409 / 11003`.
+A rate that OpenRoam does not sell to you is not listed. Rates paid at the property or that need a deposit
+are not sold at the moment. They are left out of search and refused at quote and order with `409 / 11003`.
 
 **Minimum selling price.** When `details.minimumSellingPrice` is set, you must not sell the stay to the traveller below
 that amount. It covers the whole stay and is separate from `price`. A null value means no minimum can be stated, not
 that you may ignore a retail restriction. The quote returns the refreshed amount at
-`items[].rate.minimumSellingPrice`, so check it again before you sell.
+`items[].rate.minimumSellingPrice`. Check it again before you sell.
 
 ## Quote and order
 
@@ -391,7 +391,7 @@ has passed, are not a change.
 />
 
 The booking completes after payment. Follow it with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id) or
-the [`order.fulfillment.updated`](/docs/api-reference/webhooks/order-fulfillment-updated) webhook.
+[`order.fulfillment.updated`](/docs/api-reference/webhooks/order-fulfillment-updated).
 
 ## Booking terms
 
@@ -538,7 +538,7 @@ without sending that webhook, so read the order again after
 
 ## After purchase
 
-These calls are shared by every product; see [Orders](/docs/orders).
+These calls are shared by every product. See [Orders](/docs/orders).
 
 ### Cancel
 
@@ -617,9 +617,9 @@ replacement map, and replace your previous map instead of appending to it.
 
 ## Testing in Sandbox
 
-Sandbox supports hotels. It uses the same routes, validation, pricing and webhooks as Production (Live) with a synthetic
-catalog and test wallet funds; see [Environments](/docs/environments). Search issues fresh, stay-specific offers each
-time, and availability does not run out.
+Sandbox uses the same routes, validation, pricing and webhooks as Production (Live) with a synthetic
+catalog and test wallet funds. See [Environments](/docs/environments). Search issues fresh, stay-specific offers each
+time. Availability does not run out.
 
 <Accordions multiple>
 <Accordion title="Destinations, stays and changes" id="hotels-sandbox-catalog">
@@ -658,8 +658,8 @@ Ways to exercise the edge cases:
 </Accordion>
 <Accordion title="Scenarios" id="hotels-sandbox-scenarios">
 
-On `POST /v1/hotels/order` (and the shared `POST /v1/orders`), the `OpenRoam-Sandbox-Scenario` header selects the
-outcome. Official clients do not send this header; use curl (see [Environments](/docs/environments#choose-a-fulfillment-outcome)).
+On `POST /v1/hotels/order` (and `POST /v1/orders`), `OpenRoam-Sandbox-Scenario` selects the
+outcome. Official clients do not send this header. Use curl (see [Environments](/docs/environments#choose-a-fulfillment-outcome)).
 
 | Header value | Result |
 |---|---|
@@ -684,7 +684,7 @@ that refund. Use the same cancellation route to cancel a refundable confirmed bo
 
 ## Errors to handle
 
-Shared error handling is in [Errors](/docs/errors). Branch on `code`, not on the message, and keep `requestId` for
+Shared error handling is in [Errors](/docs/errors). Branch on `code`, not on the message. Keep `requestId` for
 support.
 
 <Accordions multiple>
@@ -730,5 +730,5 @@ support.
 </Accordion>
 </Accordions>
 
-Browse routes reject any unknown query parameter with `400 / 10001` and the reason `UNSUPPORTED_FIELD`. A failing quote
+Browse routes reject any unknown query parameter with `400 / 10001` and reason `UNSUPPORTED_FIELD`. A failing quote
 or order creates and charges nothing.

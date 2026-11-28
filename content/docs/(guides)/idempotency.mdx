@@ -3,13 +3,13 @@ title: Idempotency
 description: Retry purchases and other changes safely with the Idempotency-Key header.
 ---
 
-Send an `Idempotency-Key` on every route that buys, refunds or changes data. The same key and body never run twice: you get the first call's result. Timeouts and `5xx` responses are safe to retry.
+Send an `Idempotency-Key` on every route that buys, refunds or changes data. The same key and body never run twice. You get the first call's result. Timeouts and `5xx` responses are safe to retry.
 
 ## Which routes need it
 
-- Placing an order: every product's `POST /v1/<product>/order` and the mixed `POST /v1/orders`.
+- Placing an order: every product's `POST /v1/<product>/order` and mixed `POST /v1/orders`.
 - After purchase: cancellation quote and confirm, and item changes (`request` / `confirm` / `decline` / `cancel`) under `/v1/order-items/{id}/`.
-- eSIM provisioning, wallet transfers, and resending a traveller email.
+- eSIM provisioning, wallet transfers, and traveller email resend.
 
 Each route in the [API reference](/docs/api-reference) shows whether it takes the header.
 
@@ -20,7 +20,7 @@ Each route in the [API reference](/docs/api-reference) shows whether it takes th
 - On a timeout, a network error or a `5xx`, send **the same request with the same key and the same body**.
 - Use a new key only for a new, intentional operation.
 
-A missing or empty key is `400 / 10001` with `details[0].path` `headers.Idempotency-Key` and reason `REQUIRED`; a value that is not a UUID has the reason `INVALID_VALUE`. Nothing runs in either case.
+A missing or empty key is `400 / 10001` at `headers.Idempotency-Key` with reason `REQUIRED`. A value that is not a UUID has reason `INVALID_VALUE`. Nothing runs in either case.
 
 The key is scoped to your account and to the operation. Rotating your API key, or a repeat sent by another key of the same account, does not create a new order. The same UUID on two different operations does not link them.
 
@@ -44,7 +44,7 @@ The key is scoped to your account and to the operation. Rotating your API key, o
 </Accordion>
 </Accordions>
 
-A completed key never becomes free again: a new purchase needs a new key. A repeat does not retry payment or delivery; it returns the order as it is. A rejected item is refunded automatically, so delivering it again means a new order.
+A completed key never becomes free again. A new purchase needs a new key. A repeat does not retry payment or delivery. It returns the order as it is. A rejected item is refunded automatically, so delivering it again means a new order.
 
 <Callout type="warn" title="A missing response is not a failed order">
 A timeout or a `5xx` does not prove that nothing was bought. Repeat with the same key, or read your orders, before buying again with a new key.
@@ -96,6 +96,6 @@ Tell outcomes apart by HTTP status and `code`, never by `message`.
 
 ## Where to next
 
-- See every error code: [Errors](/docs/errors#idempotency).
+- Error codes: [Errors](/docs/errors#idempotency).
 - Place orders: [Orders](/docs/orders) and the [Quickstart](/docs/quickstart).
-- Include the Sandbox scenario in the keyed request when testing: [Environments](/docs/environments#choose-a-fulfillment-outcome).
+- Sandbox scenarios on keyed requests: [Environments](/docs/environments#choose-a-fulfillment-outcome).

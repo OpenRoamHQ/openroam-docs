@@ -3,24 +3,24 @@ title: Utility
 description: Pay electricity, water, gas, internet and other bills, or buy prepaid tokens and PINs, for billers in many countries.
 ---
 
-Pay or recharge utility bills: search billers by country, quote and order with the account details each offer needs, then read a token or direct-credit confirmation on the order item.
+Search billers by country, quote and order with the account details each offer needs, then read a token or direct-credit confirmation on the order item.
 
-This page covers utility-specific routes and fields. Authentication, environments, idempotency, errors, webhooks and the order envelope are shared by every product: [Quickstart](/docs/quickstart), [Authentication](/docs/authentication), [Environments](/docs/environments), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
+Shared rules: [Authentication](/docs/authentication), [Orders](/docs/orders), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks).
 
 ## What you can sell
 
-A biller is one payee in one country, such as an electricity company or a television operator. Billers belong to a category (`electricity`, `water`, `gas`, `internet`, `television`, `landline`, `voip`, `toll` or `other`) and a service type (`prepaid` or `postpaid`).
+A biller is one payee in one country, such as an electricity company or a television operator. Billers have a category (`electricity`, `water`, `gas`, `internet`, `television`, `landline`, `voip`, `toll` or `other`) and a service type (`prepaid` or `postpaid`).
 
 A biller sells fixed amounts, a range of amounts, or both. Two kinds of delivery exist:
 
 - **`directCredit`**: the payment reaches the biller. The item has no token.
 - **`token`**: the payment returns a usable token, such as a prepaid meter token or a PIN.
 
-OpenRoam sells ranged and fixed bill payments and recharges with the inputs listed on each offer. Each item pays one bill, so `quantity` is always 1. To pay the same biller twice, send two items.
+Each item pays one bill, so `quantity` is always 1. To pay the same biller twice, send two items. Use the inputs listed on each offer.
 
 ## The flow
 
-Search billers, quote the payment, then order with an `Idempotency-Key`.
+Search billers, quote, then order with an `Idempotency-Key`.
 
 <Steps>
 <Step>
@@ -41,19 +41,19 @@ Utility has no list of summaries, and no value or price filters: `valueType`, `m
 
 ### Quote
 
-[`POST /v1/utility/quote`](/docs/api-reference/utility/quote) prices an order body. It has no side effects: no token, no reservation, no expiry, no payment, and no check of the customer's account with the biller. To hold a quoted price, send it as `inputs.maxPrice` in the order.
+[`POST /v1/utility/quote`](/docs/api-reference/utility/quote) prices an order body. Nothing is charged, reserved or paid. A quote does not expire. Quoting does not produce a token. Token delivery happens only after ordering. The customer's account is not checked. To hold a quoted price, send it as `inputs.maxPrice` in the order.
 
 </Step>
 <Step>
 
 ### Order
 
-[`POST /v1/utility/order`](/docs/api-reference/utility/create-order) takes the same body as the quote. It needs an `Idempotency-Key` header and an API key with the `manage` permission. The response is the shared order envelope, read later with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id). See [Idempotency](/docs/idempotency) and [Orders](/docs/orders).
+[`POST /v1/utility/order`](/docs/api-reference/utility/create-order) takes the same body as the quote. It needs an `Idempotency-Key` and an API key with the `manage` permission. The response is the shared order envelope. Read it later with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id). See [Idempotency](/docs/idempotency) and [Orders](/docs/orders).
 
 </Step>
 </Steps>
 
-You can also pay bills together with other products through [`POST /v1/orders`](/docs/api-reference/orders/create-order), where each item adds `productType: "utility"`.
+You can also pay bills with other products through [`POST /v1/orders`](/docs/api-reference/orders/create-order). Each item adds `productType: "utility"`.
 
 ## Search
 
@@ -358,12 +358,12 @@ A bill payment cannot be taken back or changed. Once delivered, a cancellation q
 
 ## Testing in Sandbox
 
-Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, validation, pricing, wallet payment and webhooks behave as in Production (Live). The catalog and outcomes are synthetic, and no real account lookup or payment happens.
+Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, validation, pricing, wallet payment and webhooks behave as in Production (Live). The catalog and outcomes are synthetic. No real account lookup or payment happens.
 
 <Accordions multiple>
 <Accordion title="Scenarios" id="utility-sandbox-scenarios">
 
-`POST /v1/utility/order` and the shared `POST /v1/orders` accept the `OpenRoam-Sandbox-Scenario` header. Official clients do not send it; use curl to choose an outcome.
+`POST /v1/utility/order` and `POST /v1/orders` accept `OpenRoam-Sandbox-Scenario`. Official clients do not send it. Use curl to choose an outcome.
 
 | Value | Result |
 |---|---|
@@ -451,11 +451,11 @@ Paths below are for the `items[]` bodies. They are prefixed with `items[i].` on 
 
 Where an error path starts depends on the request. On quote and the product order, an unknown member inside `inputs` is reported as `$.items[i].inputs.<member>`, and a member beside `inputs` as `$.items[i].<member>`. The mixed `POST /v1/orders` reports a member inside `inputs` as `items[i].inputs.<member>`.
 
-Check which services are enabled with [`GET /v1/account/services`](/docs/api-reference/account/get-services). Idempotency errors are shared across products; see [Idempotency](/docs/idempotency). For the common error format, see [Errors](/docs/errors).
+Check enabled products with [`GET /v1/account/services`](/docs/api-reference/account/get-services). Shared idempotency errors: [Idempotency](/docs/idempotency). Shared error body: [Errors](/docs/errors).
 
 ## Next steps
 
-- [Quickstart](/docs/quickstart) for your first order.
-- [Authentication](/docs/authentication) and [Environments](/docs/environments) for keys and hosts.
-- [Orders](/docs/orders) for order and item status.
-- [Webhooks](/docs/webhooks) for signing and retries.
+- First order: [Quickstart](/docs/quickstart).
+- Keys and hosts: [Authentication](/docs/authentication), [Environments](/docs/environments).
+- Order status: [Orders](/docs/orders).
+- Signing and retries: [Webhooks](/docs/webhooks).

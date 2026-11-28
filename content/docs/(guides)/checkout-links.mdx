@@ -3,7 +3,7 @@ title: Checkout links
 description: Build a URL that opens your hosted site's checkout from your page, with an optional safe link back.
 ---
 
-Send a traveller from your page to your hosted site to book and pay. A [browser session](/docs/browser-sessions) only browses and quotes; checkout happens on the site. Build a URL from `siteUrl` (returned when you mint a session) plus catalog ids from your session calls. The site re-prices the offer, collects traveller details, takes payment, and sends order emails.
+Send a traveller from your page to your hosted site to book and pay. A [browser session](/docs/browser-sessions) only browses and quotes. Checkout happens on the site. Build a URL from `siteUrl` (returned when you mint a session) plus catalog ids from your session calls. The site re-prices the offer, collects traveller details, takes payment, and sends order emails.
 
 <Callout title="Pre-release">
 Checkout links are new and rolling out on Sandbox, with browser sessions. They are not on Production (Live) yet. See [Environments](/docs/environments).
@@ -13,11 +13,11 @@ Checkout links are new and rolling out on Sandbox, with browser sessions. They a
 
 1. A [browser session](/docs/browser-sessions) with a non-null `siteUrl` for the site the traveller should buy from.
 2. The product ids from your browse or quote calls (`destination` + `publicId` for eSIMs, and the paths in the table below for other products).
-3. If you use `return`, list your page's origin in the site's **Allowed embed origins** (the same list as for browser sessions).
+3. If you use `return`, list your page's origin in the site's **Allowed embed origins**. That is the same list as for browser sessions.
 
 ## Build a link
 
-Start from the site's address, the `siteUrl` of a browser session: its verified custom domain, else its subdomain. Add the product's path:
+Start from the site's address, the `siteUrl` of a browser session: its verified custom domain, else its subdomain. Add the product's path.
 
 | Product | Link | Opens |
 |---|---|---|
@@ -39,7 +39,7 @@ Start from the site's address, the `siteUrl` of a browser session: its verified 
 | `rooms` | Rooms separated by `,`; each room is its adults, then each child's age, separated by `-`. `2-7,1` is two adults with a 7-year-old, and one adult in a second room |
 | `destination`, `destinationName` | Optional: the place `id` from [`GET /v1/hotels/destinations`](/docs/api-reference/hotels/get-destinations), and its name |
 
-Flights have no checkout link yet: a fare opens on the site only from the site's own search.
+Flights have no checkout link yet. A fare opens on the site only from the site's own search.
 
 ## What a link may hold
 
@@ -59,7 +59,7 @@ Add `return`, the address of your page, as one encoded query value. The site the
 - is an absolute `https` address, given once, of at most 2048 characters, with no spaces, control characters, user name or password;
 - has an origin that is **exactly one of the site's allowed embed origins**, the same list browser sessions use.
 
-Otherwise the page shows no back link and says nothing. The back link is a plain link the traveller chooses to follow: the site never redirects to it, and it can only point to an origin you listed, so `return` cannot be used as an open redirect.
+Otherwise the page shows no back link and says nothing. The back link is a plain link the traveller chooses to follow. The site never redirects to it. It can only point to an origin you listed, so `return` cannot be used as an open redirect.
 
 - The back link shows on the pages the links above open. The hotel page keeps it when the traveller changes the stay.
 - The order page, the page a traveller returns to after paying on your own payment page, and the traveller emails show no back link.
@@ -87,5 +87,5 @@ https://book.acme-travel.com/checkout?destination=destn_k3m7q2t5w4y6b2d4f6h3j5n7
 
 ## Where to next
 
-- Mint tokens and allowed origins in [Browser sessions](/docs/browser-sessions).
-- See [Environments](/docs/environments) for Sandbox rollout of checkout links and sessions.
+- Tokens and origins: [Browser sessions](/docs/browser-sessions).
+- Sandbox rollout: [Environments](/docs/environments).

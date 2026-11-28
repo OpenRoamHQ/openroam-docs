@@ -3,19 +3,19 @@ title: Flights
 description: Search itineraries and fares, quote with seats and bags, book for named passengers, and manage the booking after purchase.
 ---
 
-Book flight tickets: search a trip and fares, quote with optional seats and paid extras, then order for named passengers before the fare expires.
+Search a trip and fares, quote with optional seats and paid extras, then order for named passengers before the fare expires.
 
 ## What you can sell
 
 Flight tickets for one-way, return and multi-city trips. Search a trip for a set of passengers, get itineraries with the fares bookable on each, quote a fare (with optional seats and paid extras such as bags), and book it for named passengers. Prices are for all passengers together.
 
-This page covers flight routes and fields. Authentication, environments, idempotency, errors, webhooks and the order envelope are shared by every product: [Quickstart](/docs/quickstart), [Authentication](/docs/authentication), [Environments](/docs/environments), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
+Shared rules: [Authentication](/docs/authentication), [Orders](/docs/orders), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks).
 
 <Callout type="warn">
 Flights are not available in Sandbox yet. Sandbox supports airtime, eSIM, gift cards, hotels and utility. See
 [Testing in Sandbox](#testing-in-sandbox).
 
-The examples on this page send to `$OPENROAM_URL` with `$OPENROAM_API_KEY`: set them to the base URL and key of an
+The examples on this page send to `$OPENROAM_URL` with `$OPENROAM_API_KEY`. Set them to the host and key of an
 environment where flights are enabled for your account (see [Environments](/docs/environments)). In Production (Live), an
 order is a real booking for named passengers, charged to your wallet.
 </Callout>
@@ -46,7 +46,7 @@ Differences from the other products:
 - **A price cap protects the order.** See [Price cap at order](#price-cap-at-order).
 
 Every route needs your partner key and flights enabled for your account. Only `order` also needs the `manage`
-permission and an `Idempotency-Key` header.
+permission and an `Idempotency-Key`.
 
 ## Search
 
@@ -167,7 +167,7 @@ carrier lists) are fields of the item itself; each offer keeps its own facts und
 }
 ```
 
-Points to know:
+Notes:
 
 - The itinerary `id` (`itin_...`) names the itinerary within this response only. It is new on every search and cannot be
   ordered: quote, order and the seat map treat it as an unknown offer (`400 / 11004`). Use it only as a UI key.
@@ -189,8 +189,8 @@ Points to know:
   `409 / 11003`.
 
 Each page runs a new search, so itineraries and prices can change between pages. Only the fares on the returned page get a
-`publicId`. `items` is empty when no fare matches, when `page` is past the last page, and also when the airline could not
-be searched at that moment. All three answer `200`, so search again before telling a customer there is no flight.
+`publicId`. `items` is empty when no fare matches, when `page` is past the last page, and when the airline could not
+be searched at that moment. All three answer `200`. Search again before telling a customer there is no flight.
 
 ### Times and time zones
 
@@ -535,7 +535,7 @@ Read the order to see the changed `booking`.
 
 ## After purchase
 
-These calls are shared by every product; see [Orders](/docs/orders).
+These calls are shared by every product. See [Orders](/docs/orders).
 
 - **Cancel.** [`POST /v1/order-items/{id}/cancellation`](/docs/api-reference/order-items/cancellation) quotes and
   confirms. Both operations need the `manage` permission and an `Idempotency-Key`; a quote and its confirm have
@@ -564,15 +564,15 @@ These calls are shared by every product; see [Orders](/docs/orders).
 
 ## Testing in Sandbox
 
-Flights are not available in Sandbox yet. Sandbox supports airtime, eSIM, gift cards, hotels and utility, and products
-it does not support stay unavailable. The `OpenRoam-Sandbox-Scenario` header (`success`, `fulfillment.rejected`,
+Flights are not available in Sandbox yet. Sandbox supports airtime, eSIM, gift cards, hotels and utility. Products
+it does not support stay unavailable. `OpenRoam-Sandbox-Scenario` (`success`, `fulfillment.rejected`,
 `fulfillment.pending`, `fulfillment.late_success` and `fulfillment.late_rejected`) works only on the order endpoints of
-those products, not on flights. Build and test your flight integration against the request and response shapes on this
-page, and use [Environments](/docs/environments) to see what each environment covers.
+those products, not on flights. Build against the request and response shapes on this
+page. See [Environments](/docs/environments) for what each environment covers.
 
 ## Errors to handle
 
-Shared error handling is in [Errors](/docs/errors). Flight specific cases:
+Shared error handling is in [Errors](/docs/errors). Flight cases:
 
 <Accordions multiple>
 <Accordion title="Search and order errors" id="flights-search-order-errors">

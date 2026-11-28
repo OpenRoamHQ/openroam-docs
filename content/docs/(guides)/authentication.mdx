@@ -14,34 +14,34 @@ description: Authenticate every request with a partner API key in the X-Partner-
 
 ## Get a key
 
-Create API keys in the OpenRoam partner dashboard of the environment you want to call. A key belongs to the environment that issued it: a Sandbox key works only on the Sandbox host, and a Production key only on the Production (Live) host. See [Environments](/docs/environments).
+Create API keys in the partner dashboard of the environment you want to call. A Sandbox key works only on the Sandbox host. A Production key works only on the Production (Live) host. See [Environments](/docs/environments).
 
 Treat a key like a password:
 
 - Keep it on your server. Never put it in a mobile app, a browser page or a public repository.
 - Read it from a secret store or an environment variable. Examples on this site use `$OPENROAM_API_KEY`.
-- Rotate it from the dashboard if it may have leaked, and revoke keys you no longer use.
+- Rotate it from the dashboard if it may have leaked. Revoke keys you no longer use.
 
-For a page of your own website, mint a [browser session](/docs/browser-sessions) on your server instead. That short-lived token browses and quotes one of your sites at its traveller prices, sent as `Authorization: Bearer`. It cannot order or spend.
+For a page of your own website, mint a [browser session](/docs/browser-sessions) on your server instead. Send that short-lived token as `Authorization: Bearer`. It browses and quotes one of your sites at traveller prices. It cannot order or spend.
 
 ## Permissions
 
-Each key has order permissions. They apply to the order and order item routes:
+Each key has order permissions. They apply to order and order-item routes:
 
 | Permission | Allows |
 |---|---|
 | `read` | Reading orders, order items, fulfillment status and item changes |
-| `manage` | Everything `read` allows, plus placing orders, cancelling and changing items. A `manage` key always has `read` too |
+| `manage` | Everything `read` allows, plus placing orders, cancelling and changing items. A key with `manage` always has `read` too |
 
-Search, browse, catalog and quote routes work with any valid key. A request without the permission it needs is refused with `403 / 10003` (`FORBIDDEN`).
+Search, browse, catalog and quote work with any valid key. A missing permission is `403 / 10003` (`FORBIDDEN`).
 
 ## Key currency
 
-Each key has a currency. Search, catalog and quote prices use that currency when the request does not name one. An order is charged in the order's `currency`. Send `currency` when you want another supported currency. [`GET /v1/currencies`](/docs/api-reference/currencies/get-all) lists them.
+Each key has a currency. Search, catalog and quote use it when the request does not name one. An order is charged in the order's `currency`. Send `currency` to use another supported currency. [`GET /v1/currencies`](/docs/api-reference/currencies/get-all) lists them.
 
 ## Services enabled for your account
 
-Each account has its own list of enabled products. [`GET /v1/account/services`](/docs/api-reference/account/get-services) returns it:
+[`GET /v1/account/services`](/docs/api-reference/account/get-services) lists the products enabled for your account:
 
 ```json
 {
@@ -52,10 +52,10 @@ Each account has its own list of enabled products. [`GET /v1/account/services`](
 }
 ```
 
-- `enabled` is `true` when the account may search, quote and order the product now.
+- `enabled` is `true` when you can search, quote and order the product now.
 - `requestable` is `true` when you can ask OpenRoam to enable it.
 
-New accounts get eSIMs, gift cards, utility and airtime. OpenRoam enables hotels and flights on request. A request for a product that is not enabled is refused with `403 / 10003`, with one `details` entry per refused product and the reason `SERVICE_NOT_ENABLED`. A refused request charges, holds and creates nothing. What you sold before a product was switched off keeps working: reads, cancellations, refunds and the eSIM routes after purchase.
+New accounts get eSIMs, gift cards, utility and airtime. OpenRoam enables hotels and flights on request. A request for a product that is not enabled is refused with `403 / 10003` with reason `SERVICE_NOT_ENABLED`, one `details` entry per refused product. Nothing is charged, held or created. What you sold before a product was switched off still works: reads, cancellations, refunds and the eSIM routes after purchase.
 
 ## Authentication errors
 
@@ -72,6 +72,6 @@ See [Errors](/docs/errors) for the error body.
 
 ## Where to next
 
-- Match each key to the right host in [Environments](/docs/environments).
+- Match keys to hosts in [Environments](/docs/environments).
 - Run the [Quickstart](/docs/quickstart) with a Sandbox key.
-- Expose catalog and prices in a browser with [Browser sessions](/docs/browser-sessions).
+- Browse from a page with [Browser sessions](/docs/browser-sessions).

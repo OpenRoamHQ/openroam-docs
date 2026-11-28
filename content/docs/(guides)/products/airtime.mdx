@@ -3,22 +3,22 @@ title: Airtime
 description: Top up mobile numbers in many countries with fixed or range-priced airtime offers, from number lookup to delivered value.
 ---
 
-Top up a mobile number. Let OpenRoam detect the operator from the number, or let the customer pick one, then quote and order.
+Top up a mobile number. Let OpenRoam detect the operator from the number, or let the customer pick one. Then quote and order.
 
-This page covers airtime-specific routes and fields. Authentication, environments, idempotency, errors, webhooks and the order envelope are shared by every product: [Quickstart](/docs/quickstart), [Authentication](/docs/authentication), [Environments](/docs/environments), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
+Shared rules: [Authentication](/docs/authentication), [Orders](/docs/orders), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks).
 
 ## What you can sell
 
-Airtime is a mobile top-up for one phone number. An operator is one mobile operator in one country, and it lists offers:
+Airtime is a mobile top-up for one phone number. An operator is one mobile operator in one country. It lists offers:
 
 - **Fixed offers** deliver a set amount, such as 40 AZN.
 - **Range offers** deliver the amount you choose within a minimum, a maximum and a step, such as 10 to 200 AZN.
 
-Each item tops up one number once, so `quantity` is always 1. Prices are in your order currency, while the delivered value is in the operator's currency.
+Each item tops up one number once, so `quantity` is always 1. Prices are in your order currency. Delivered value is in the operator's currency.
 
 ## The flow
 
-There are two ways to find an offer; both end in the same quote and order.
+There are two ways to find an offer. Both end in the same quote and order.
 
 **Detected flow.** Give OpenRoam the recipient's number, and it finds the operator and its offers.
 
@@ -32,7 +32,7 @@ There are two ways to find an offer; both end in the same quote and order.
 **Then, in both flows:**
 
 3. [`POST /v1/airtime/quote`](/docs/api-reference/airtime/quote) prices an order body. It has no side effects.
-4. [`POST /v1/airtime/order`](/docs/api-reference/airtime/create-order) places the order. It needs an `Idempotency-Key` header and an API key with the `manage` permission.
+4. [`POST /v1/airtime/order`](/docs/api-reference/airtime/create-order) places the order. It needs an `Idempotency-Key` and an API key with the `manage` permission.
 
 Other routes:
 
@@ -281,7 +281,7 @@ Quote and order look the number up again for every item, whichever flow found th
 - In every other case, such as `notDetected` or `notInCatalog`, the item is sold as a manual selection, through the offers of the manual flow.
 
 <Callout type="warn">
-OpenRoam cannot always confirm that a number belongs to the operator chosen in the manual flow, and a top-up delivered after a wrong manual choice is not refunded. Ask your customer to check the operator before a manual purchase.
+OpenRoam cannot always confirm that a number belongs to the operator chosen in the manual flow. A top-up delivered after a wrong manual choice is not refunded. Ask your customer to check the operator before a manual purchase.
 </Callout>
 
 ## The order item
@@ -343,12 +343,12 @@ A delivered top-up cannot be cancelled or changed. A cancellation quote or confi
 
 ## Testing in Sandbox
 
-Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, validation, pricing, wallet payment and webhooks behave as in Production (Live), and the catalog and outcomes are synthetic.
+Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, validation, pricing, wallet payment and webhooks behave as in Production (Live). The catalog and outcomes are synthetic.
 
 <Accordions multiple>
 <Accordion title="Scenarios" id="airtime-sandbox-scenarios">
 
-`POST /v1/airtime/order` and the shared `POST /v1/orders` accept the `OpenRoam-Sandbox-Scenario` header. Official clients do not send it; use curl to choose an outcome.
+`POST /v1/airtime/order` and `POST /v1/orders` accept `OpenRoam-Sandbox-Scenario`. Official clients do not send it. Use curl to choose an outcome.
 
 | Value | Result |
 |---|---|
@@ -440,11 +440,11 @@ Paths below are relative to the item. On quote, order and the shared order they 
 </Accordion>
 </Accordions>
 
-Check which services are enabled with [`GET /v1/account/services`](/docs/api-reference/account/get-services). Idempotency errors are shared across products; see [Idempotency](/docs/idempotency). For the common error format, see [Errors](/docs/errors).
+Check enabled products with [`GET /v1/account/services`](/docs/api-reference/account/get-services). Shared idempotency errors: [Idempotency](/docs/idempotency). Shared error body: [Errors](/docs/errors).
 
 ## Next steps
 
-- [Quickstart](/docs/quickstart) for your first order.
-- [Authentication](/docs/authentication) and [Environments](/docs/environments) for keys and hosts.
-- [Orders](/docs/orders) for order and item status.
-- [Webhooks](/docs/webhooks) for signing and retries.
+- First order: [Quickstart](/docs/quickstart).
+- Keys and hosts: [Authentication](/docs/authentication), [Environments](/docs/environments).
+- Order status: [Orders](/docs/orders).
+- Signing and retries: [Webhooks](/docs/webhooks).

@@ -3,7 +3,9 @@ title: Overview
 description: Every Partner API operation and webhook event, generated from the OpenAPI specification.
 ---
 
-This is the Partner API contract. Each page is one route or webhook event: parameters, body and responses. Guides under [Introduction](/docs) cover how to integrate. Code samples on each operation use the official SDKs and curl. They use Sandbox except Flights, which are Production (Live) only. `checkouts.confirm` and `checkouts.fail` use a site confirmation key (`orck_...`), not your partner API key.
+Each page is one route or webhook event: parameters, body and responses. Guides under [Introduction](/docs) cover how to integrate.
+
+Code samples use the official SDKs and curl. They use Sandbox except Flights, which are Production (Live) only. `checkouts.confirm` and `checkouts.fail` use a site confirmation key (`orck_...`), not your partner API key.
 
 <include cwd>content/includes/api-hosts.mdx</include>
 
@@ -43,6 +45,6 @@ Every error uses the body in [Errors](/docs/errors).
 
 ## Where to next
 
-- Start integrating with [Quickstart](/docs/quickstart) and [Authentication](/docs/authentication).
-- Mint page tokens in the [Browser sessions](/docs/browser-sessions) guide and [`POST /v1/browser-sessions`](/docs/api-reference/browser-sessions/create).
+- Start with [Quickstart](/docs/quickstart) and [Authentication](/docs/authentication).
+- Mint page tokens in [Browser sessions](/docs/browser-sessions) and [`POST /v1/browser-sessions`](/docs/api-reference/browser-sessions/create).
 - Scan contract changes in the [Changelog](/docs/changelog).

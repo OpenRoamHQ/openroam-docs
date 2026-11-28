@@ -3,7 +3,7 @@ title: Orders
 description: Mixed orders, order and payment status, and what you can do with an order item after purchase.
 ---
 
-Every Partner API purchase becomes an order with one or more items. Place mixed orders, read status and payment, and see what you can change after delivery.
+Every purchase becomes an order with one or more items. Place mixed orders, read status and payment, and see what you can change after delivery.
 
 ## Placing an order
 
@@ -71,7 +71,7 @@ An order of another account answers `404 / 10004`, exactly like an unknown id.
 
 | `status` | Meaning |
 |---|---|
-| `paymentPending` | The order exists and its payment has not completed. Rare on the API: if a wallet charge was taken but not confirmed, repeating the order request with the same key completes it, and OpenRoam completes it automatically too. The wallet is never charged twice |
+| `paymentPending` | The order exists and its payment has not completed. Rare on the API. If a wallet charge was taken but not confirmed, repeating the order with the same key completes it. OpenRoam completes it automatically too. The wallet is never charged twice |
 | `processing` | Paid, and at least one item has no outcome yet |
 | `completed` | Every item was delivered |
 | `partiallyFulfilled` | Some items were delivered and the others were rejected and refunded |
@@ -80,9 +80,9 @@ An order of another account answers `404 / 10004`, exactly like an unknown id.
 | `refunded` | Every delivered item was cancelled and refunded |
 | `cancelled` | The order was never paid; nothing was charged |
 
-`payment.status` is `pending`, `authorized`, `completed`, `failed`, `partiallyRefunded`, `refunded` or `cancelled`. `total` is what was charged, and `refunded` is what completed refunds returned.
+`payment.status` is `pending`, `authorized`, `completed`, `failed`, `partiallyRefunded`, `refunded` or `cancelled`. `total` is what was charged. `refunded` is what completed refunds returned.
 
-On an order a traveller paid by card on one of your hosted sites, `payment.amount` includes any tax the checkout added, and `payment.checkoutTax` states that tax. It is already counted in `payment.amount`, so never add it again. It is null on every other payment. See [Taxes](/docs/taxes#checkout-tax-on-hosted-sites).
+On an order a traveller paid by card on one of your hosted sites, `payment.amount` includes any tax the checkout added. `payment.checkoutTax` states that tax. It is already counted in `payment.amount`, so never add it again. It is null on every other payment. See [Taxes](/docs/taxes#checkout-tax-on-hosted-sites).
 
 ## Order items
 
@@ -94,7 +94,7 @@ Each item carries:
 - `actions`: what you can do with the item now. Check `cancellation` before you cancel and `change` before you change.
 - `refund`: the item's refund, once there is one.
 
-A rejected item is refunded automatically and reported by the `order-item.refunded` webhook. There is no retry: to deliver it again, place a new order.
+A rejected item is refunded automatically and reported by the `order-item.refunded` webhook. There is no retry. To deliver it again, place a new order.
 
 ## After purchase
 
@@ -108,7 +108,7 @@ All products share the same item routes. The item id is `items[].id` from the or
 1. **Quote** — `{ "operation": "quote" }` changes nothing and returns `quote`: `penaltyAmount`, `cancellationFee`, `refundAmount`, `isRefundable`, `appliedPenalties` and `effectiveCancellationDate`, in the order currency.
 2. **Confirm** — `{ "operation": "confirm", "reason": "requestedByCustomer", "refundAmount": { ... } }` cancels the item. `reason` is `requestedByCustomer`, `duplicate`, `fraudulent`, or `fulfillmentFailed` (only when fulfillment failed). Send the exact `refundAmount` from the quote you accepted; if the amount would now differ, the call is `409 / 18008` (`CANCELLATION_QUOTE_CHANGED`) and nothing is cancelled—quote again.
 
-There is no whole-order cancellation: quote and confirm each item you want to cancel.
+There is no whole-order cancellation. Quote and confirm each item you want to cancel.
 
 </Accordion>
 <Accordion title="Change" id="orders-change">
@@ -121,10 +121,10 @@ There is no whole-order cancellation: quote and confirm each item you want to ca
 
 A priced change charges your wallet for a price rise and credits it for a price drop. Once it is `applied`, `settlement` states what moved: `charged` is what your wallet paid, and `credited` is what went back to it.
 
-The exception is an order a traveller paid OpenRoam by card on one of your hosted sites, where part of a price drop can go to their card instead of your wallet:
+The exception is an order a traveller paid OpenRoam by card on one of your hosted sites. Part of a price drop can go to their card instead of your wallet:
 
 - What your wallet paid for earlier changes to the item comes back to your wallet first, in `credited`.
-- From the rest, the traveller's share, with its tax, goes back to their card. `settlement.travellerRefund` states its `amount`, `currency` and `status`: `pending`, `refunded`, or `failed` when the card refused it and our team settles it with the traveller.
+- From the rest, the traveller's share, with its tax, goes back to their card. `settlement.travellerRefund` states `amount`, `currency` and `status`: `pending`, `refunded`, or `failed` when the card refused it and our team settles it with the traveller.
 - Before you confirm, `travellerRefund` on a quote option states what would go to the card, when that can be stated.
 
 Read one change with [`GET /v1/order-items/{id}/changes/{changeId}`](/docs/api-reference/order-items/get-change), list an item's changes with [`GET /v1/order-items/{id}/changes`](/docs/api-reference/order-items/list-item-changes), or list across your account with [`GET /v1/changes`](/docs/api-reference/order-items/list-partner-changes). Progress is sent by [`order-item.change.status`](/docs/api-reference/webhooks/order-item-change-status).
@@ -158,7 +158,7 @@ For an order placed on one of your hosted sites, [`POST /v1/orders/{id}/emails/r
 
 ## Where to next
 
-- Retry purchases safely with [Idempotency](/docs/idempotency).
-- React to delivery changes with [Webhooks](/docs/webhooks).
-- Interpret refusal codes in [Errors](/docs/errors).
-- See how tax appears on items in [Taxes](/docs/taxes).
+- Retry purchases: [Idempotency](/docs/idempotency).
+- Delivery events: [Webhooks](/docs/webhooks).
+- Refusal codes: [Errors](/docs/errors).
+- Tax on items: [Taxes](/docs/taxes).

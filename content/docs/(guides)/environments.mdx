@@ -10,11 +10,11 @@ https://api.sandbox.openroam.com/v1/esims/search
 https://api.openroam.com/v1/orders/{id}
 ```
 
-An API key only works on the environment that issued it. Moving from Sandbox to Production (Live) means changing the base URL and the key, and nothing else.
+An API key only works on the environment that issued it. To go live, change the base URL and the key. Nothing else.
 
 ## Sandbox
 
-Sandbox follows the same contract as Production (Live): authentication, validation, pricing, idempotency, orders, refunds and webhooks. The differences:
+Sandbox follows the same contract as Production (Live): authentication, validation, pricing, idempotency, orders, refunds and webhooks. Differences:
 
 - **Test money.** Your Sandbox wallet holds test funds. Dashboard top-ups and card payments run in test mode; no real card is charged.
 - **Fixture catalog.** Products come from a fixed Sandbox catalog. Fulfillment uses local fixtures instead of real deliveries.
@@ -25,7 +25,7 @@ Sandbox follows the same contract as Production (Live): authentication, validati
 
 <include cwd>content/includes/sandbox-scenarios.mdx</include>
 
-Official clients do not send `OpenRoam-Sandbox-Scenario`. Use curl (or your own HTTP client) for that header.
+Official clients do not send `OpenRoam-Sandbox-Scenario`. Send it with curl or any other HTTP client.
 
 ```bash tab="curl"
 curl -X POST https://api.sandbox.openroam.com/v1/esims/order \
@@ -50,9 +50,9 @@ const order = await openroam.esims.order({
 });
 ```
 
-- The durations are approximate: completion is observed on the next routine check, so do not depend on the exact minute.
+- Durations are approximate. Completion is seen on the next routine check, so do not depend on the exact minute.
 - An item that stays pending longer than usual shows `fulfillment.progress` with the code `CONFIRMING_OUTCOME`.
-- The scenario is part of the idempotent request: the same key with another scenario is `409 / 12001`.
+- The scenario is part of the idempotent request. The same key with another scenario is `409 / 12001`.
 - An unknown, empty or repeated value is `400 / 10001` at `headers.OpenRoam-Sandbox-Scenario` (`INVALID_VALUE`). The header on any other route, or outside Sandbox, is `400 / 10001` (`NOT_ALLOWED`).
 
 Each product guide lists the Sandbox fixtures you can search for.
@@ -67,6 +67,6 @@ Each product guide lists the Sandbox fixtures you can search for.
 
 ## Where to next
 
-- Create and protect keys in [Authentication](/docs/authentication).
-- Complete the [Quickstart](/docs/quickstart) in Sandbox before you switch hosts.
-- Register Production webhooks in [Webhooks](/docs/webhooks).
+- Keys: [Authentication](/docs/authentication).
+- First order: [Quickstart](/docs/quickstart) in Sandbox.
+- Production endpoints: [Webhooks](/docs/webhooks).

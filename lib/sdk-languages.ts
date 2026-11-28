@@ -409,6 +409,12 @@ const nestedType: Record<string, Record<string, string>> = {
     selectedSeats: 'SelectedSeatInput',
   },
   MixedOrderRequest: { items: 'MixedOrderRequestItem', maxTotal: 'MoneyInput' },
+  AirtimeMixedOrderRequestItem: { inputs: 'AirtimeInputs' },
+  EsimMixedOrderRequestItem: { inputs: 'EsimInputs' },
+  UtilityMixedOrderRequestItem: { inputs: 'UtilityInputs' },
+  GiftCardMixedOrderRequestItem: { inputs: 'GiftCardInputs' },
+  HotelMixedOrderRequestItem: { inputs: 'HotelInputs' },
+  FlightMixedOrderRequestItem: { inputs: 'FlightInputs' },
   CheckoutConfirmRequest: { amount: 'MoneyInput' },
   WalletTransferRequest: { amount: 'MoneyInput' },
   WalletCreateRequest: {},
@@ -421,10 +427,38 @@ const nestedType: Record<string, Record<string, string>> = {
   OrderItemCancellationRequest: {},
 };
 
+const MIXED_ITEM: Record<string, { itemType: string; inputsType: string }> = {
+  esim: { itemType: 'EsimMixedOrderRequestItem', inputsType: 'EsimInputs' },
+  airtime: { itemType: 'AirtimeMixedOrderRequestItem', inputsType: 'AirtimeInputs' },
+  utility: { itemType: 'UtilityMixedOrderRequestItem', inputsType: 'UtilityInputs' },
+  giftCard: { itemType: 'GiftCardMixedOrderRequestItem', inputsType: 'GiftCardInputs' },
+  hotel: { itemType: 'HotelMixedOrderRequestItem', inputsType: 'HotelInputs' },
+  flight: { itemType: 'FlightMixedOrderRequestItem', inputsType: 'FlightInputs' },
+};
+
+function mixedProduct(value: unknown): { itemType: string; inputsType: string; productType: string } | undefined {
+  if (!isRecord(value) || typeof value.productType !== 'string') return undefined;
+  const mapped = MIXED_ITEM[value.productType];
+  if (!mapped) return undefined;
+  return { ...mapped, productType: value.productType };
+}
+
 function childType(parent: string | undefined, key: string, value: unknown): string | undefined {
   if (parent && nestedType[parent]?.[key]) return nestedType[parent][key];
   if (isMoney(value)) return 'MoneyInput';
   return undefined;
+}
+
+function javaProductTypeEnum(itemType: string, productType: string): string {
+  return `${itemType}.ProductTypeEnum.${productType.replaceAll(/[^A-Za-z]/g, '').toUpperCase()}`;
+}
+
+function csharpProductTypeEnum(itemType: string, productType: string): string {
+  return `${itemType}.ProductTypeEnum.${pascal(productType)}`;
+}
+
+function dartProductTypeEnum(itemType: string, productType: string): string {
+  return `${itemType}ProductTypeEnum.${productType}`;
 }
 
 function isMoney(value: unknown): boolean {
@@ -453,10 +487,17 @@ function toJavaExpr(value: unknown, typeName: string | undefined, indent = 0): s
     return `List.of(\n${items.join(',\n')}\n${pad})`;
   }
   if (isRecord(value)) {
+    if (typeName === 'MixedOrderRequestItem') {
+      const mixed = mixedProduct(value);
+      if (mixed) return `new MixedOrderRequestItem(${toJavaExpr(value, mixed.itemType, indent)})`;
+    }
     const type = typeName ?? 'Object';
     const entries = Object.entries(value).filter(([, item]) => item !== undefined);
     if (entries.length === 0) return `new ${type}()`;
     const setters = entries.map(([key, item]) => {
+      if (key === 'productType' && type.endsWith('MixedOrderRequestItem') && typeof item === 'string') {
+        return `.productType(${javaProductTypeEnum(type, item)})`;
+      }
       const child = childType(type, key, item);
       return `.${key}(${toJavaExpr(item, child, indent + 1)})`;
     });
@@ -484,9 +525,23 @@ function toCsharpExpr(value: unknown, typeName: string | undefined, indent = 0):
     return `new List<${itemType}>\n${pad}{\n${items.join(',\n')},\n${pad}}`;
   }
   if (isRecord(value)) {
+    if (typeName === 'MixedOrderRequestItem') {
+      const mixed = mixedProduct(value);
+      if (mixed) return `new MixedOrderRequestItem(${toCsharpExpr(value, mixed.itemType, indent)})`;
+    }
     const type = typeName ?? 'object';
     const entries = Object.entries(value).filter(([, item]) => item !== undefined);
     if (entries.length === 0) return `new ${type}()`;
+    if (type !== 'object') {
+      const args = entries.map(([key, item]) => {
+        if (key === 'productType' && type.endsWith('MixedOrderRequestItem') && typeof item === 'string') {
+          return `${inner}${key}: ${csharpProductTypeEnum(type, item)}`;
+        }
+        const child = childType(type, key, item);
+        return `${inner}${key}: ${toCsharpExpr(item, child, indent + 1)}`;
+      });
+      return `new ${type}(\n${args.join(',\n')}\n${pad})`;
+    }
     const fields = entries.map(([key, item]) => {
       const child = childType(type, key, item);
       return `${inner}${pascal(key)} = ${toCsharpExpr(item, child, indent + 1)}`;
@@ -509,11 +564,18 @@ function toDartExpr(value: unknown, typeName: string | undefined, indent = 0): s
     return `[\n${items.join(',\n')},\n${pad}]`;
   }
   if (isRecord(value)) {
+    if (typeName === 'MixedOrderRequestItem') {
+      const mixed = mixedProduct(value);
+      if (mixed) return `MixedOrderRequestItem(${toDartExpr(value, mixed.itemType, indent)})`;
+    }
     const type = typeName;
     const entries = Object.entries(value).filter(([, item]) => item !== undefined);
     if (!type) return toTsLiteral(value, indent);
     if (entries.length === 0) return `${type}()`;
     const fields = entries.map(([key, item]) => {
+      if (key === 'productType' && type.endsWith('MixedOrderRequestItem') && typeof item === 'string') {
+        return `${inner}productType: ${dartProductTypeEnum(type, item)}`;
+      }
       const child = childType(type, key, item);
       return `${inner}${key}: ${toDartExpr(item, child, indent + 1)}`;
     });
@@ -600,21 +662,22 @@ function pathArg(language: SdkSampleLanguage, name: string, value: string): stri
   return JSON.stringify(value);
 }
 
-function wrapCall(language: SdkSampleLanguage, call: string): string {
+function wrapCall(language: SdkSampleLanguage, call: string, resultName = 'result'): string {
+  const result = language === 'php' ? `$${resultName}` : resultName;
   switch (language) {
     case 'ts':
     case 'dart':
     case 'csharp':
-      return `var result = await ${call};`;
+      return `var ${result} = await ${call};`;
     case 'python':
     case 'ruby':
-      return `result = ${call}`;
+      return `${result} = ${call}`;
     case 'php':
-      return `$result = ${call};`;
+      return `${result} = ${call};`;
     case 'java':
-      return `var result = ${call};`;
+      return `var ${result} = ${call};`;
     case 'go':
-      return `result, err := ${call}\nif err != nil {\n	return err\n}`;
+      return `${result}, err := ${call}\nif err != nil {\n	return err\n}`;
     default: {
       const exhaustive: never = language;
       return exhaustive;
@@ -622,18 +685,86 @@ function wrapCall(language: SdkSampleLanguage, call: string): string {
   }
 }
 
-function generateCall(language: SdkSampleLanguage, parsed: ParsedSdkRequest): string {
-  const { operation, pathValues, query, body, includeQuery, includeBody, idempotencyKey } = parsed;
-  const bodyType = methodDoc(operation).bodyType;
+function bodyArg(language: SdkSampleLanguage, parsed: ParsedSdkRequest, bodyVar?: string): string {
+  if (bodyVar) {
+    if (language === 'php') return `$${bodyVar}`;
+    if (language === 'go') return `&${bodyVar}`;
+    return bodyVar;
+  }
+  const bodyType = methodDoc(parsed.operation).bodyType;
+  switch (language) {
+    case 'ts':
+      return toTsLiteral(parsed.body);
+    case 'python':
+      return toPythonLiteral(parsed.body);
+    case 'php':
+      return toPhpLiteral(parsed.body);
+    case 'java':
+      return toJavaExpr(parsed.body, bodyType);
+    case 'csharp':
+      return toCsharpExpr(parsed.body, bodyType);
+    case 'dart':
+      return toDartExpr(parsed.body, bodyType);
+    case 'ruby':
+      return toRubyLiteral(parsed.body);
+    case 'go':
+      return '&body';
+    default: {
+      const exhaustive: never = language;
+      return exhaustive;
+    }
+  }
+}
+
+function bodyDeclaration(language: SdkSampleLanguage, parsed: ParsedSdkRequest): string {
+  const bodyType = methodDoc(parsed.operation).bodyType;
+  switch (language) {
+    case 'ts':
+      return `var body = ${toTsLiteral(parsed.body)};`;
+    case 'python':
+      return `body = ${toPythonLiteral(parsed.body)}`;
+    case 'php':
+      return `$body = ${toPhpLiteral(parsed.body)};`;
+    case 'java':
+      return `${bodyType ?? 'Object'} body = ${toJavaExpr(parsed.body, bodyType)};`;
+    case 'csharp':
+      return `var body = ${toCsharpExpr(parsed.body, bodyType)};`;
+    case 'dart':
+      return `final body = ${toDartExpr(parsed.body, bodyType)};`;
+    case 'ruby':
+      return `body = ${toRubyLiteral(parsed.body)}`;
+    case 'go': {
+      const jsonBody = JSON.stringify(parsed.body ?? {}, null, '\t');
+      const type = bodyType ?? 'map[string]any';
+      return `var body openroam.${type}
+if err := json.Unmarshal([]byte(\`${jsonBody}\`), &body); err != nil {
+	return err
+}`;
+    }
+    default: {
+      const exhaustive: never = language;
+      return exhaustive;
+    }
+  }
+}
+
+function generateCall(
+  language: SdkSampleLanguage,
+  parsed: ParsedSdkRequest,
+  options: { bodyVar?: string; resultName?: string } = {},
+): string {
+  const { bodyVar, resultName = 'result' } = options;
+  const { operation, pathValues, query, includeQuery, includeBody, idempotencyKey } = parsed;
   const pathArgs = operation.pathParams.map((name) => pathArg(language, name, pathValues[name] ?? name));
+  const wrap = (call: string) => wrapCall(language, call, resultName);
 
   switch (language) {
     case 'ts': {
       const args = [...pathArgs];
       if (includeQuery) args.push(toTsLiteral(query));
-      if (includeBody) args.push(toTsLiteral(body));
+      if (includeBody) args.push(bodyArg(language, parsed, bodyVar));
       if (idempotencyKey) args.push(`{ idempotencyKey: ${JSON.stringify(idempotencyKey)} }`);
-      return wrapCall(language, `openroam.${operation.resource}.${operation.name}(${args.join(', ')})`);
+      return wrap(`openroam.${operation.resource}.${operation.name}(${args.join(', ')})`);
     }
     case 'python': {
       const args = [...pathArgs];
@@ -641,57 +772,46 @@ function generateCall(language: SdkSampleLanguage, parsed: ParsedSdkRequest): st
         const kwargs = pythonKwargs(query);
         if (kwargs) args.push(kwargs.includes('\n') ? `\n${kwargs}` : kwargs);
       }
-      if (includeBody) args.push(toPythonLiteral(body));
+      if (includeBody) args.push(bodyArg(language, parsed, bodyVar));
       if (idempotencyKey) args.push(`idempotency_key=${JSON.stringify(idempotencyKey)}`);
-      const joined = args.join(', ');
-      return wrapCall(
-        language,
-        `openroam.${snake(operation.resource)}.${snake(operation.name)}(${joined})`,
-      );
+      return wrap(`openroam.${snake(operation.resource)}.${snake(operation.name)}(${args.join(', ')})`);
     }
     case 'go': {
+      if (includeBody && !bodyVar) {
+        return `${bodyDeclaration(language, parsed)}\n${wrap(`client.${pascal(operation.resource)}.${pascal(operation.name)}(${['ctx', ...pathArgs, '&body', ...(idempotencyKey ? [`openroam.WithIdempotencyKey(${JSON.stringify(idempotencyKey)})`] : [])].join(', ')})`)}`;
+      }
       const args = ['ctx', ...pathArgs];
       if (includeQuery) args.push(goQueryStruct(operation, query));
-      if (includeBody) {
-        const jsonBody = JSON.stringify(body ?? {}, null, '\t');
-        const type = bodyType ?? 'map[string]any';
-        return `var body openroam.${type}
-if err := json.Unmarshal([]byte(\`${jsonBody}\`), &body); err != nil {
-	return err
-}
-${wrapCall(language, `client.${pascal(operation.resource)}.${pascal(operation.name)}(${['ctx', ...pathArgs, '&body', ...(idempotencyKey ? [`openroam.WithIdempotencyKey(${JSON.stringify(idempotencyKey)})`] : [])].join(', ')})`)}`;
-      }
+      if (includeBody) args.push(bodyArg(language, parsed, bodyVar));
       if (idempotencyKey) args.push(`openroam.WithIdempotencyKey(${JSON.stringify(idempotencyKey)})`);
-      return wrapCall(language, `client.${pascal(operation.resource)}.${pascal(operation.name)}(${args.join(', ')})`);
+      return wrap(`client.${pascal(operation.resource)}.${pascal(operation.name)}(${args.join(', ')})`);
     }
     case 'php': {
       const args = [...pathArgs];
       if (includeQuery) args.push(toPhpLiteral(query));
-      if (includeBody) args.push(toPhpLiteral(body));
+      if (includeBody) args.push(bodyArg(language, parsed, bodyVar));
       if (idempotencyKey) args.push(`['idempotencyKey' => ${JSON.stringify(idempotencyKey).replaceAll('"', "'")}]`);
-      return wrapCall(language, `$openroam->${operation.resource}->${operation.name}(${args.join(', ')})`);
+      return wrap(`$openroam->${operation.resource}->${operation.name}(${args.join(', ')})`);
     }
     case 'java': {
       const args = [...pathArgs];
       if (includeQuery) args.push(javaQueryExpr(operation, query));
-      if (includeBody) args.push(toJavaExpr(body, bodyType));
+      if (includeBody) args.push(bodyArg(language, parsed, bodyVar));
       if (idempotencyKey) args.push(`new RequestOptions().idempotencyKey(${JSON.stringify(idempotencyKey)})`);
       const joined = args.join(',\n        ');
-      return wrapCall(
-        language,
+      return wrap(
         `openroam.${operation.resource}().${operation.name}(${args.length > 1 ? `\n        ${joined}` : joined})`,
       );
     }
     case 'csharp': {
       const args = [...pathArgs];
       if (includeQuery) args.push(csharpQueryExpr(operation, query));
-      if (includeBody) args.push(toCsharpExpr(body, bodyType));
+      if (includeBody) args.push(bodyArg(language, parsed, bodyVar));
       if (idempotencyKey) {
         args.push(`new OrderRequestOptions { IdempotencyKey = ${JSON.stringify(idempotencyKey)} }`);
       }
       const joined = args.join(',\n    ');
-      return wrapCall(
-        language,
+      return wrap(
         `openroam.${pascal(operation.resource)}.${pascal(operation.name)}Async(${args.length > 1 ? `\n    ${joined}` : joined})`,
       );
     }
@@ -701,10 +821,9 @@ ${wrapCall(language, `client.${pascal(operation.resource)}.${pascal(operation.na
         const named = dartNamedArgs(query);
         if (named) args.push(named);
       }
-      if (includeBody) args.push(toDartExpr(body, bodyType));
+      if (includeBody) args.push(bodyArg(language, parsed, bodyVar));
       if (idempotencyKey) args.push(`idempotencyKey: ${JSON.stringify(idempotencyKey)}`);
-      const joined = args.join(', ');
-      return wrapCall(language, `openroam.${operation.resource}.${operation.name}(${joined})`);
+      return wrap(`openroam.${operation.resource}.${operation.name}(${args.join(', ')})`);
     }
     case 'ruby': {
       const args = [...pathArgs];
@@ -712,12 +831,9 @@ ${wrapCall(language, `client.${pascal(operation.resource)}.${pascal(operation.na
         const kwargs = rubyKwargs(query);
         if (kwargs) args.push(kwargs);
       }
-      if (includeBody) args.push(toRubyLiteral(body));
+      if (includeBody) args.push(bodyArg(language, parsed, bodyVar));
       if (idempotencyKey) args.push(`idempotency_key: ${JSON.stringify(idempotencyKey)}`);
-      return wrapCall(
-        language,
-        `openroam.${snake(operation.resource)}.${snake(operation.name)}(${args.join(', ')})`,
-      );
+      return wrap(`openroam.${snake(operation.resource)}.${snake(operation.name)}(${args.join(', ')})`);
     }
     default: {
       const exhaustive: never = language;
@@ -740,27 +856,60 @@ function goSetupForBody(setup: string, includeBody: boolean): string {
   );
 }
 
-function javaSetupForUuid(setup: string, parsed: ParsedSdkRequest): string {
-  const needsUuid = parsed.operation.pathParams.some(
-    (name) => UUID.test(parsed.pathValues[name] ?? '') && !STRING_PATH.has(name),
+function javaSetupForUuid(setup: string, parsed: ParsedSdkRequest | ParsedSdkRequest[]): string {
+  const steps = Array.isArray(parsed) ? parsed : [parsed];
+  const needsUuid = steps.some((step) =>
+    step.operation.pathParams.some(
+      (name) => UUID.test(step.pathValues[name] ?? '') && !STRING_PATH.has(name),
+    ),
   );
   if (!needsUuid || setup.includes('java.util.UUID')) return setup;
   return `import java.util.UUID;\n${setup}`;
 }
 
+function resultNameFor(parsed: ParsedSdkRequest, index: number, total: number): string {
+  if (total === 1) return 'result';
+  if (parsed.operation.path.endsWith('/quote')) return 'quote';
+  if (parsed.operation.path.endsWith('/order')) return 'order';
+  return `result${index + 1}`;
+}
+
+function sameBodies(steps: ParsedSdkRequest[]): boolean {
+  if (steps.length < 2 || steps.some((step) => !step.includeBody)) return false;
+  const first = JSON.stringify(steps[0].body);
+  return steps.every((step) => JSON.stringify(step.body) === first);
+}
+
 export function generateSdkSample(
   language: SdkSampleLanguage,
-  parsed: ParsedSdkRequest,
+  parsed: ParsedSdkRequest | ParsedSdkRequest[],
   options: { includeSetup?: boolean } = {},
 ): string {
+  const steps = Array.isArray(parsed) ? parsed : [parsed];
+  const first = steps[0];
+  if (!first) throw new Error('generateSdkSample requires at least one request');
   const includeSetup = options.includeSetup !== false;
-  const explanation = comment(language, methodExplanation(parsed.operation, 'plain'));
-  const call = generateCall(language, parsed);
-  if (!includeSetup) return `${explanation}\n${call}`;
-  let setup = clientSetup(language, parsed.operation);
-  if (language === 'go') setup = goSetupForBody(setup, parsed.includeBody);
-  if (language === 'java') setup = javaSetupForUuid(setup, parsed);
-  return `${explanation}\n${setup}\n\n${call}`;
+  const shareBody = sameBodies(steps);
+  const explanations = steps.map((step) => comment(language, methodExplanation(step.operation, 'plain')));
+  const calls = steps.map((step, index) =>
+    generateCall(language, step, {
+      bodyVar: shareBody ? 'body' : undefined,
+      resultName: resultNameFor(step, index, steps.length),
+    }),
+  );
+  const callParts: string[] = [];
+  if (shareBody) callParts.push(bodyDeclaration(language, first), '');
+  steps.forEach((_, index) => {
+    callParts.push(explanations[index], calls[index]);
+    if (index < steps.length - 1) callParts.push('');
+  });
+  const callBlock = callParts.join('\n');
+  if (!includeSetup) return callBlock;
+  let setup = clientSetup(language, first.operation);
+  if (language === 'go') setup = goSetupForBody(setup, steps.some((step) => step.includeBody));
+  if (language === 'java') setup = javaSetupForUuid(setup, steps);
+  if (steps.length === 1) return `${explanations[0]}\n${setup}\n\n${shareBody ? `${bodyDeclaration(language, first)}\n` : ''}${calls[0]}`;
+  return `${setup}\n\n${callBlock}`;
 }
 
 const WEBHOOK_SAMPLES: Record<SdkSampleLanguage, string> = {

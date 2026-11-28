@@ -78,6 +78,8 @@ export function SdkGuideTabs(props: {
   curl: string;
   method: SdkHttpMethod | string;
   path: string;
+  /** When the curl block also quotes, emit that call first with the same body. */
+  quotePath?: string;
   query?: Record<string, unknown>;
   body?: unknown;
   idempotencyKey?: string;
@@ -85,6 +87,17 @@ export function SdkGuideTabs(props: {
   callOnly?: boolean;
 }) {
   const parsed = parsedFromGuide(props);
+  const steps = props.quotePath
+    ? [
+        parsedFromGuide({
+          method: props.method,
+          path: props.quotePath,
+          query: props.query,
+          body: props.body,
+        }),
+        parsed,
+      ]
+    : parsed;
   return (
     <Tabs groupId="sdk" persist items={TAB_LABELS}>
       <Tab value="curl">
@@ -94,7 +107,7 @@ export function SdkGuideTabs(props: {
         <Tab key={item.language} value={item.label}>
           <Code
             lang={item.lang}
-            code={generateSdkSample(item.language, parsed, { includeSetup: !props.callOnly })}
+            code={generateSdkSample(item.language, steps, { includeSetup: !props.callOnly })}
           />
         </Tab>
       ))}

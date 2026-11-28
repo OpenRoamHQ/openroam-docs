@@ -78,7 +78,7 @@ Pick an offer and keep its `publicId`. Add every required input from `requiredIn
 
 ### Quote
 
-[`POST /v1/esims/quote`](/docs/api-reference/esims/quote) validates the body and returns the current price. Nothing is charged.
+[`POST /v1/esims/quote`](/docs/api-reference/esims/quote) validates the body and returns the current price. Nothing is charged or reserved.
 
 <SdkGuideTabs
   callOnly
@@ -118,7 +118,7 @@ Order with the `publicId` the quote returns. For hotels, flights and gift cards 
 
 <include cwd>content/includes/idempotency-key.mdx</include>
 
-To cap the price, send the quoted unit price as `inputs.maxPrice`. A higher price is `409 / 11002` and nothing is charged.
+To cap the price, send the quoted unit price as `inputs.maxPrice`. If the current price exceeds `inputs.maxPrice`, the order fails with `409 / 11002` and nothing is charged.
 
 <SdkGuideTabs
   callOnly
@@ -181,7 +181,7 @@ The response is the order. OpenRoam charged your wallet and is delivering the it
 }
 ```
 
-If your wallet cannot pay, the order is `402 / 16000` and nothing is kept. Top up, then send the same request with the same `Idempotency-Key`.
+If your wallet cannot pay, the request is refused with `402 / 16000`. Nothing is charged or kept. Top up, then send the same request with the same `Idempotency-Key`.
 
 </Step>
 <Step>

@@ -2,7 +2,7 @@ import { createGetUrl } from 'fumadocs-core/source';
 
 export const appName = 'OpenRoam Docs';
 export const appDescription =
-  'Build on the OpenRoam Partner API: one API to search, quote and order eSIMs, airtime, bill payments, gift cards, hotels and flights.';
+  'Search, quote and order eSIMs, airtime, utility, gift cards, hotels and flights through one Partner API.';
 export const docsRoute = '/docs';
 export const docsImageRoute = '/og/docs';
 /** Ask AI chat endpoint (Fumadocs). */

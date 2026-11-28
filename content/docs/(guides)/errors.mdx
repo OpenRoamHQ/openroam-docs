@@ -3,7 +3,7 @@ title: Errors
 description: The error body, the shared error codes and how to handle each one.
 ---
 
-When a Partner API request fails, the JSON body always has the same fields. Branch on `code`, not on `message`. HTTP status and `code` are separate. A missing key is HTTP `401` with `code` `10002`.
+When a request fails, the JSON body always has the same fields. Branch on `code`, not on `message`. HTTP status and `code` are separate. A missing key is HTTP `401` with `code` `10002`.
 
 ```json
 {
@@ -21,11 +21,11 @@ When a Partner API request fails, the JSON body always has the same fields. Bran
 |---|---|
 | `code` | Choosing how to handle the error |
 | `name` | The machine name of the code, such as `INVALID_REQUEST`. Never localized |
-| `message` | A human-readable text. It may be localized: never parse it |
+| `message` | Human-readable text. It may be localized. Never parse it |
 | `requestId` | Give it to support when you report a problem. It is not an order id |
 | `details` | Optional. Each entry is `{ path, reason, message? }`: the field at fault and a machine-readable reason, such as `REQUIRED`, `INVALID_VALUE`, `UNSUPPORTED_FIELD`, `NOT_ALLOWED`, `NOT_SUPPORTED` or `CURRENCY_MISMATCH` |
 
-Treat a `code` you do not know as a general error for its HTTP status, and log the `requestId`.
+Treat an unknown `code` as a general error for its HTTP status, and log the `requestId`.
 
 <Callout type="warn" title="Purchases and server errors">
 A `5xx` or a timeout does not prove that a purchase did not happen. Before buying again, repeat the request with the same `Idempotency-Key` or read the order. See [Idempotency](/docs/idempotency).
@@ -111,11 +111,11 @@ Read an item's `actions` before you call these routes: each action states its `a
 
 ## Product codes
 
-Some products add their own codes, such as `20000` `AIRTIME_OPERATOR_CHANGED` (search again) and `22000` `ESIM_SMS_NOT_SUPPORTED` (do not retry). Hotels have a range of their own codes. Each [product guide](/docs/products/esims) lists the codes to handle.
+Some products add their own codes, such as `20000` `AIRTIME_OPERATOR_CHANGED` (search again) and `22000` `ESIM_SMS_NOT_SUPPORTED` (do not retry). Hotels have a range of their own. Each [product guide](/docs/products/esims) lists the codes to handle.
 
 ## Failures inside a successful response
 
-An order read can answer `200` and still report a failure inside it. These are not HTTP errors:
+An order read can return `200` and still report a failure inside it. These are not HTTP errors:
 
 | Code | Name | Where |
 |---|---|---|
@@ -126,6 +126,6 @@ A nested failure is `{ code, name, message }`, with no HTTP status and no `reque
 
 ## Where to next
 
-- Retry purchases without duplicates: [Idempotency](/docs/idempotency).
-- Check key and product access: [Authentication](/docs/authentication).
-- Read fulfillment failures on the order: [Orders](/docs/orders).
+- Retry purchases: [Idempotency](/docs/idempotency).
+- Keys and products: [Authentication](/docs/authentication).
+- Fulfillment failures: [Orders](/docs/orders).

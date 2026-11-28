@@ -3,7 +3,7 @@ title: Taxes
 description: How every price states its taxes, how to show them, and the tax a hosted-site card checkout adds.
 ---
 
-Read the `taxes` object beside each `price` in search, quote, order and checkout responses. It states how one unit of `price` treats tax and lists any stated tax lines, including amounts payable on site, outside `price`. OpenRoam sets every field. Do not calculate tax yourself.
+Read the `taxes` object beside each `price` in search, quote, order and checkout responses. It states how one unit of `price` treats tax, and lists any stated tax lines, including amounts payable on site, outside `price`. OpenRoam sets every field. Do not calculate tax yourself.
 
 ```json
 "price": { "amount": 642.10, "currency": "USD" },
@@ -21,10 +21,10 @@ Read the `taxes` object beside each `price` in search, quote, order and checkout
 
 - `taxes` is a top-level key beside `price`, never under `details`. It is always present and never null.
 - It covers one unit of `price`. Quote and order totals, paid extras, nightly prices and booking-terms amounts have no `taxes`.
-- OpenRoam sets every field. Read them as they are; never work out a treatment or an amount yourself.
+- Read the fields as they are. Never work out a treatment or an amount yourself.
 
 <Callout title="Pre-release">
-`taxes` is a pre-release model. It is rolling out on Sandbox and is not on Production (Live) yet, so do not rely on it in Live. The [API reference](/docs/api-reference) lists it as the `TaxSummary` and `TaxLine` schemas, and the tax a hosted-site card checkout adds as `CheckoutTax`.
+`taxes` is a pre-release model. It is rolling out on Sandbox and is not on Production (Live) yet, so do not rely on it in Live. The [API reference](/docs/api-reference) lists `TaxSummary`, `TaxLine`, and the tax a hosted-site card checkout adds as `CheckoutTax`.
 </Callout>
 
 ## The tax summary
@@ -148,7 +148,7 @@ A checkout item's `taxes` are its product's, as stated when the checkout was cre
 
 ## Checkout tax on hosted sites
 
-A hosted site shows its prices without checkout tax. When a traveller pays by card, the site's checkout can add tax on top of those prices, which OpenRoam charges as the seller. That tax is `checkoutTax`. It is never a product's own tax, which each item states as `taxes`.
+A hosted site shows its prices without checkout tax. When a traveller pays by card, the site's checkout can add tax on top of those prices. OpenRoam charges that tax as the seller. That tax is `checkoutTax`. It is never a product's own tax, which each item states as `taxes`.
 
 The card checkout states:
 
@@ -161,10 +161,10 @@ On the order of a card checkout:
 - `payment.checkoutTax` is the part of `payment.amount` that is that tax. It is already counted in `payment.amount`, so never add it again.
 - `payment.checkoutTax` is null when the checkout stated no tax, and on every other payment, such as a wallet payment.
 
-Your earnings are counted on selling prices: the checkout tax adds nothing to them, and a release or refund takes no tax back from them.
+Your earnings are counted on selling prices. The checkout tax adds nothing to them. A release or refund takes no tax back from them.
 
 ## Where to next
 
-- See `payment.checkoutTax` on wallet and card orders: [Orders](/docs/orders).
-- Hotel and flight tax detail: [Hotels](/docs/products/hotels) and [Flights](/docs/products/flights).
-- Schema fields: [API reference](/docs/api-reference) (`TaxSummary`, `TaxLine`, `CheckoutTax`).
+- `payment.checkoutTax` on orders: [Orders](/docs/orders).
+- Hotel and flight tax: [Hotels](/docs/products/hotels) and [Flights](/docs/products/flights).
+- Schemas: [API reference](/docs/api-reference) (`TaxSummary`, `TaxLine`, `CheckoutTax`).

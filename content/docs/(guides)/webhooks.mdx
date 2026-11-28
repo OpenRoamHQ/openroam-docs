@@ -3,7 +3,7 @@ title: Webhooks
 description: Receive signed events when orders are delivered, refunded or changed, and when eSIMs update.
 ---
 
-Register an HTTPS endpoint in the partner dashboard to receive signed JSON events when orders, refunds, item changes, eSIMs or wallet balances update. Sandbox and Production (Live) each have their own webhooks and signing secrets. When you create a webhook you choose its events. For `order.fulfillment.updated` you can also filter by order origin (`api`, `dashboard`, or both).
+Register an HTTPS endpoint in the partner dashboard to receive signed JSON events when orders, refunds, item changes, eSIMs or wallet balances update. Sandbox and Production (Live) each have their own webhooks and signing secrets. Choose the events when you create a webhook. For `order.fulfillment.updated` you can also filter by order origin (`api`, `dashboard`, or both).
 
 ## Events
 
@@ -59,7 +59,7 @@ The `order.fulfillment.updated` item carries `id`, `productType` and `fulfillmen
 
 ## Verify the signature
 
-OpenRoam signs the string `timestamp.eventId.rawBody` with your webhook's signing secret (not your API key):
+OpenRoam signs `timestamp.eventId.rawBody` with your webhook's signing secret, not your API key:
 
 ```text
 signature = hex(HMAC_SHA256(signingSecret, `${timestamp}.${eventId}.${rawBody}`))
@@ -165,7 +165,7 @@ def openroam_webhook():
     return ("", 200)
 ```
 
-The [SDKs](/docs/sdks) include a helper that verifies the signature for you.
+The [SDKs](/docs/sdks) include a helper that verifies the signature.
 
 ## Delivery and retries
 
@@ -181,18 +181,18 @@ Retries wait `30s`, `2m`, `5m`, `15m`, `30m`, `1h`, `2h`, `4h`, `8h` and `12h`: 
 </Accordion>
 </Accordions>
 
-The partner dashboard shows the delivery history of each webhook, with every attempt and its result.
+The partner dashboard shows each webhook's delivery history, with every attempt and its result.
 
 ## Test deliveries
 
-From the dashboard you can send a test event to a webhook. It arrives like a real event, with the usual headers and signature, and a top-level `"isTest": true` in the body. Verify it as usual, acknowledge it with `2xx`, and keep it out of your business processing.
+From the dashboard you can send a test event. It arrives like a real event, with the usual headers and signature, and a top-level `"isTest": true` in the body. Verify it as usual, acknowledge it with `2xx`, and keep it out of your business processing.
 
 ## Events and the order read
 
-An event is a snapshot of the moment it was sent. The order read always returns the current state, so read the order when you need the full picture. Refunds and item changes have their own events and do not change `fulfillmentVersion`, with two exceptions: the confirmed cancellation of a delivered item, and the completed refund that moves the order to `partiallyRefunded` or `refunded`. Both also send `order.fulfillment.updated`.
+An event is a snapshot of the moment it was sent. The order read always returns the current state. Read the order when you need the full picture. Refunds and item changes have their own events and do not change `fulfillmentVersion`, with two exceptions: the confirmed cancellation of a delivered item, and the completed refund that moves the order to `partiallyRefunded` or `refunded`. Both also send `order.fulfillment.updated`.
 
 ## Where to next
 
-- Follow delivery in code: [Orders](/docs/orders) and the [Quickstart](/docs/quickstart).
-- Register Production endpoints when you go live: [Going live](/docs/environments#going-live).
-- Verify helpers in [SDKs](/docs/sdks).
+- Follow delivery: [Orders](/docs/orders) and the [Quickstart](/docs/quickstart).
+- Production endpoints: [Going live](/docs/environments#going-live).
+- Verify helpers: [SDKs](/docs/sdks).

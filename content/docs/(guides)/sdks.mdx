@@ -68,7 +68,7 @@ Every SDK:
 
 `checkouts.confirm` and `checkouts.fail` need a client whose key is that site's confirmation key (`orck_...`). A partner API key gets `403`.
 
-Buying is always `search`, `quote`, `order`. A path id is the first argument. Pass your own idempotency key when your process might retry a purchase; otherwise `order` creates one.
+Buying is always `search`, `quote`, `order`. A path id is the first argument. Pass your own idempotency key when your process might retry a purchase. Otherwise `order` creates one.
 
 ```ts tab="TypeScript"
 import { OpenRoam, OpenRoamError } from '@openroam/sdk';
@@ -322,6 +322,6 @@ Each product is a client resource: `esims`, `airtime`, `utilities`, `giftCards`,
 
 ## Where to next
 
-- Authenticate with [Authentication](/docs/authentication) and [Idempotency](/docs/idempotency) for orders.
-- Follow the [Quickstart](/docs/quickstart) in the language you use.
-- Look up request and response fields in the [API reference](/docs/api-reference).
+- Keys and retries: [Authentication](/docs/authentication) and [Idempotency](/docs/idempotency).
+- First order: [Quickstart](/docs/quickstart).
+- Fields: [API reference](/docs/api-reference).

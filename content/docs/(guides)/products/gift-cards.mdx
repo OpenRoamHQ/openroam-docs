@@ -3,22 +3,22 @@ title: Gift cards
 description: Search the gift card catalog, quote a card at a fixed or custom value, order it, and read the issued codes.
 ---
 
-Sell digital gift cards at a fixed face value or a value you choose within a range. Read issued codes on the order item, or send them by gift email.
+Sell digital gift cards at a fixed face value, or a value you choose within a range. Read issued codes on the order item, or send them by gift email.
 
 ## What you can sell
 
-Gift cards are digital cards from retail, gaming, travel, entertainment and other brands. A card is one brand in one issuing country, and it lists one or more offers:
+A card is one brand in one issuing country. It lists one or more offers:
 
 - A **fixed** offer sells one face value, for example 50 USD.
 - A **range** offer sells any value between a minimum and a maximum, on a step, for example 1 to 500 USD. You choose the value when you quote and order.
 
 An order delivers the card number and PIN (or whichever parts the card has) in the order item. You can also ask OpenRoam to email the card to a recipient as a gift.
 
-This page covers gift-card routes and fields. Authentication, environments, idempotency, errors, webhooks and the order envelope are shared by every product: [Quickstart](/docs/quickstart), [Authentication](/docs/authentication), [Environments](/docs/environments), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks) and [Orders](/docs/orders).
+Shared rules: [Authentication](/docs/authentication), [Orders](/docs/orders), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks).
 
 ## The flow
 
-Browse the catalog, quote the cards, place the order, then read fulfillment on the order or via webhook.
+Browse the catalog, quote, order, then read fulfillment on the order or via webhook.
 
 <Steps>
 <Step>
@@ -37,8 +37,7 @@ Browse the catalog, quote the cards, place the order, then read fulfillment on t
 
 ### Quote
 
-[`POST /v1/giftcards/quote`](/docs/api-reference/gift-cards/quote) prices the items of an order body. It has no side
-effects: nothing is reserved and nothing expires.
+[`POST /v1/giftcards/quote`](/docs/api-reference/gift-cards/quote) prices the items of an order body. Nothing is reserved and nothing expires.
 
 </Step>
 <Step>
@@ -46,7 +45,7 @@ effects: nothing is reserved and nothing expires.
 ### Order
 
 [`POST /v1/giftcards/order`](/docs/api-reference/gift-cards/create-order) takes the same body as the quote. It needs an
-`Idempotency-Key` header and an API key with the `manage` permission. It returns the shared order envelope.
+`Idempotency-Key` and a `manage` key. It returns the shared order envelope.
 
 </Step>
 <Step>
@@ -59,7 +58,7 @@ Follow the order with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-
 </Step>
 </Steps>
 
-An id from the catalog names a card. You never order a card id: you quote and order one of its offers by `publicId`.
+An id from the catalog names a card. You never order a card id. Quote and order one of its offers by `publicId`.
 
 ## Search and read cards
 
@@ -115,7 +114,7 @@ An id from the catalog names a card. You never order a card id: you quote and or
 }
 ```
 
-What to know about the catalog:
+Catalog notes:
 
 - `countryCode` is the issuing country, or null for a card without one (a global card). A `countryCode` filter does not
   list a card without one.
@@ -372,14 +371,13 @@ Gift cards use the shared order-item routes, described in [Orders](/docs/orders)
 
 ## Testing in Sandbox
 
-Sandbox supports gift cards. It uses the same routes and rules as Production (Live) with a test catalog and test wallet
-funds; see [Environments](/docs/environments). Gift cards in Sandbox never produce redeemable codes, and no real gift
-email is sent.
+Sandbox uses the same routes and rules as Production (Live) with a test catalog and test wallet funds. See
+[Environments](/docs/environments). Gift cards in Sandbox never produce redeemable codes. No real gift email is sent.
 
 <Accordions multiple>
 <Accordion title="Scenarios" id="gift-cards-sandbox-scenarios">
 
-On `POST /v1/giftcards/order`, set the `OpenRoam-Sandbox-Scenario` header to choose the fulfillment outcome. Official clients do not send this header; use curl (see [Environments](/docs/environments#choose-a-fulfillment-outcome)).
+On `POST /v1/giftcards/order`, set `OpenRoam-Sandbox-Scenario` to choose the fulfillment outcome. Official clients do not send this header. Use curl (see [Environments](/docs/environments#choose-a-fulfillment-outcome)).
 
 | Header value | Result |
 |---|---|
@@ -426,7 +424,7 @@ is in USD. Send an `inputs.maxPrice` below a quoted price to trigger `409 / 1100
 
 ## Errors to handle
 
-Shared error handling is in [Errors](/docs/errors). Gift card specific cases:
+Shared error handling is in [Errors](/docs/errors). Gift-card cases:
 
 <Accordions multiple>
 <Accordion title="Request and input errors" id="gift-cards-request-errors">

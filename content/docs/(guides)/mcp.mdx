@@ -3,27 +3,27 @@ title: MCP server
 description: Run the OpenRoam MCP server so an AI client can call the Partner API with your key and the same validation as your own integration.
 ---
 
-Connect Claude, Cursor, VS Code or any other [Model Context Protocol](https://modelcontextprotocol.io) client to the Partner API. The `@openroam/mcp` server turns API operations into tools. With your key, an agent can search, quote, order and read orders for the products your account enables, using the same permissions, idempotency and errors as your server code.
+Connect Claude, Cursor, VS Code or any other [Model Context Protocol](https://modelcontextprotocol.io) client to the Partner API. The `@openroam/mcp` server turns API operations into tools. With your key, an agent can search, quote, order and read orders for the products your account enables. The same permissions, idempotency and errors apply as in your server code.
 
 <Callout title="Private beta">
 The MCP server is in private beta and not on a public package registry yet. OpenRoam sends you the release file to install.
 </Callout>
 
-Every tool call is a normal Partner API request made with your key, so your permissions, enabled products, validation, idempotency and errors apply exactly as they do to your own integration.
+Every tool call is a normal Partner API request made with your key.
 
-A second group of read-only tools helps developers integrate the API: they search the documentation, explain an error, check a request before it is sent and build a signed test webhook event. Most of them work without a key.
+A second group of read-only tools helps you integrate: they search the documentation, explain an error, check a request before it is sent, and build a signed test webhook event. Most of them work without a key.
 
-## Why it is safe to let an agent buy
+## What the tools enforce
 
 <Accordions multiple>
 <Accordion title="Quote, then confirm" id="mcp-quote-confirm">
-Ordering takes only a sealed token from a quote, so the agent cannot change items, inputs or prices.
+Ordering takes only a sealed token from a quote. The agent cannot change items, inputs or prices.
 </Accordion>
 <Accordion title="Price lock" id="mcp-price-lock">
 The order is sent with each quoted unit price as `maxPrice` and the quoted total as `maxTotal`. If a price rose, nothing is charged.
 </Accordion>
 <Accordion title="One purchase per quote" id="mcp-one-purchase">
-The `Idempotency-Key` comes from the quote token, so a repeated call returns the same order and never buys twice.
+The `Idempotency-Key` comes from the quote token. A repeated call returns the same order and never buys twice.
 </Accordion>
 <Accordion title="Bound to your account" id="mcp-bound-account">
 A token works only with the key and environment that created it, and expires within 15 minutes.
@@ -61,10 +61,10 @@ claude mcp add openroam -e OPENROAM_API_KEY=$OPENROAM_API_KEY -- npx -y @openroa
 }
 ```
 
-In the JSON tab, set `OPENROAM_API_KEY` to your Sandbox key (the same value as `$OPENROAM_API_KEY` in your shell). Keep that key until you deliberately switch the server to Production (Live). During the private beta, replace `npx -y @openroam/mcp` with the path of the release file you received.
+In the JSON tab, set `OPENROAM_API_KEY` to your Sandbox key. Keep that key until you switch the server to Production (Live). During the private beta, replace `npx -y @openroam/mcp` with the path of the release file you received.
 
 ## Where to next
 
-- Set caps and products with the environment variables in the table above.
-- Read [Environments](/docs/environments), [Authentication](/docs/authentication) and [Errors](/docs/errors) for the same rules the tools use.
-- Browse operations in the [API reference](/docs/api-reference).
+- Caps and products: the environment variables above.
+- Same rules the tools use: [Environments](/docs/environments), [Authentication](/docs/authentication), [Errors](/docs/errors).
+- Operations: [API reference](/docs/api-reference).

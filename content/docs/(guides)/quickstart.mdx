@@ -3,9 +3,9 @@ title: Quickstart
 description: Search, quote and order an eSIM in Sandbox, then follow its delivery.
 ---
 
-Search, quote and order an eSIM in Sandbox, then read delivery. Other products follow the same steps; only search parameters and inputs change.
+Search, quote and order an eSIM in Sandbox, then read delivery. Other products follow the same steps. Only search parameters and inputs change.
 
-Before you start: a Sandbox API key with the `manage` permission (see [Authentication](/docs/authentication)) and a funded Sandbox wallet.
+You need a Sandbox API key with the `manage` permission ([Authentication](/docs/authentication)) and a funded Sandbox wallet.
 
 <SdkClientTabs
   curl={`export OPENROAM_API_KEY="your Sandbox key"
@@ -17,7 +17,7 @@ export OPENROAM_URL="https://api.sandbox.openroam.com"`}
 
 ### Check your account
 
-[`GET /v1/account/services`](/docs/api-reference/account/get-services) confirms the key works and lists the products enabled for your account.
+[`GET /v1/account/services`](/docs/api-reference/account/get-services) confirms the key works and lists enabled products.
 
 <SdkGuideTabs
   callOnly
@@ -31,7 +31,7 @@ export OPENROAM_URL="https://api.sandbox.openroam.com"`}
 
 ### Search
 
-[`GET /v1/esims/search`](/docs/api-reference/esims/search) returns eSIM destinations that cover a country, each with its offers.
+[`GET /v1/esims/search`](/docs/api-reference/esims/search) returns destinations that cover a country, each with its offers.
 
 <SdkGuideTabs
   callOnly
@@ -71,14 +71,14 @@ export OPENROAM_URL="https://api.sandbox.openroam.com"`}
 }
 ```
 
-Pick an offer and keep its `publicId`. Its `requiredInputs` lists the inputs the order needs; add every required one under `inputs`.
+Pick an offer and keep its `publicId`. Add every required input from `requiredInputs` under `inputs`.
 
 </Step>
 <Step>
 
 ### Quote
 
-[`POST /v1/esims/quote`](/docs/api-reference/esims/quote) validates the body and returns the current price. Nothing is charged or reserved.
+[`POST /v1/esims/quote`](/docs/api-reference/esims/quote) validates the body and returns the current price. Nothing is charged.
 
 <SdkGuideTabs
   callOnly
@@ -107,18 +107,18 @@ Pick an offer and keep its `publicId`. Its `requiredInputs` lists the inputs the
 }
 ```
 
-Order with the `publicId` the quote returns: for hotels, flights and gift cards it can differ from the one you sent.
+Order with the `publicId` the quote returns. For hotels, flights and gift cards it can differ from search.
 
 </Step>
 <Step>
 
 ### Order
 
-[`POST /v1/esims/order`](/docs/api-reference/esims/create-order) takes the same body, plus an `Idempotency-Key` header.
+[`POST /v1/esims/order`](/docs/api-reference/esims/create-order) takes the same body plus an `Idempotency-Key`.
 
 <include cwd>content/includes/idempotency-key.mdx</include>
 
-To cap the price, send the quoted unit price as `inputs.maxPrice`. A higher price is refused with `409 / 11002` and nothing is charged.
+To cap the price, send the quoted unit price as `inputs.maxPrice`. A higher price is `409 / 11002` and nothing is charged.
 
 <SdkGuideTabs
   callOnly
@@ -153,7 +153,7 @@ curl -X POST "$OPENROAM_URL/v1/esims/order" \\
   }'`}
 />
 
-The response is the order. OpenRoam charged your wallet and is delivering the item:
+The response is the order. OpenRoam charged your wallet and is delivering the item.
 
 ```json
 {
@@ -181,14 +181,14 @@ The response is the order. OpenRoam charged your wallet and is delivering the it
 }
 ```
 
-If your wallet cannot pay, the order is refused with `402 / 16000` and nothing is kept. Top up, then send the same request with the same `Idempotency-Key`.
+If your wallet cannot pay, the order is `402 / 16000` and nothing is kept. Top up, then send the same request with the same `Idempotency-Key`.
 
 </Step>
 <Step>
 
 ### Follow delivery
 
-Read the order with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id), or subscribe to the [`order.fulfillment.updated`](/docs/webhooks) webhook. When the item's `fulfillment.status` is `fulfilled`, `fulfillment.result` holds what was delivered: for an eSIM, the details your customer needs to install it.
+Read the order with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id), or subscribe to [`order.fulfillment.updated`](/docs/webhooks). When `fulfillment.status` is `fulfilled`, `fulfillment.result` holds what was delivered. For an eSIM, that is the install details.
 
 <SdkGuideTabs
   callOnly
@@ -203,7 +203,7 @@ Read the order with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id
 
 ## Where to next
 
-- Read the guide for the product you sell: [eSIMs](/docs/products/esims), [Airtime](/docs/products/airtime), [Utility](/docs/products/utility), [Gift cards](/docs/products/gift-cards), [Hotels](/docs/products/hotels) or [Flights](/docs/products/flights).
-- Understand [Orders](/docs/orders), [Errors](/docs/errors) and [Webhooks](/docs/webhooks).
-- Simulate fulfillment outcomes with the [Sandbox scenario header](/docs/environments#choose-a-fulfillment-outcome).
-- Move to Production (Live) when you are ready: [Going live](/docs/environments#going-live).
+- Product guides: [eSIMs](/docs/products/esims), [Airtime](/docs/products/airtime), [Utility](/docs/products/utility), [Gift cards](/docs/products/gift-cards), [Hotels](/docs/products/hotels), [Flights](/docs/products/flights).
+- Shared rules: [Orders](/docs/orders), [Errors](/docs/errors), [Webhooks](/docs/webhooks).
+- Chosen outcomes: [Sandbox scenario header](/docs/environments#choose-a-fulfillment-outcome).
+- Switch hosts: [Going live](/docs/environments#going-live).

@@ -1,1 +1,1 @@
-Authenticate every Partner API call with your API key in the `X-Partner-Key` header. Requests without a valid key are refused before any business logic runs. Read the key from a secret store or an environment variable; examples on this site use `$OPENROAM_API_KEY`.
+Send your API key in the `X-Partner-Key` header on every Partner API call. A missing or invalid key is refused. Read the key from a secret store or an environment variable. Examples on this site use `$OPENROAM_API_KEY`.

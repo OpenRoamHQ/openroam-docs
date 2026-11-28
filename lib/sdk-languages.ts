@@ -314,11 +314,16 @@ function toPythonLiteral(value: unknown, indent = 0): string {
   return 'None';
 }
 
+/** PHP single-quoted string. Escapes `\` then `'`; other characters stay literal. */
+function phpQuoted(value: string): string {
+  return `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
+}
+
 function toPhpLiteral(value: unknown, indent = 0): string {
   const pad = '    '.repeat(indent);
   const inner = '    '.repeat(indent + 1);
   if (value === null) return 'null';
-  if (typeof value === 'string') return JSON.stringify(value).replaceAll('"', "'");
+  if (typeof value === 'string') return phpQuoted(value);
   if (typeof value === 'number' && Number.isFinite(value)) return String(value);
   if (typeof value === 'boolean') return value ? 'true' : 'false';
   if (Array.isArray(value)) {
@@ -330,7 +335,7 @@ function toPhpLiteral(value: unknown, indent = 0): string {
     const entries = Object.entries(value as Record<string, unknown>).filter(([, item]) => item !== undefined);
     if (entries.length === 0) return '[]';
     const fields = entries.map(
-      ([key, item]) => `${inner}'${key}' => ${toPhpLiteral(item, indent + 1)}`,
+      ([key, item]) => `${inner}${phpQuoted(key)} => ${toPhpLiteral(item, indent + 1)}`,
     );
     return `[\n${fields.join(',\n')},\n${pad}]`;
   }
@@ -790,7 +795,7 @@ function generateCall(
       const args = [...pathArgs];
       if (includeQuery) args.push(toPhpLiteral(query));
       if (includeBody) args.push(bodyArg(language, parsed, bodyVar));
-      if (idempotencyKey) args.push(`['idempotencyKey' => ${JSON.stringify(idempotencyKey).replaceAll('"', "'")}]`);
+      if (idempotencyKey) args.push(`[${phpQuoted('idempotencyKey')} => ${phpQuoted(idempotencyKey)}]`);
       return wrap(`$openroam->${operation.resource}->${operation.name}(${args.join(', ')})`);
     }
     case 'java': {

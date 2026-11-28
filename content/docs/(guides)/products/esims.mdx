@@ -50,7 +50,7 @@ Unknown query parameters are rejected with `400 / 10001` (`UNSUPPORTED_FIELD`).
 
 ### Order
 
-[`POST /v1/esims/order`](/docs/api-reference/esims/create-order) takes the same body as the quote. It needs an `Idempotency-Key` and a `manage` key. The response is the shared order envelope. Read it later with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id). See [Idempotency](/docs/idempotency) and [Orders](/docs/orders).
+[`POST /v1/esims/order`](/docs/api-reference/esims/create-order) takes the same body as the quote. It needs an `Idempotency-Key` and an API key with the `manage` permission. The response is the shared order envelope. Read it later with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id). See [Idempotency](/docs/idempotency) and [Orders](/docs/orders).
 
 </Step>
 </Steps>

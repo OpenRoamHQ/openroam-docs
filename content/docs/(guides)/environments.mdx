@@ -25,7 +25,7 @@ Sandbox follows the same contract as Production (Live): authentication, validati
 
 <include cwd>content/includes/sandbox-scenarios.mdx</include>
 
-Official clients do not send `OpenRoam-Sandbox-Scenario`. Use curl for that header.
+Official clients do not send `OpenRoam-Sandbox-Scenario`. Send it with curl or any other HTTP client.
 
 ```bash tab="curl"
 curl -X POST https://api.sandbox.openroam.com/v1/esims/order \

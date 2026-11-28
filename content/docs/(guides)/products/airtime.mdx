@@ -32,7 +32,7 @@ There are two ways to find an offer. Both end in the same quote and order.
 **Then, in both flows:**
 
 3. [`POST /v1/airtime/quote`](/docs/api-reference/airtime/quote) prices an order body. It has no side effects.
-4. [`POST /v1/airtime/order`](/docs/api-reference/airtime/create-order) places the order. It needs an `Idempotency-Key` and a `manage` key.
+4. [`POST /v1/airtime/order`](/docs/api-reference/airtime/create-order) places the order. It needs an `Idempotency-Key` and an API key with the `manage` permission.
 
 Other routes:
 

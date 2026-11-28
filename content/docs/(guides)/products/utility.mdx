@@ -41,14 +41,14 @@ Utility has no list of summaries, and no value or price filters: `valueType`, `m
 
 ### Quote
 
-[`POST /v1/utility/quote`](/docs/api-reference/utility/quote) prices an order body. Nothing is charged, reserved or paid. A quote does not expire. The customer's account is not checked. To hold a quoted price, send it as `inputs.maxPrice` in the order.
+[`POST /v1/utility/quote`](/docs/api-reference/utility/quote) prices an order body. Nothing is charged, reserved or paid. A quote does not expire. Quoting does not produce a token. Token delivery happens only after ordering. The customer's account is not checked. To hold a quoted price, send it as `inputs.maxPrice` in the order.
 
 </Step>
 <Step>
 
 ### Order
 
-[`POST /v1/utility/order`](/docs/api-reference/utility/create-order) takes the same body as the quote. It needs an `Idempotency-Key` and a `manage` key. The response is the shared order envelope. Read it later with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id). See [Idempotency](/docs/idempotency) and [Orders](/docs/orders).
+[`POST /v1/utility/order`](/docs/api-reference/utility/create-order) takes the same body as the quote. It needs an `Idempotency-Key` and an API key with the `manage` permission. The response is the shared order envelope. Read it later with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id). See [Idempotency](/docs/idempotency) and [Orders](/docs/orders).
 
 </Step>
 </Steps>

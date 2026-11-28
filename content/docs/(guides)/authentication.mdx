@@ -31,7 +31,7 @@ Each key has order permissions. They apply to order and order-item routes:
 | Permission | Allows |
 |---|---|
 | `read` | Reading orders, order items, fulfillment status and item changes |
-| `manage` | Everything `read` allows, plus placing orders, cancelling and changing items. A `manage` key always has `read` too |
+| `manage` | Everything `read` allows, plus placing orders, cancelling and changing items. A key with `manage` always has `read` too |
 
 Search, browse, catalog and quote work with any valid key. A missing permission is `403 / 10003` (`FORBIDDEN`).
 
@@ -55,7 +55,7 @@ Each key has a currency. Search, catalog and quote use it when the request does 
 - `enabled` is `true` when you can search, quote and order the product now.
 - `requestable` is `true` when you can ask OpenRoam to enable it.
 
-New accounts get eSIMs, gift cards, utility and airtime. OpenRoam enables hotels and flights on request. A product that is not enabled is `403 / 10003` with reason `SERVICE_NOT_ENABLED`, one `details` entry per refused product. Nothing is charged, held or created. What you sold before a product was switched off still works: reads, cancellations, refunds and the eSIM routes after purchase.
+New accounts get eSIMs, gift cards, utility and airtime. OpenRoam enables hotels and flights on request. A request for a product that is not enabled is refused with `403 / 10003` with reason `SERVICE_NOT_ENABLED`, one `details` entry per refused product. Nothing is charged, held or created. What you sold before a product was switched off still works: reads, cancellations, refunds and the eSIM routes after purchase.
 
 ## Authentication errors
 

@@ -59,33 +59,25 @@ To book, the page sends the traveller to a [checkout link](/docs/checkout-links)
 
 Send [`POST /v1/browser-sessions`](/docs/api-reference/browser-sessions/create) from your server:
 
-```bash tab="curl"
-curl -X POST https://api.sandbox.openroam.com/v1/browser-sessions \
-  -H "X-Partner-Key: $OPENROAM_API_KEY" \
-  -H "Content-Type: application/json" \
+<SdkGuideTabs
+  method="POST"
+  path="/v1/browser-sessions"
+  body={{
+    siteId: '01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90',
+    origin: 'https://shop.acme-travel.com',
+    productTypes: ['esim', 'airtime'],
+    ttlSeconds: 900,
+  }}
+  curl={`curl -X POST https://api.sandbox.openroam.com/v1/browser-sessions \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Content-Type: application/json" \\
   -d '{
     "siteId": "01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90",
     "origin": "https://shop.acme-travel.com",
     "productTypes": ["esim", "airtime"],
     "ttlSeconds": 900
-  }'
-```
-
-```ts tab="TypeScript"
-import { OpenRoam } from '@openroam/sdk';
-
-const openroam = new OpenRoam({
-  apiKey: process.env.OPENROAM_API_KEY,
-  environment: 'sandbox',
-});
-
-const session = await openroam.browserSessions.create({
-  siteId: '01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90',
-  origin: 'https://shop.acme-travel.com',
-  productTypes: ['esim', 'airtime'],
-  ttlSeconds: 900,
-});
-```
+  }'`}
+/>
 
 | Field | Required | Value |
 |---|---|---|

@@ -1,5 +1,17 @@
 import type { OpenAPIPageData } from 'fumadocs-openapi/server';
-import { matchSdkOperation, sdkCallLabel, usesCheckoutConfirmationKey } from './sdk-operations';
+import { methodExplanation, sdkCallLabelFor, type SdkSampleLanguage } from './sdk-method-docs';
+import { matchSdkOperation, usesCheckoutConfirmationKey } from './sdk-operations';
+
+const SDK_MARKDOWN_LANGUAGES: { language: SdkSampleLanguage; packageName: string }[] = [
+  { language: 'ts', packageName: '@openroam/sdk' },
+  { language: 'python', packageName: 'openroam' },
+  { language: 'go', packageName: 'github.com/OpenRoamHQ/openroam-go' },
+  { language: 'php', packageName: 'openroam/sdk' },
+  { language: 'java', packageName: 'com.openroam:openroam-sdk' },
+  { language: 'csharp', packageName: 'OpenRoam' },
+  { language: 'dart', packageName: 'openroam' },
+  { language: 'ruby', packageName: 'openroam' },
+];
 
 /**
  * The Markdown of an API reference page, for llms.txt, llms-full.txt and the page's `.md` copy.
@@ -91,7 +103,7 @@ export function renderOperationMarkdown(url: string, data: OpenAPIPageData): str
 
     if (webhook) {
       lines.push(
-        'TypeScript SDK: verify the delivery with `verifyWebhook` from `@openroam/sdk`.',
+        'Verify the delivery with the official SDK helper: TypeScript `verifyWebhook`, Python `verify_webhook`, Go `VerifyWebhook`, PHP `Webhooks::verify`, Java `Webhooks.verify`, .NET `OpenRoamWebhooks.Verify`, Dart `verifyWebhook`, Ruby `OpenRoam.verify_webhook`.',
         '',
       );
     } else {
@@ -100,10 +112,12 @@ export function renderOperationMarkdown(url: string, data: OpenAPIPageData): str
         const confirmation = usesCheckoutConfirmationKey(sdk.operation)
           ? ' Use a site confirmation key (`orck_...`), not a partner API key.'
           : '';
-        lines.push(
-          `TypeScript SDK: \`${sdkCallLabel(sdk.operation)}\` from \`@openroam/sdk\`.${confirmation}`,
-          '',
-        );
+        lines.push(methodExplanation(sdk.operation), '');
+        for (const { language, packageName } of SDK_MARKDOWN_LANGUAGES) {
+          lines.push(`- \`${sdkCallLabelFor(language, sdk.operation)}\` (\`${packageName}\`)`);
+        }
+        if (confirmation) lines.push('', confirmation.trim());
+        lines.push('');
       }
     }
 

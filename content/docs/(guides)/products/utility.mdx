@@ -57,21 +57,13 @@ You can also pay bills together with other products through [`POST /v1/orders`](
 
 ## Search
 
-```bash tab="curl"
-curl "https://api.sandbox.openroam.com/v1/utility/search?countryCode=AZ" \
-  -H "X-Partner-Key: $OPENROAM_API_KEY"
-```
-
-```ts tab="TypeScript"
-import { OpenRoam } from '@openroam/sdk';
-
-const openroam = new OpenRoam({
-  apiKey: process.env.OPENROAM_API_KEY,
-  environment: 'sandbox',
-});
-
-const search = await openroam.utilities.search({ countryCode: 'AZ' });
-```
+<SdkGuideTabs
+  method="GET"
+  path="/v1/utility/search"
+  query={{ countryCode: 'AZ' }}
+  curl={`curl "https://api.sandbox.openroam.com/v1/utility/search?countryCode=AZ" \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY"`}
+/>
 
 ```json
 {
@@ -206,54 +198,44 @@ Quote and order take the same body. The fixed offer below is bought without a va
 }
 ```
 
-```bash tab="curl"
-curl -X POST https://api.sandbox.openroam.com/v1/utility/quote \
-  -H "X-Partner-Key: $OPENROAM_API_KEY" \
-  -H "Content-Type: application/json" \
+<SdkGuideTabs
+  method="POST"
+  path="/v1/utility/order"
+  idempotencyKey="11111111-2222-3333-4444-555555555555"
+  body={{
+    currency: 'USD',
+    referenceId: 'partner-order-42',
+    items: [
+      {
+        publicId: 'utility_7tq2mw5kxr3nbv6hzc4dpe2ysa',
+        quantity: 1,
+        inputs: {
+          accountNumber: '1234567',
+          maxPrice: { amount: 30, currency: 'USD' },
+        },
+      },
+      {
+        publicId: 'utility_k4hv2cq7wnz5jr3xmtb6eyl2pa',
+        quantity: 1,
+        inputs: {
+          accountNumber: '7654321',
+          value: { amount: 50, currency: 'AZN' },
+          maxPrice: { amount: 35, currency: 'USD' },
+        },
+      },
+    ],
+  }}
+  curl={`curl -X POST https://api.sandbox.openroam.com/v1/utility/quote \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Content-Type: application/json" \\
   -d @utility-order.json
 
-curl -X POST https://api.sandbox.openroam.com/v1/utility/order \
-  -H "X-Partner-Key: $OPENROAM_API_KEY" \
-  -H "Idempotency-Key: $(uuidgen)" \
-  -H "Content-Type: application/json" \
-  -d @utility-order.json
-```
-
-```ts tab="TypeScript"
-import { OpenRoam } from '@openroam/sdk';
-
-const openroam = new OpenRoam({
-  apiKey: process.env.OPENROAM_API_KEY,
-  environment: 'sandbox',
-});
-
-const requestBody = {
-  currency: 'USD',
-  referenceId: 'partner-order-42',
-  items: [
-    {
-      publicId: 'utility_7tq2mw5kxr3nbv6hzc4dpe2ysa',
-      quantity: 1,
-      inputs: {
-        accountNumber: '1234567',
-        maxPrice: { amount: 30, currency: 'USD' },
-      },
-    },
-    {
-      publicId: 'utility_k4hv2cq7wnz5jr3xmtb6eyl2pa',
-      quantity: 1,
-      inputs: {
-        accountNumber: '7654321',
-        value: { amount: 50, currency: 'AZN' },
-        maxPrice: { amount: 35, currency: 'USD' },
-      },
-    },
-  ],
-};
-
-await openroam.utilities.quote(requestBody);
-await openroam.utilities.order(requestBody, { idempotencyKey: crypto.randomUUID() });
-```
+curl -X POST https://api.sandbox.openroam.com/v1/utility/order \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Idempotency-Key: $(uuidgen)" \\
+  -H "Content-Type: application/json" \\
+  -d @utility-order.json`}
+/>
 
 Quote response:
 
@@ -380,7 +362,7 @@ Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, validat
 <Accordions multiple>
 <Accordion title="Scenarios" id="utility-sandbox-scenarios">
 
-`POST /v1/utility/order` and the shared `POST /v1/orders` accept the `OpenRoam-Sandbox-Scenario` header. The TypeScript client does not send it; use curl to choose an outcome.
+`POST /v1/utility/order` and the shared `POST /v1/orders` accept the `OpenRoam-Sandbox-Scenario` header. Official clients do not send it; use curl to choose an outcome.
 
 | Value | Result |
 |---|---|
@@ -390,40 +372,13 @@ Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, validat
 | `fulfillment.late_success` | Pending, then success after about 2 minutes. |
 | `fulfillment.late_rejected` | Pending, then rejection after about 2 minutes. |
 
-```bash tab="curl"
+```bash
 curl -X POST https://api.sandbox.openroam.com/v1/utility/order \
   -H "X-Partner-Key: $OPENROAM_API_KEY" \
   -H "Idempotency-Key: $(uuidgen)" \
   -H "OpenRoam-Sandbox-Scenario: fulfillment.rejected" \
   -H "Content-Type: application/json" \
   -d @utility-order.json
-```
-
-```ts tab="TypeScript"
-import { OpenRoam } from '@openroam/sdk';
-
-const openroam = new OpenRoam({
-  apiKey: process.env.OPENROAM_API_KEY,
-  environment: 'sandbox',
-});
-
-await openroam.utilities.order(
-  {
-    currency: 'USD',
-    referenceId: 'partner-order-42',
-    items: [
-      {
-        publicId: 'utility_7tq2mw5kxr3nbv6hzc4dpe2ysa',
-        quantity: 1,
-        inputs: {
-          accountNumber: '1234567',
-          maxPrice: { amount: 30, currency: 'USD' },
-        },
-      },
-    ],
-  },
-  { idempotencyKey: crypto.randomUUID() },
-);
 ```
 - The scenario is saved with the order and takes part in idempotency. The same key and body replay the order. Omitted and explicit `success` are equivalent. The same key with a different scenario returns `409`.
 - Search, billers, catalog, quote, reads and refunds take no scenario header. Sending it there, or outside Sandbox, returns `400 / 10001` (`NOT_ALLOWED`). An unknown, empty or repeated value returns `400 / 10001` (`INVALID_VALUE`).

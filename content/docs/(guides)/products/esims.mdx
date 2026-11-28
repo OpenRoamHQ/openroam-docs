@@ -151,45 +151,35 @@ Quote and order take the same body:
 }
 ```
 
-```bash tab="curl"
-curl -X POST https://api.sandbox.openroam.com/v1/esims/quote \
-  -H "X-Partner-Key: $OPENROAM_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d @esim-order.json
-
-curl -X POST https://api.sandbox.openroam.com/v1/esims/order \
-  -H "X-Partner-Key: $OPENROAM_API_KEY" \
-  -H "Idempotency-Key: $(uuidgen)" \
-  -H "Content-Type: application/json" \
-  -d @esim-order.json
-```
-
-```ts tab="TypeScript"
-import { OpenRoam } from '@openroam/sdk';
-
-const openroam = new OpenRoam({
-  apiKey: process.env.OPENROAM_API_KEY,
-  environment: 'sandbox',
-});
-
-const requestBody = {
-  currency: 'USD',
-  referenceId: 'partner-order-42',
-  items: [
-    {
-      publicId: 'esim_k7m2q4t6v3x5z2b4d6f3h5jn2p',
-      quantity: 1,
-      inputs: {
-        isInstant: true,
-        maxPrice: { amount: 25, currency: 'USD' },
+<SdkGuideTabs
+  method="POST"
+  path="/v1/esims/order"
+  idempotencyKey="11111111-2222-3333-4444-555555555555"
+  body={{
+    currency: 'USD',
+    referenceId: 'partner-order-42',
+    items: [
+      {
+        publicId: 'esim_k7m2q4t6v3x5z2b4d6f3h5jn2p',
+        quantity: 1,
+        inputs: {
+          isInstant: true,
+          maxPrice: { amount: 25, currency: 'USD' },
+        },
       },
-    },
-  ],
-};
+    ],
+  }}
+  curl={`curl -X POST https://api.sandbox.openroam.com/v1/esims/quote \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d @esim-order.json
 
-await openroam.esims.quote(requestBody);
-await openroam.esims.order(requestBody, { idempotencyKey: crypto.randomUUID() });
-```
+curl -X POST https://api.sandbox.openroam.com/v1/esims/order \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Idempotency-Key: $(uuidgen)" \\
+  -H "Content-Type: application/json" \\
+  -d @esim-order.json`}
+/>
 
 The quote response:
 
@@ -434,7 +424,7 @@ Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, pricing
 <Accordions multiple>
 <Accordion title="Scenarios" id="esim-sandbox-scenarios">
 
-`POST /v1/esims/order` and the shared `POST /v1/orders` accept the `OpenRoam-Sandbox-Scenario` header. The TypeScript client does not send it; use curl to choose an outcome.
+`POST /v1/esims/order` and the shared `POST /v1/orders` accept the `OpenRoam-Sandbox-Scenario` header. Official clients do not send it; use curl to choose an outcome.
 
 | Value | Result |
 |---|---|
@@ -444,40 +434,13 @@ Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, pricing
 | `fulfillment.late_success` | Pending, then success after about 2 minutes. |
 | `fulfillment.late_rejected` | Pending, then rejection after about 2 minutes. |
 
-```bash tab="curl"
+```bash
 curl -X POST https://api.sandbox.openroam.com/v1/esims/order \
   -H "X-Partner-Key: $OPENROAM_API_KEY" \
   -H "Idempotency-Key: $(uuidgen)" \
   -H "OpenRoam-Sandbox-Scenario: fulfillment.late_success" \
   -H "Content-Type: application/json" \
   -d @esim-order.json
-```
-
-```ts tab="TypeScript"
-import { OpenRoam } from '@openroam/sdk';
-
-const openroam = new OpenRoam({
-  apiKey: process.env.OPENROAM_API_KEY,
-  environment: 'sandbox',
-});
-
-await openroam.esims.order(
-  {
-    currency: 'USD',
-    referenceId: 'partner-order-42',
-    items: [
-      {
-        publicId: 'esim_k7m2q4t6v3x5z2b4d6f3h5jn2p',
-        quantity: 1,
-        inputs: {
-          isInstant: true,
-          maxPrice: { amount: 25, currency: 'USD' },
-        },
-      },
-    ],
-  },
-  { idempotencyKey: crypto.randomUUID() },
-);
 ```
 
 - The scenario is saved with the order and takes part in idempotency. The same key and body replay the order. The same key with a different scenario returns `409`.

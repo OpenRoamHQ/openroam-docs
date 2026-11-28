@@ -47,21 +47,13 @@ See [Orders](/docs/orders) for order and item status, and [Idempotency](/docs/id
 
 ## Search
 
-```bash tab="curl"
-curl "https://api.sandbox.openroam.com/v1/airtime/search?phoneNumber=%2B994501234567" \
-  -H "X-Partner-Key: $OPENROAM_API_KEY"
-```
-
-```ts tab="TypeScript"
-import { OpenRoam } from '@openroam/sdk';
-
-const openroam = new OpenRoam({
-  apiKey: process.env.OPENROAM_API_KEY,
-  environment: 'sandbox',
-});
-
-const search = await openroam.airtime.search({ phoneNumber: '+994501234567' });
-```
+<SdkGuideTabs
+  method="GET"
+  path="/v1/airtime/search"
+  query={{ phoneNumber: '+994501234567' }}
+  curl={`curl "https://api.sandbox.openroam.com/v1/airtime/search?phoneNumber=%2B994501234567" \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY"`}
+/>
 
 ```json
 {
@@ -182,54 +174,44 @@ Quote and order take the same body. The fixed offer below is bought as it is, an
 }
 ```
 
-```bash tab="curl"
-curl -X POST https://api.sandbox.openroam.com/v1/airtime/quote \
-  -H "X-Partner-Key: $OPENROAM_API_KEY" \
-  -H "Content-Type: application/json" \
+<SdkGuideTabs
+  method="POST"
+  path="/v1/airtime/order"
+  idempotencyKey="11111111-2222-3333-4444-555555555555"
+  body={{
+    currency: 'USD',
+    referenceId: 'partner-order-42',
+    items: [
+      {
+        publicId: 'airtime_raanuxyz6cxzie3w3my6c3r2wm',
+        quantity: 1,
+        inputs: {
+          phoneNumber: '+994501234567',
+          maxPrice: { amount: 25, currency: 'USD' },
+        },
+      },
+      {
+        publicId: 'airtime_ms45o6lwxtqgrsculqdhop74zq',
+        quantity: 1,
+        inputs: {
+          phoneNumber: '+994501234567',
+          value: { amount: 50, currency: 'AZN' },
+          maxPrice: { amount: 31.25, currency: 'USD' },
+        },
+      },
+    ],
+  }}
+  curl={`curl -X POST https://api.sandbox.openroam.com/v1/airtime/quote \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Content-Type: application/json" \\
   -d @airtime-order.json
 
-curl -X POST https://api.sandbox.openroam.com/v1/airtime/order \
-  -H "X-Partner-Key: $OPENROAM_API_KEY" \
-  -H "Idempotency-Key: $(uuidgen)" \
-  -H "Content-Type: application/json" \
-  -d @airtime-order.json
-```
-
-```ts tab="TypeScript"
-import { OpenRoam } from '@openroam/sdk';
-
-const openroam = new OpenRoam({
-  apiKey: process.env.OPENROAM_API_KEY,
-  environment: 'sandbox',
-});
-
-const requestBody = {
-  currency: 'USD',
-  referenceId: 'partner-order-42',
-  items: [
-    {
-      publicId: 'airtime_raanuxyz6cxzie3w3my6c3r2wm',
-      quantity: 1,
-      inputs: {
-        phoneNumber: '+994501234567',
-        maxPrice: { amount: 25, currency: 'USD' },
-      },
-    },
-    {
-      publicId: 'airtime_ms45o6lwxtqgrsculqdhop74zq',
-      quantity: 1,
-      inputs: {
-        phoneNumber: '+994501234567',
-        value: { amount: 50, currency: 'AZN' },
-        maxPrice: { amount: 31.25, currency: 'USD' },
-      },
-    },
-  ],
-};
-
-await openroam.airtime.quote(requestBody);
-await openroam.airtime.order(requestBody, { idempotencyKey: crypto.randomUUID() });
-```
+curl -X POST https://api.sandbox.openroam.com/v1/airtime/order \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Idempotency-Key: $(uuidgen)" \\
+  -H "Content-Type: application/json" \\
+  -d @airtime-order.json`}
+/>
 
 Quote response:
 
@@ -365,7 +347,7 @@ Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, validat
 <Accordions multiple>
 <Accordion title="Scenarios" id="airtime-sandbox-scenarios">
 
-`POST /v1/airtime/order` and the shared `POST /v1/orders` accept the `OpenRoam-Sandbox-Scenario` header. The TypeScript client does not send it; use curl to choose an outcome.
+`POST /v1/airtime/order` and the shared `POST /v1/orders` accept the `OpenRoam-Sandbox-Scenario` header. Official clients do not send it; use curl to choose an outcome.
 
 | Value | Result |
 |---|---|
@@ -375,40 +357,13 @@ Use [Sandbox](/docs/environments) with your Sandbox key. Authentication, validat
 | `fulfillment.late_success` | Pending, then success after about 2 minutes. |
 | `fulfillment.late_rejected` | Pending, then rejection after about 2 minutes. |
 
-```bash tab="curl"
+```bash
 curl -X POST https://api.sandbox.openroam.com/v1/airtime/order \
   -H "X-Partner-Key: $OPENROAM_API_KEY" \
   -H "Idempotency-Key: $(uuidgen)" \
   -H "OpenRoam-Sandbox-Scenario: fulfillment.rejected" \
   -H "Content-Type: application/json" \
   -d @airtime-order.json
-```
-
-```ts tab="TypeScript"
-import { OpenRoam } from '@openroam/sdk';
-
-const openroam = new OpenRoam({
-  apiKey: process.env.OPENROAM_API_KEY,
-  environment: 'sandbox',
-});
-
-await openroam.airtime.order(
-  {
-    currency: 'USD',
-    referenceId: 'partner-order-42',
-    items: [
-      {
-        publicId: 'airtime_raanuxyz6cxzie3w3my6c3r2wm',
-        quantity: 1,
-        inputs: {
-          phoneNumber: '+994501234567',
-          maxPrice: { amount: 25, currency: 'USD' },
-        },
-      },
-    ],
-  },
-  { idempotencyKey: crypto.randomUUID() },
-);
 ```
 
 - The scenario is saved with the order and takes part in idempotency. The same key and body replay the order. The same key with a different scenario returns `409 / 12001`. Use a new key to try another scenario. While the first request is still being accepted, the same key returns `409 / 12002`: retry after the `Retry-After` seconds.

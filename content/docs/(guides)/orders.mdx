@@ -9,37 +9,11 @@ Every Partner API purchase becomes an order with one or more items. Place mixed 
 
 Order through a product's own route, such as [`POST /v1/esims/order`](/docs/api-reference/esims/create-order), or mix products with [`POST /v1/orders`](/docs/api-reference/orders/create-order). [`POST /v1/orders/quote`](/docs/api-reference/orders/quote-order) prices the same mixed body without buying.
 
-```bash tab="curl"
-curl -X POST https://api.sandbox.openroam.com/v1/orders \
-  -H "X-Partner-Key: $OPENROAM_API_KEY" \
-  -H "Idempotency-Key: $(uuidgen)" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "currency": "USD",
-    "referenceId": "my-order-42",
-    "maxTotal": { "amount": 10.7, "currency": "USD" },
-    "items": [
-      {
-        "productType": "airtime",
-        "publicId": "airtime_...",
-        "quantity": 1,
-        "inputs": { "phoneNumber": "+2348012345678", "value": { "amount": 1000, "currency": "NGN" } }
-      },
-      { "productType": "esim", "publicId": "esim_...", "quantity": 1, "inputs": {} }
-    ]
-  }'
-```
-
-```ts tab="TypeScript"
-import { OpenRoam } from '@openroam/sdk';
-
-const openroam = new OpenRoam({
-  apiKey: process.env.OPENROAM_API_KEY,
-  environment: 'sandbox',
-});
-
-const order = await openroam.orders.order(
-  {
+<SdkGuideTabs
+  method="POST"
+  path="/v1/orders"
+  idempotencyKey="11111111-2222-3333-4444-555555555555"
+  body={{
     currency: 'USD',
     referenceId: 'my-order-42',
     maxTotal: { amount: 10.7, currency: 'USD' },
@@ -55,10 +29,26 @@ const order = await openroam.orders.order(
       },
       { productType: 'esim', publicId: 'esim_...', quantity: 1, inputs: {} },
     ],
-  },
-  { idempotencyKey: crypto.randomUUID() },
-);
-```
+  }}
+  curl={`curl -X POST https://api.sandbox.openroam.com/v1/orders \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Idempotency-Key: $(uuidgen)" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "currency": "USD",
+    "referenceId": "my-order-42",
+    "maxTotal": { "amount": 10.7, "currency": "USD" },
+    "items": [
+      {
+        "productType": "airtime",
+        "publicId": "airtime_...",
+        "quantity": 1,
+        "inputs": { "phoneNumber": "+2348012345678", "value": { "amount": 1000, "currency": "NGN" } }
+      },
+      { "productType": "esim", "publicId": "esim_...", "quantity": 1, "inputs": {} }
+    ]
+  }'`}
+/>
 
 - An order has 1 to 5 items, with a total quantity of at most 5. Airtime, utility, eSIM top-ups, hotels and flights take quantity 1.
 - `inputs` carries the offer's required inputs plus two standard fields where the product takes them: `value` (the amount to deliver, for range offers) and `maxPrice` (the highest unit price you accept).

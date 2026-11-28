@@ -78,6 +78,8 @@ const openroam = new OpenRoam({
   environment: 'sandbox', // the default is 'production'
 });
 
+const myPurchaseId = '11111111-2222-3333-4444-555555555555'; // a UUID you stored for this purchase
+
 const found = await openroam.esims.search({ countryCode: 'JP' });
 const offer = found.items[0]?.offers[0];
 
@@ -88,7 +90,7 @@ if (offer) {
   try {
     const order = await openroam.esims.order(
       { currency: 'USD', items },
-      { idempotencyKey: myPurchaseId }, // a UUID you stored for this purchase
+      { idempotencyKey: myPurchaseId },
     );
     console.log(order.id, order.status, quote.total);
   } catch (error) {
@@ -105,6 +107,7 @@ import os
 from openroam import OpenRoam, OpenRoamError
 
 openroam = OpenRoam(os.environ["OPENROAM_API_KEY"], environment="sandbox")
+my_purchase_id = "11111111-2222-3333-4444-555555555555"  # a UUID you stored for this purchase
 
 found = openroam.esims.search(country_code="JP")
 offer = found.items[0].offers[0]
@@ -139,6 +142,7 @@ if err != nil {
 	return err
 }
 ctx := context.Background()
+myPurchaseID := "11111111-2222-3333-4444-555555555555" // a UUID you stored for this purchase
 
 found, err := client.Esims.Search(ctx, &openroam.EsimsSearchQuery{CountryCode: openroam.PtrString("JP")})
 if err != nil {
@@ -174,6 +178,7 @@ $openroam = new OpenRoam([
     'apiKey' => getenv('OPENROAM_API_KEY'),
     'environment' => 'sandbox',
 ]);
+$myPurchaseId = '11111111-2222-3333-4444-555555555555'; // a UUID you stored for this purchase
 
 $found = $openroam->esims->search(['countryCode' => 'JP']);
 $offer = $found->getItems()[0]->getOffers()[0];
@@ -205,6 +210,7 @@ OpenRoam openroam = OpenRoam.builder()
     .apiKey(System.getenv("OPENROAM_API_KEY"))
     .environment(OpenRoam.Environment.SANDBOX)
     .build();
+String myPurchaseId = "11111111-2222-3333-4444-555555555555"; // a UUID you stored for this purchase
 
 EsimSearchResult found = openroam.esims().search(new EsimsSearchQuery().countryCode("JP"));
 var offer = found.getItems().get(0).getOffers().get(0);
@@ -233,6 +239,7 @@ using var openroam = new OpenRoamClient(new OpenRoamOptions
     ApiKey = Environment.GetEnvironmentVariable("OPENROAM_API_KEY"),
     Environment = OpenRoamEnvironment.Sandbox,
 });
+var myPurchaseId = "11111111-2222-3333-4444-555555555555"; // a UUID you stored for this purchase
 
 var found = await openroam.Esims.SearchAsync(new EsimsSearchQuery { CountryCode = "JP" });
 var offer = found.Items[0].Offers[0];
@@ -263,6 +270,7 @@ final openroam = OpenRoam(
   Platform.environment['OPENROAM_API_KEY']!,
   environment: OpenRoamEnvironment.sandbox,
 );
+const myPurchaseId = '11111111-2222-3333-4444-555555555555'; // a UUID you stored for this purchase
 
 final found = await openroam.esims.search(countryCode: 'JP');
 final offer = found.items.first.offers.first;
@@ -290,6 +298,7 @@ openroam = OpenRoam::Client.new(
   api_key: ENV.fetch('OPENROAM_API_KEY'),
   environment: :sandbox,
 )
+my_purchase_id = '11111111-2222-3333-4444-555555555555' # a UUID you stored for this purchase
 
 found = openroam.esims.search(country_code: 'JP')
 offer = found.items.first.offers.first

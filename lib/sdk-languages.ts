@@ -389,14 +389,21 @@ const nestedType: Record<string, Record<string, string>> = {
     holder: 'LeadGuestInput',
     roomGuests: 'RoomGuestsInput',
     maxPrice: 'MoneyInput',
+    specialRequestCodes: 'string',
   },
   RoomGuestsInput: { guests: 'GuestInput' },
+  RoomOccupancyInput: { childrenAges: 'int' },
   HotelSearchRequest: {
     searchCriteria: 'HotelSearchCriteria',
     rooms: 'RoomOccupancyInput',
     filters: 'HotelSearchFilters',
   },
-  HotelSearchCriteria: { location: 'HotelSearchArea' },
+  HotelSearchCriteria: { location: 'HotelSearchArea', hotelIds: 'string' },
+  HotelSearchFilters: {
+    boardTypes: 'HotelSearchFilters.BoardTypesEnum',
+    amenityCodes: 'HotelSearchFilters.AmenityCodesEnum',
+    cancellationTypes: 'HotelSearchFilters.CancellationTypesEnum',
+  },
   FlightSearchRequest: {
     slices: 'FlightSearchSlice',
     passengers: 'FlightSearchPassenger',
@@ -451,6 +458,42 @@ function mixedProduct(value: unknown): { itemType: string; inputsType: string; p
 function childType(parent: string | undefined, key: string, value: unknown): string | undefined {
   if (parent && nestedType[parent]?.[key]) return nestedType[parent][key];
   if (isMoney(value)) return 'MoneyInput';
+  return undefined;
+}
+
+function csharpQueryItemType(type: SdkQueryType | undefined): string | undefined {
+  if (type === undefined) return undefined;
+  switch (type) {
+    case 'string':
+    case 'string[]':
+      return 'string';
+    case 'integer':
+      return 'int';
+    case 'number':
+      return 'decimal';
+    case 'boolean':
+      return 'bool';
+    default: {
+      const exhaustive: never = type;
+      return exhaustive;
+    }
+  }
+}
+
+function csharpArrayItemType(typeName: string | undefined, value: unknown[]): string {
+  if (typeName) return typeName;
+  if (value.length === 0) return 'object';
+  if (value.every((item) => typeof item === 'number' && Number.isInteger(item))) return 'int';
+  if (value.every((item) => typeof item === 'number')) return 'decimal';
+  if (value.every((item) => typeof item === 'string')) return 'string';
+  if (value.every((item) => typeof item === 'boolean')) return 'bool';
+  return 'object';
+}
+
+function csharpScalar(value: unknown, typeName: string | undefined): string | undefined {
+  if (typeof value === 'string' && typeName?.endsWith('Enum')) {
+    return `${typeName}.${pascal(value)}`;
+  }
   return undefined;
 }
 
@@ -518,13 +561,15 @@ function toCsharpExpr(value: unknown, typeName: string | undefined, indent = 0):
   const inner = '    '.repeat(indent + 1);
   const pad = '    '.repeat(indent);
   if (value === null) return 'null';
+  const enumMember = csharpScalar(value, typeName);
+  if (enumMember) return enumMember;
   if (typeof value === 'string') return JSON.stringify(value);
   if (typeof value === 'number' && Number.isFinite(value)) {
     return Number.isInteger(value) ? String(value) : `${value}m`;
   }
   if (typeof value === 'boolean') return value ? 'true' : 'false';
   if (Array.isArray(value)) {
-    const itemType = typeName ?? 'object';
+    const itemType = csharpArrayItemType(typeName, value);
     if (value.length === 0) return `new List<${itemType}>()`;
     const items = value.map((item) => `${inner}${toCsharpExpr(item, itemType, indent + 1)}`);
     return `new List<${itemType}>\n${pad}{\n${items.join(',\n')},\n${pad}}`;
@@ -654,9 +699,13 @@ function javaQueryExpr(operation: SdkOperation, query: Record<string, unknown>):
 
 function csharpQueryExpr(operation: SdkOperation, query: Record<string, unknown>): string {
   const type = queryTypeName(operation);
+  const types = sdkQueryTypes[operation.operationId] ?? {};
   const entries = Object.entries(query);
   if (entries.length === 0) return `new ${type}()`;
-  const fields = entries.map(([key, value]) => `    ${pascal(key)} = ${toCsharpExpr(value, undefined, 1)}`);
+  const fields = entries.map(([key, value]) => {
+    const itemType = csharpQueryItemType(types[key]);
+    return `    ${pascal(key)} = ${toCsharpExpr(value, itemType, 1)}`;
+  });
   return `new ${type}\n{\n${fields.join(',\n')},\n}`;
 }
 
@@ -937,7 +986,13 @@ verify_webhook(
     signature=headers["X-OpenRoam-Signature"],
     raw_body=raw_body,
 )`,
-  go: `err := openroam.VerifyWebhook(secret,
+  go: `import (
+	"time"
+
+	openroam "github.com/OpenRoamHQ/openroam-go"
+)
+
+err := openroam.VerifyWebhook(secret,
 	r.Header.Get("X-OpenRoam-Timestamp"), r.Header.Get("X-OpenRoam-Event-Id"),
 	r.Header.Get("X-OpenRoam-Signature"),
 	rawBody,
@@ -945,7 +1000,8 @@ verify_webhook(
 if err != nil {
 	return err
 }`,
-  php: `use OpenRoam\\Webhooks;
+  php: `<?php
+use OpenRoam\\Webhooks;
 
 Webhooks::verify(
     secret: getenv('OPENROAM_WEBHOOK_SECRET'),

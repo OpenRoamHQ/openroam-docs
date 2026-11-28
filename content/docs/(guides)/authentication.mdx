@@ -5,21 +5,12 @@ description: Authenticate every request with a partner API key in the X-Partner-
 
 <include cwd>content/includes/partner-key-header.mdx</include>
 
-```bash tab="curl"
-curl https://api.sandbox.openroam.com/v1/account/services \
-  -H "X-Partner-Key: $OPENROAM_API_KEY"
-```
-
-```ts tab="TypeScript"
-import { OpenRoam } from '@openroam/sdk';
-
-const openroam = new OpenRoam({
-  apiKey: process.env.OPENROAM_API_KEY,
-  environment: 'sandbox',
-});
-
-const services = await openroam.account.listServices();
-```
+<SdkGuideTabs
+  method="GET"
+  path="/v1/account/services"
+  curl={`curl https://api.sandbox.openroam.com/v1/account/services \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY"`}
+/>
 
 ## Get a key
 

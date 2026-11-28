@@ -46,10 +46,22 @@ permission and an `Idempotency-Key` header.
 
 ## Search
 
-```bash tab="curl"
-curl -X POST https://api.sandbox.openroam.com/v1/hotels/search \
-  -H "X-Partner-Key: $OPENROAM_API_KEY" \
-  -H "Content-Type: application/json" \
+<SdkGuideTabs
+  method="POST"
+  path="/v1/hotels/search"
+  body={{
+    searchCriteria: { location: { cityCode: 'DXB' } },
+    checkIn: '2027-03-10',
+    checkOut: '2027-03-13',
+    rooms: [{ adults: 2, children: 1, childrenAges: [7] }],
+    guestNationality: 'GB',
+    currency: 'USD',
+    filters: { minStarRating: 4, boardTypes: ['breakfast'], maxPrice: 900 },
+    limit: 20,
+  }}
+  curl={`curl -X POST https://api.sandbox.openroam.com/v1/hotels/search \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Content-Type: application/json" \\
   -d '{
     "searchCriteria": { "location": { "cityCode": "DXB" } },
     "checkIn": "2027-03-10",
@@ -59,28 +71,8 @@ curl -X POST https://api.sandbox.openroam.com/v1/hotels/search \
     "currency": "USD",
     "filters": { "minStarRating": 4, "boardTypes": ["breakfast"], "maxPrice": 900 },
     "limit": 20
-  }'
-```
-
-```ts tab="TypeScript"
-import { OpenRoam } from '@openroam/sdk';
-
-const openroam = new OpenRoam({
-  apiKey: process.env.OPENROAM_API_KEY,
-  environment: 'sandbox',
-});
-
-const search = await openroam.hotels.search({
-  searchCriteria: { location: { cityCode: 'DXB' } },
-  checkIn: '2027-03-10',
-  checkOut: '2027-03-13',
-  rooms: [{ adults: 2, children: 1, childrenAges: [7] }],
-  guestNationality: 'GB',
-  currency: 'USD',
-  filters: { minStarRating: 4, boardTypes: ['breakfast'], maxPrice: 900 },
-  limit: 20,
-});
-```
+  }'`}
+/>
 
 | Field | Required | Rules |
 |---|---|---|
@@ -356,24 +348,11 @@ has passed, are not a change.
 
 ### Place the order
 
-```bash tab="curl"
-curl -X POST https://api.sandbox.openroam.com/v1/hotels/order \
-  -H "X-Partner-Key: $OPENROAM_API_KEY" \
-  -H "Idempotency-Key: 8c3f6a1e-2b7d-4e55-9b0a-1d2c3e4f5a60" \
-  -H "Content-Type: application/json" \
-  -d @order.json
-```
-
-```ts tab="TypeScript"
-import { OpenRoam } from '@openroam/sdk';
-
-const openroam = new OpenRoam({
-  apiKey: process.env.OPENROAM_API_KEY,
-  environment: 'sandbox',
-});
-
-await openroam.hotels.order(
-  {
+<SdkGuideTabs
+  method="POST"
+  path="/v1/hotels/order"
+  idempotencyKey="8c3f6a1e-2b7d-4e55-9b0a-1d2c3e4f5a60"
+  body={{
     currency: 'USD',
     referenceId: 'partner-booking-42',
     items: [
@@ -403,10 +382,13 @@ await openroam.hotels.order(
         },
       },
     ],
-  },
-  { idempotencyKey: '8c3f6a1e-2b7d-4e55-9b0a-1d2c3e4f5a60' },
-);
-```
+  }}
+  curl={`curl -X POST https://api.sandbox.openroam.com/v1/hotels/order \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Idempotency-Key: 8c3f6a1e-2b7d-4e55-9b0a-1d2c3e4f5a60" \\
+  -H "Content-Type: application/json" \\
+  -d @order.json`}
+/>
 
 The booking completes after payment. Follow it with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id) or
 the [`order.fulfillment.updated`](/docs/api-reference/webhooks/order-fulfillment-updated) webhook.
@@ -677,7 +659,7 @@ Ways to exercise the edge cases:
 <Accordion title="Scenarios" id="hotels-sandbox-scenarios">
 
 On `POST /v1/hotels/order` (and the shared `POST /v1/orders`), the `OpenRoam-Sandbox-Scenario` header selects the
-outcome. The TypeScript client does not send this header; use curl (see [Environments](/docs/environments#choose-a-fulfillment-outcome)).
+outcome. Official clients do not send this header; use curl (see [Environments](/docs/environments#choose-a-fulfillment-outcome)).
 
 | Header value | Result |
 |---|---|

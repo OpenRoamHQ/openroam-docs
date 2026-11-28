@@ -3,6 +3,7 @@ import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
 import { Card, Cards } from 'fumadocs-ui/components/card';
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+import { SdkClientTabs, SdkGuideTabs, SdkWebhookTabs } from './sdk-guide-tabs';
 import {
   Bot,
   BookOpen,
@@ -32,6 +33,9 @@ export function getMDXComponents(components?: MDXComponents) {
     Steps,
     Tab,
     Tabs,
+    SdkClientTabs,
+    SdkGuideTabs,
+    SdkWebhookTabs,
     // Icons for <Card icon={<Rocket />} />, used on the docs index.
     Bot,
     BookOpen,

@@ -6,11 +6,44 @@ description: Install an official OpenRoam client library and call the Partner AP
 Official clients wrap the Partner API. They are generated from the same [OpenAPI specification](/openapi.json) as this site, ship under one version number, and switch Sandbox or Production (Live) with one setting.
 
 <Callout title="Release candidate">
-The TypeScript client is a release candidate. Install the exact version OpenRoam gives you. Before 1.0 the client API can change between minor versions.
+Every official client is a release candidate at `0.1.0-rc.7`. Install that exact version. Before 1.0 the client API can change between minor versions.
 </Callout>
 
-```bash
+```bash tab="TypeScript"
 npm install @openroam/sdk@0.1.0-rc.7
+```
+
+```bash tab="Python"
+pip install openroam==0.1.0-rc.7
+```
+
+```bash tab="Go"
+go get github.com/OpenRoamHQ/openroam-go@v0.1.0-rc.7
+```
+
+```bash tab="PHP"
+composer require openroam/sdk:0.1.0-rc.7
+```
+
+```xml tab="Java"
+<!-- Maven -->
+<dependency>
+  <groupId>com.openroam</groupId>
+  <artifactId>openroam-sdk</artifactId>
+  <version>0.1.0-rc.7</version>
+</dependency>
+```
+
+```bash tab=".NET"
+dotnet add package OpenRoam --version 0.1.0-rc.7
+```
+
+```bash tab="Dart"
+dart pub add openroam:0.1.0-rc.7
+```
+
+```bash tab="Ruby"
+gem install openroam -v 0.1.0-rc.7
 ```
 
 | Language | Package |
@@ -33,15 +66,19 @@ Every SDK:
 - has an opt-in retry layer for network errors, `429` and `502`, `503` and `504`, which repeats purchases with the same `Idempotency-Key`;
 - includes a helper that verifies [webhook](/docs/webhooks) signatures.
 
-## TypeScript
+`checkouts.confirm` and `checkouts.fail` need a client whose key is that site's confirmation key (`orck_...`). A partner API key gets `403`.
 
-```ts
+Buying is always `search`, `quote`, `order`. A path id is the first argument. Pass your own idempotency key when your process might retry a purchase; otherwise `order` creates one.
+
+```ts tab="TypeScript"
 import { OpenRoam, OpenRoamError } from '@openroam/sdk';
 
 const openroam = new OpenRoam({
   apiKey: process.env.OPENROAM_API_KEY,
   environment: 'sandbox', // the default is 'production'
 });
+
+const myPurchaseId = '11111111-2222-3333-4444-555555555555'; // a UUID you stored for this purchase
 
 const found = await openroam.esims.search({ countryCode: 'JP' });
 const offer = found.items[0]?.offers[0];
@@ -53,7 +90,7 @@ if (offer) {
   try {
     const order = await openroam.esims.order(
       { currency: 'USD', items },
-      { idempotencyKey: myPurchaseId }, // a UUID you stored for this purchase
+      { idempotencyKey: myPurchaseId },
     );
     console.log(order.id, order.status, quote.total);
   } catch (error) {
@@ -65,14 +102,226 @@ if (offer) {
 }
 ```
 
-The client is `OpenRoam`. Each product is a property: `esims`, `airtime`, `utilities`, `giftCards`, `hotels` and `flights`, plus `orders`, `orderItems`, `wallets`, `account`, `browserSessions`, `checkouts`, `currencies`, `countries` and `mobileNetworks`. Buying is always `search`, `quote`, `order`. A path id is the first argument. A body is passed as it is.
+```python tab="Python"
+import os
+from openroam import OpenRoam, OpenRoamError
 
-`checkouts.confirm` and `checkouts.fail` need a client whose `apiKey` is that site's confirmation key (`orck_...`). A partner API key gets `403`.
+openroam = OpenRoam(os.environ["OPENROAM_API_KEY"], environment="sandbox")
+my_purchase_id = "11111111-2222-3333-4444-555555555555"  # a UUID you stored for this purchase
 
-Pass `{ idempotencyKey }` when your own process might retry a purchase. Otherwise `order()` creates a key for you.
+found = openroam.esims.search(country_code="JP")
+offer = found.items[0].offers[0]
+items = [{"publicId": offer.public_id, "quantity": 1, "inputs": {}}]
+quote = openroam.esims.quote({"currency": "USD", "items": items})
+
+try:
+    order = openroam.esims.order(
+        {"currency": "USD", "items": items},
+        idempotency_key=my_purchase_id,
+    )
+    print(order.id, order.status, quote.total)
+except OpenRoamError as error:
+    if error.code == 16000:
+        # The wallet could not pay: top up, then repeat with the same idempotency key.
+        raise
+    raise
+```
+
+```go tab="Go"
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+
+	openroam "github.com/OpenRoamHQ/openroam-go"
+)
+
+client, err := openroam.New(os.Getenv("OPENROAM_API_KEY"), openroam.WithEnvironment(openroam.Sandbox))
+if err != nil {
+	return err
+}
+ctx := context.Background()
+myPurchaseID := "11111111-2222-3333-4444-555555555555" // a UUID you stored for this purchase
+
+found, err := client.Esims.Search(ctx, &openroam.EsimsSearchQuery{CountryCode: openroam.PtrString("JP")})
+if err != nil {
+	return err
+}
+offer := found.Items[0].Offers[0]
+item := openroam.NewEsimOrderRequestItem(offer.PublicId)
+item.SetQuantity(1)
+body := openroam.NewEsimOrderRequest([]openroam.EsimOrderRequestItem{*item})
+body.SetCurrency("USD")
+
+quote, err := client.Esims.Quote(ctx, body)
+if err != nil {
+	return err
+}
+order, err := client.Esims.Order(ctx, body, openroam.WithIdempotencyKey(myPurchaseID))
+if err != nil {
+	var apiErr *openroam.OpenRoamError
+	if errors.As(err, &apiErr) && apiErr.Code == 16000 {
+		// The wallet could not pay: top up, then repeat with the same idempotency key.
+	}
+	return err
+}
+fmt.Println(order.Id, order.Status, quote.Total)
+```
+
+```php tab="PHP"
+<?php
+use OpenRoam\OpenRoam;
+use OpenRoam\OpenRoamException;
+
+$openroam = new OpenRoam([
+    'apiKey' => getenv('OPENROAM_API_KEY'),
+    'environment' => 'sandbox',
+]);
+$myPurchaseId = '11111111-2222-3333-4444-555555555555'; // a UUID you stored for this purchase
+
+$found = $openroam->esims->search(['countryCode' => 'JP']);
+$offer = $found->getItems()[0]->getOffers()[0];
+$items = [['publicId' => $offer->getPublicId(), 'quantity' => 1, 'inputs' => []]];
+$quote = $openroam->esims->quote(['currency' => 'USD', 'items' => $items]);
+
+try {
+    $order = $openroam->esims->order(
+        ['currency' => 'USD', 'items' => $items],
+        ['idempotencyKey' => $myPurchaseId],
+    );
+    echo $order->getId(), $order->getStatus();
+} catch (OpenRoamException $error) {
+    if ($error->getCode() === 16000) {
+        // The wallet could not pay: top up, then repeat with the same idempotency key.
+    }
+    throw $error;
+}
+```
+
+```java tab="Java"
+import com.openroam.sdk.EsimsSearchQuery;
+import com.openroam.sdk.OpenRoam;
+import com.openroam.sdk.OpenRoamException;
+import com.openroam.sdk.RequestOptions;
+import com.openroam.sdk.model.*;
+
+OpenRoam openroam = OpenRoam.builder()
+    .apiKey(System.getenv("OPENROAM_API_KEY"))
+    .environment(OpenRoam.Environment.SANDBOX)
+    .build();
+String myPurchaseId = "11111111-2222-3333-4444-555555555555"; // a UUID you stored for this purchase
+
+EsimSearchResult found = openroam.esims().search(new EsimsSearchQuery().countryCode("JP"));
+var offer = found.getItems().get(0).getOffers().get(0);
+EsimOrderRequest body = new EsimOrderRequest()
+    .currency("USD")
+    .addItemsItem(new EsimOrderRequestItem().publicId(offer.getPublicId()).quantity(1));
+EsimQuote quote = openroam.esims().quote(body);
+
+try {
+    EsimOrder order = openroam.esims().order(body, new RequestOptions().idempotencyKey(myPurchaseId));
+    System.out.println(order.getId() + " " + order.getStatus() + " " + quote.getTotal());
+} catch (OpenRoamException error) {
+    if (error.getCode() != null && error.getCode() == 16000) {
+        // The wallet could not pay: top up, then repeat with the same idempotency key.
+    }
+    throw error;
+}
+```
+
+```csharp tab=".NET"
+using OpenRoam;
+using OpenRoam.Model;
+
+using var openroam = new OpenRoamClient(new OpenRoamOptions
+{
+    ApiKey = Environment.GetEnvironmentVariable("OPENROAM_API_KEY"),
+    Environment = OpenRoamEnvironment.Sandbox,
+});
+var myPurchaseId = "11111111-2222-3333-4444-555555555555"; // a UUID you stored for this purchase
+
+var found = await openroam.Esims.SearchAsync(new EsimsSearchQuery { CountryCode = "JP" });
+var offer = found.Items[0].Offers[0];
+var request = new EsimOrderRequest(
+    currency: "USD",
+    items: [new EsimOrderRequestItem(publicId: offer.PublicId) { Quantity = 1 }]);
+var quote = await openroam.Esims.QuoteAsync(request);
+
+try
+{
+    var order = await openroam.Esims.OrderAsync(
+        request,
+        new OrderRequestOptions { IdempotencyKey = myPurchaseId });
+    Console.WriteLine($"{order.Id} {order.Status} {quote.Total}");
+}
+catch (OpenRoamException error) when (error.Code == 16000)
+{
+    // The wallet could not pay: top up, then repeat with the same idempotency key.
+    throw;
+}
+```
+
+```dart tab="Dart"
+import 'dart:io';
+import 'package:openroam/openroam.dart';
+
+final openroam = OpenRoam(
+  Platform.environment['OPENROAM_API_KEY']!,
+  environment: OpenRoamEnvironment.sandbox,
+);
+const myPurchaseId = '11111111-2222-3333-4444-555555555555'; // a UUID you stored for this purchase
+
+final found = await openroam.esims.search(countryCode: 'JP');
+final offer = found.items.first.offers.first;
+final body = EsimOrderRequest(
+  currency: 'USD',
+  items: [EsimOrderRequestItem(publicId: offer.publicId, quantity: 1)],
+);
+final quote = await openroam.esims.quote(body);
+
+try {
+  final order = await openroam.esims.order(body, idempotencyKey: myPurchaseId);
+  print('${order.id} ${order.status} ${quote.total}');
+} on OpenRoamException catch (error) {
+  if (error.code == 16000) {
+    // The wallet could not pay: top up, then repeat with the same idempotency key.
+  }
+  rethrow;
+}
+```
+
+```ruby tab="Ruby"
+require 'openroam'
+
+openroam = OpenRoam::Client.new(
+  api_key: ENV.fetch('OPENROAM_API_KEY'),
+  environment: :sandbox,
+)
+my_purchase_id = '11111111-2222-3333-4444-555555555555' # a UUID you stored for this purchase
+
+found = openroam.esims.search(country_code: 'JP')
+offer = found.items.first.offers.first
+items = [{ publicId: offer.public_id, quantity: 1, inputs: {} }]
+quote = openroam.esims.quote(currency: 'USD', items: items)
+
+begin
+  order = openroam.esims.order(
+    { currency: 'USD', items: items },
+    idempotency_key: my_purchase_id,
+  )
+  puts [order.id, order.status, quote.total].join(' ')
+rescue OpenRoam::Error => error
+  raise unless error.code == 16000
+  # The wallet could not pay: top up, then repeat with the same idempotency key.
+  raise
+end
+```
+
+Each product is a client resource: `esims`, `airtime`, `utilities`, `giftCards`, `hotels` and `flights`, plus `orders`, `orderItems`, `wallets`, `account`, `browserSessions`, `checkouts`, `currencies`, `countries` and `mobileNetworks`. Python and Ruby use snake_case (`gift_cards`, `order_items`). Go and .NET use PascalCase (`GiftCards`, `OrderItems`). Java resources are methods: `esims()`, `giftCards()`.
 
 ## Where to next
 
 - Authenticate with [Authentication](/docs/authentication) and [Idempotency](/docs/idempotency) for orders.
-- Follow the [Quickstart](/docs/quickstart) with the TypeScript client.
+- Follow the [Quickstart](/docs/quickstart) in the language you use.
 - Look up request and response fields in the [API reference](/docs/api-reference).

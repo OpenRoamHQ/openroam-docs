@@ -6,18 +6,20 @@ import { createCodeUsageGeneratorRegistry } from 'fumadocs-openapi/requests/gene
 import { useExampleRequests, useOperation } from 'fumadocs-openapi/operation';
 import type { AuthProvider } from 'fumadocs-openapi/playground';
 import { matchSdkOperation, usesCheckoutConfirmationKey } from '@/lib/sdk-operations';
-import { curlSample, typescriptSdk } from '@/lib/sdk-sample';
+import { curlSample, sdkCodeUsages } from '@/lib/sdk-sample';
 
 /** Same placeholders as the guides — never a real key. */
 const PARTNER_API_KEY_PLACEHOLDER = '$OPENROAM_API_KEY';
 const CHECKOUT_CONFIRMATION_KEY_PLACEHOLDER = '$OPENROAM_CHECKOUT_CONFIRMATION_KEY';
 const PARTNER_API_KEY_HEADER = 'X-Partner-Key';
 
-// Code samples are generated in the browser from the specification. TypeScript uses the real
-// `@openroam/sdk` client; curl stays for raw HTTP. Partner-key injection is operation-aware
+// Code samples are generated in the browser from the specification. Each official SDK is listed
+// first; curl stays last for raw HTTP. Partner-key injection is operation-aware
 // (see InjectPartnerKeySamples) and never runs on browserSession-only operations.
 const codeUsages = createCodeUsageGeneratorRegistry();
-codeUsages.add('ts', typescriptSdk);
+for (const generator of sdkCodeUsages) {
+  codeUsages.add(generator.lang, generator);
+}
 codeUsages.add('curl', curlSample);
 
 const partnerApiKeyAuth: AuthProvider = {

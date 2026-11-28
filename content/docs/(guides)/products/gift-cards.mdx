@@ -63,21 +63,13 @@ An id from the catalog names a card. You never order a card id: you quote and or
 
 ## Search and read cards
 
-```bash tab="curl"
-curl "https://api.sandbox.openroam.com/v1/giftcards/search?countryCode=US&limit=10" \
-  -H "X-Partner-Key: $OPENROAM_API_KEY"
-```
-
-```ts tab="TypeScript"
-import { OpenRoam } from '@openroam/sdk';
-
-const openroam = new OpenRoam({
-  apiKey: process.env.OPENROAM_API_KEY,
-  environment: 'sandbox',
-});
-
-const search = await openroam.giftCards.search({ countryCode: 'US', limit: 10 });
-```
+<SdkGuideTabs
+  method="GET"
+  path="/v1/giftcards/search"
+  query={{ countryCode: 'US', limit: 10 }}
+  curl={`curl "https://api.sandbox.openroam.com/v1/giftcards/search?countryCode=US&limit=10" \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY"`}
+/>
 
 ```json
 {
@@ -236,24 +228,11 @@ winning offer, which can differ from the one you sent. Order with the id the quo
 
 ### Place the order
 
-```bash tab="curl"
-curl -X POST https://api.sandbox.openroam.com/v1/giftcards/order \
-  -H "X-Partner-Key: $OPENROAM_API_KEY" \
-  -H "Idempotency-Key: 5a1f0c3e-8d1a-4c1e-9a55-0f6b7a2d9e10" \
-  -H "Content-Type: application/json" \
-  -d @order.json
-```
-
-```ts tab="TypeScript"
-import { OpenRoam } from '@openroam/sdk';
-
-const openroam = new OpenRoam({
-  apiKey: process.env.OPENROAM_API_KEY,
-  environment: 'sandbox',
-});
-
-await openroam.giftCards.order(
-  {
+<SdkGuideTabs
+  method="POST"
+  path="/v1/giftcards/order"
+  idempotencyKey="5a1f0c3e-8d1a-4c1e-9a55-0f6b7a2d9e10"
+  body={{
     currency: 'USD',
     referenceId: 'partner-order-42',
     items: [
@@ -273,10 +252,13 @@ await openroam.giftCards.order(
         },
       },
     ],
-  },
-  { idempotencyKey: '5a1f0c3e-8d1a-4c1e-9a55-0f6b7a2d9e10' },
-);
-```
+  }}
+  curl={`curl -X POST https://api.sandbox.openroam.com/v1/giftcards/order \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Idempotency-Key: 5a1f0c3e-8d1a-4c1e-9a55-0f6b7a2d9e10" \\
+  -H "Content-Type: application/json" \\
+  -d @order.json`}
+/>
 
 ### Price limit at order time
 
@@ -397,7 +379,7 @@ email is sent.
 <Accordions multiple>
 <Accordion title="Scenarios" id="gift-cards-sandbox-scenarios">
 
-On `POST /v1/giftcards/order`, set the `OpenRoam-Sandbox-Scenario` header to choose the fulfillment outcome. The TypeScript client does not send this header; use curl (see [Environments](/docs/environments#choose-a-fulfillment-outcome)).
+On `POST /v1/giftcards/order`, set the `OpenRoam-Sandbox-Scenario` header to choose the fulfillment outcome. Official clients do not send this header; use curl (see [Environments](/docs/environments#choose-a-fulfillment-outcome)).
 
 | Header value | Result |
 |---|---|

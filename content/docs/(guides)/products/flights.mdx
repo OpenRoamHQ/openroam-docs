@@ -50,10 +50,24 @@ permission and an `Idempotency-Key` header.
 
 ## Search
 
-```bash tab="curl"
-curl -X POST "$OPENROAM_URL/v1/flights/search" \
-  -H "X-Partner-Key: $OPENROAM_API_KEY" \
-  -H "Content-Type: application/json" \
+<SdkGuideTabs
+  method="POST"
+  path="/v1/flights/search"
+  body={{
+    currency: 'USD',
+    slices: [
+      { origin: 'LHR', destination: 'JFK', departureDate: '2027-03-12' },
+      { origin: 'JFK', destination: 'LHR', departureDate: '2027-03-19' },
+    ],
+    passengers: [{ type: 'adult' }, { type: 'child', age: 7 }],
+    cabinClass: 'economy',
+    filters: { maxStops: 1, refundableOnly: false, maxPrice: 1500 },
+    page: 1,
+    limit: 10,
+  }}
+  curl={`curl -X POST "$OPENROAM_URL/v1/flights/search" \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Content-Type: application/json" \\
   -d '{
     "currency": "USD",
     "slices": [
@@ -65,30 +79,8 @@ curl -X POST "$OPENROAM_URL/v1/flights/search" \
     "filters": { "maxStops": 1, "refundableOnly": false, "maxPrice": 1500 },
     "page": 1,
     "limit": 10
-  }'
-```
-
-```ts tab="TypeScript"
-import { OpenRoam } from '@openroam/sdk';
-
-const openroam = new OpenRoam({
-  apiKey: process.env.OPENROAM_API_KEY,
-  environment: 'production',
-});
-
-const search = await openroam.flights.search({
-  currency: 'USD',
-  slices: [
-    { origin: 'LHR', destination: 'JFK', departureDate: '2027-03-12' },
-    { origin: 'JFK', destination: 'LHR', departureDate: '2027-03-19' },
-  ],
-  passengers: [{ type: 'adult' }, { type: 'child', age: 7 }],
-  cabinClass: 'economy',
-  filters: { maxStops: 1, refundableOnly: false, maxPrice: 1500 },
-  page: 1,
-  limit: 10,
-});
-```
+  }'`}
+/>
 
 | Field | Required | Rules |
 |---|---|---|
@@ -348,24 +340,11 @@ while the fare costs more.
 
 In Production (Live) this books the flight and charges your wallet.
 
-```bash tab="curl"
-curl -X POST "$OPENROAM_URL/v1/flights/order" \
-  -H "X-Partner-Key: $OPENROAM_API_KEY" \
-  -H "Idempotency-Key: 2f6a9d41-7c3b-4b8e-a1d0-5e9f3c7b2a10" \
-  -H "Content-Type: application/json" \
-  -d @order.json
-```
-
-```ts tab="TypeScript"
-import { OpenRoam } from '@openroam/sdk';
-
-const openroam = new OpenRoam({
-  apiKey: process.env.OPENROAM_API_KEY,
-  environment: 'production',
-});
-
-await openroam.flights.order(
-  {
+<SdkGuideTabs
+  method="POST"
+  path="/v1/flights/order"
+  idempotencyKey="2f6a9d41-7c3b-4b8e-a1d0-5e9f3c7b2a10"
+  body={{
     currency: 'USD',
     referenceId: 'partner-trip-7',
     items: [
@@ -417,10 +396,13 @@ await openroam.flights.order(
         },
       },
     ],
-  },
-  { idempotencyKey: '2f6a9d41-7c3b-4b8e-a1d0-5e9f3c7b2a10' },
-);
-```
+  }}
+  curl={`curl -X POST "$OPENROAM_URL/v1/flights/order" \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Idempotency-Key: 2f6a9d41-7c3b-4b8e-a1d0-5e9f3c7b2a10" \\
+  -H "Content-Type: application/json" \\
+  -d @order.json`}
+/>
 
 Follow the booking with [`GET /v1/orders/{id}`](/docs/api-reference/orders/get-by-id) or the
 [`order.fulfillment.updated`](/docs/api-reference/webhooks/order-fulfillment-updated) webhook.

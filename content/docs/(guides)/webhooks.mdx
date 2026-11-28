@@ -65,9 +65,13 @@ OpenRoam signs the string `timestamp.eventId.rawBody` with your webhook's signin
 signature = hex(HMAC_SHA256(signingSecret, `${timestamp}.${eventId}.${rawBody}`))
 ```
 
-`rawBody` is the request body exactly as received, before any JSON parsing. Prefer `verifyWebhook` from `@openroam/sdk`. A minimal Express receiver:
+`rawBody` is the request body exactly as received, before any JSON parsing. Prefer the verify helper in an official [SDK](/docs/sdks):
 
-```ts tab="TypeScript"
+<SdkWebhookTabs />
+
+A minimal Express receiver with the TypeScript helper:
+
+```ts
 import { verifyWebhook } from '@openroam/sdk';
 import express from 'express';
 

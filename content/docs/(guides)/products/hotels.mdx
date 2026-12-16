@@ -20,6 +20,7 @@ Resolve a place if you need to, search stays and rates, quote before the offer e
 | Find a place by name (optional) | [`GET /v1/hotels/destinations`](/docs/api-reference/hotels/get-destinations) |
 | Search hotels and their offers | [`POST /v1/hotels/search`](/docs/api-reference/hotels/search) |
 | Read one hotel's content (optional) | [`GET /v1/hotels/properties/{id}`](/docs/api-reference/hotels/get-property) |
+| Indicative prices by check-in date (optional) | [`GET /v1/hotels/properties/{id}/calendar`](/docs/api-reference/hotels/get-property-price-calendar) |
 | Quote a rate | [`POST /v1/hotels/quote`](/docs/api-reference/hotels/quote) |
 | Book it | [`POST /v1/hotels/order`](/docs/api-reference/hotels/create-order) |
 
@@ -86,6 +87,10 @@ permission and an `Idempotency-Key`.
 | `currency` | no | Three letters. Defaults to your API key's currency. |
 | `filters` | no | `minStarRating`, `maxStarRating`, `minPrice`, `maxPrice` (for the whole stay), `boardTypes`, `amenityCodes` and `cancellationTypes`. No other member is accepted. |
 | `cursor`, `limit` | no | Location searches only. `limit` is 1 to 50 (default 20). |
+| `sortBy` | no | Location searches only. `recommended` (default), `starRating` (high to low), `distance` (near to far), `priceAsc` or `priceDesc` (by the total price of the stay). Send the same value with every page's `cursor`. |
+| `sortOrigin` | no | With `sortBy: distance` only: the point to measure from. When omitted, the search's coordinates, or the centre of the hotels in the area. |
+
+On a location search with `sortBy: distance`, each hotel may include `distanceMeters`: metres in a straight line from `sortOrigin`, the search's coordinates or the area's centre. It is absent on other searches and when the hotel's position is not known.
 
 Coordinates search uses `radiusKm` from 1 to 150 km. There is no free-text name search on this route: use
 [`GET /v1/hotels/destinations?q=`](/docs/api-reference/hotels/get-destinations) to turn a name into a `geoNodeId`.
@@ -117,6 +122,24 @@ market and currency.
 
 A hotel `id` from the OpenRoam catalog is stable. A hotel outside the catalog gets a temporary id that stops working
 after 30 minutes, so do not store it.
+
+## Price calendar
+
+[`GET /v1/hotels/properties/{id}/calendar`](/docs/api-reference/hotels/get-property-price-calendar) returns one hotel's cheapest known price per check-in date, for 31 dates. It is indicative: a search prices the stay. No live availability request is made.
+
+<SdkGuideTabs
+  method="GET"
+  path="/v1/hotels/properties/hotel_k3m7q2t5w4y6b2d4f6h3j5n7/calendar"
+  query={{ from: '2027-03-01', currency: 'USD' }}
+  curl={`curl "https://api.sandbox.openroam.com/v1/hotels/properties/hotel_k3m7q2t5w4y6b2d4f6h3j5n7/calendar?from=2027-03-01&currency=USD" \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY"`}
+/>
+
+The answer is `{ id, currency, nights, rooms, days }`. Each `days` entry is a check-in date from `from`, the cheapest price seen for a stay of `nights` nights in `rooms` (1 night, 1 room, 2 adults) checking in that day, and when it was seen. A date without a price seen in the last 24 hours has `price` null.
+
+- `from` is a date (`YYYY-MM-DD`) from today (UTC) to 365 days ahead; today when not sent or blank.
+- `currency` is ISO 4217; your API key's currency when not sent or blank.
+- An invalid value, or any other query parameter, is `400 / 10001`. An id the catalog does not list is `404 / 10004`.
 
 ### Response
 
@@ -538,49 +561,13 @@ without sending that webhook, so read the order again after
 
 ## After purchase
 
-These calls are shared by every product. See [Orders](/docs/orders).
-
-### Cancel
-
-[`POST /v1/order-items/{id}/cancellation`](/docs/api-reference/order-items/cancellation) both quotes and confirms. Needs
-the `manage` permission and an `Idempotency-Key` on each call (a quote and its confirm need different keys).
-
-1. **Quote** — `{ "operation": "quote" }` changes nothing and returns `quote`: `penaltyAmount`, `cancellationFee`,
-   `refundAmount`, `isRefundable`, `appliedPenalties` and `effectiveCancellationDate`. Amounts are measured on what was
-   paid for the item (changes included), in the order currency. `isRefundable: false` means the penalty alone keeps
-   everything that was paid; that is not an error.
-2. **Confirm** — `{ "operation": "confirm", "reason": "requestedByCustomer", "refundAmount": { ... } }` cancels the
-   booking. `reason` may also be `duplicate`, `fraudulent`, or `fulfillmentFailed` (only when fulfillment failed). Send
-   the exact `refundAmount` from the quote you accepted. If the amount would now differ, the call is
-   `409 / 18008` (`CANCELLATION_QUOTE_CHANGED`) and nothing is cancelled—quote again. The money goes back to the wallet
-   that paid, and the [`order-item.refunded`](/docs/api-reference/webhooks/order-item-refunded) webhook reports it.
+Quote and confirm a cancellation in [Cancel an order item](/docs/cancel). Request dates, holder or guests in [Change an order item](/docs/change). Hotel `inputs` may include `checkInDate`, `checkOutDate`, `holder` and `roomGuests` (1-based `roomIndex` and its `guests`).
 
 A booking whose penalty keeps everything that was paid is not cancelled on confirm: confirm answers `400 / 10001`, and
 `actions.cancellation.availability` is `notAvailable`. Confirm prices the cancellation again with the band in effect at
 that moment.
 
 To cancel a whole trip, such as a hotel and a flight in one order, quote and confirm each item.
-
-### Change
-
-Where `actions.change.availability` is `available`, use
-[`POST /v1/order-items/{id}/changes`](/docs/api-reference/order-items/change). Send `operation` as `request`,
-`confirm`, `decline` or `cancel`, with an `Idempotency-Key` on each command.
-
-1. **Request** — `{ "operation": "request", "inputs": { ... } }`. Hotel `inputs` may include `checkInDate`,
-   `checkOutDate`, `holder` and `roomGuests` (1-based `roomIndex` and its `guests`). Omitted fields keep their booked
-   value. Read `actions.change.requiredInputs` and `availableInputs` first. An immediate change returns
-   `status: applied`. A priced change returns `awaitingConfirmation` with a quote, or `pendingReview` while a quote is
-   prepared.
-2. **Confirm / decline** — send `changeId` and `quoteId` from the quote you read. Optional `selectedOptionId`,
-   `maxPrice` and `walletId` apply where the quote offers them.
-3. **Cancel** — cancel a manual request before work starts.
-
-Read one change with [`GET /v1/order-items/{id}/changes/{changeId}`](/docs/api-reference/order-items/get-change), list an
-item's changes with [`GET /v1/order-items/{id}/changes`](/docs/api-reference/order-items/list-item-changes), or list
-across your account with [`GET /v1/changes`](/docs/api-reference/order-items/list-partner-changes). Progress is sent by
-[`order-item.change.status`](/docs/api-reference/webhooks/order-item-change-status). An applied change shows in
-`fulfillment.result.details.booking`; read the order after each event.
 
 ### What can change
 

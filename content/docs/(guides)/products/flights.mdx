@@ -535,32 +535,16 @@ Read the order to see the changed `booking`.
 
 ## After purchase
 
-These calls are shared by every product. See [Orders](/docs/orders).
+Quote and confirm a cancellation in [Cancel an order item](/docs/cancel). Change slices or cabin class in [Change an order item](/docs/change). Flight `inputs` are `requestedSlices` (`origin`, `destination`, `departureDate`) and optional `cabinClass`.
 
-- **Cancel.** [`POST /v1/order-items/{id}/cancellation`](/docs/api-reference/order-items/cancellation) quotes and
-  confirms. Both operations need the `manage` permission and an `Idempotency-Key`; a quote and its confirm have
-  different bodies, so they need different keys. `{ "operation": "quote" }` changes nothing and returns those amounts
-  under `quote` (`quote.penaltyAmount`, `quote.cancellationFee`, `quote.refundAmount`, `quote.isRefundable`,
-  `quote.appliedPenalties`, `quote.effectiveCancellationDate`) in the order currency.
-  `{ "operation": "confirm", "reason": "requestedByCustomer", "refundAmount": { ... } }` (or `duplicate` /
-  `fraudulent`) refunds what the fare's rules and OpenRoam's cancellation fee leave. Send the exact
-  `quote.refundAmount` from the quote you accepted; a different amount is `409 / 18008` and nothing is cancelled.
-  The [`order-item.refunded`](/docs/api-reference/webhooks/order-item-refunded) webhook reports the refund. A fee that
-  takes the whole refund still cancels the item with a refund of 0.
 - **Fares that cannot be cancelled.** A non-refundable fare that would refund nothing cannot be cancelled: the quote
   answers `isRefundable: false` and confirm answers `400 / 10001`. A refundable fare can always be cancelled, even when
-  nothing comes back. When a cancellation would be refunded as a voucher or airline credit, or its refund has not been
-  paid yet, both calls answer `400 / 10001` and nothing is cancelled.
+  nothing comes back. A fee that takes the whole refund still cancels the item with a refund of 0. When a cancellation
+  would be refunded as a voucher or airline credit, or its refund has not been paid yet, both calls answer
+  `400 / 10001` and nothing is cancelled.
 - **Airline unavailable.** When the airline cannot answer while pricing a cancellation (an error, a timeout or a rate
   limit), the quote, and confirm before any refund exists, answer `503 / 10007`. Nothing is cancelled: retry later.
 - **Whole trip.** To cancel every item of an order, quote and confirm each one.
-- **Change.** [`POST /v1/order-items/{id}/changes`](/docs/api-reference/order-items/change) with
-  `{ "operation": "request", "inputs": { "requestedSlices": [ { "origin", "destination", "departureDate" } ], "cabinClass": "economy" } }`.
-  An immediate change returns `applied`. A priced change returns `awaitingConfirmation` with a quote (confirm or
-  decline with `changeId` and `quoteId`), or `pendingReview` while a quote is prepared. OpenRoam's change fee, when the
-  item's terms have one, is already included in each option's amounts. Progress is sent by
-  [`order-item.change.status`](/docs/api-reference/webhooks/order-item-change-status). A committed change shows in
-  `fulfillment.result.details.booking`.
 
 ## Testing in Sandbox
 

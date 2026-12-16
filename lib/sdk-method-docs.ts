@@ -206,6 +206,10 @@ export const sdkMethodDocs: Record<string, SdkMethodDoc> = {
     summary: 'Get a hotel',
     returns: 'the hotel',
   },
+  hotelsGetPropertyPriceCalendar: {
+    summary: 'Get a hotel price calendar',
+    returns: 'indicative cheapest prices per check-in date',
+  },
   hotelsGetDestinations: {
     summary: 'Search hotel destinations',
     returns: 'matching destinations',
@@ -253,6 +257,11 @@ export const sdkMethodDocs: Record<string, SdkMethodDoc> = {
     summary: 'Quote or confirm cancellation of an order item',
     returns: 'the cancellation quote or result',
     bodyType: 'OrderItemCancellationRequest',
+  },
+  orderItemsReportTravellerRefund: {
+    summary: 'Report the total refunded to a traveller for an item',
+    returns: 'the recorded total',
+    bodyType: 'TravellerRefundReportRequest',
   },
   ordersGetAll: {
     summary: 'List orders',
@@ -333,6 +342,90 @@ export const sdkMethodDocs: Record<string, SdkMethodDoc> = {
   walletsGetTransactions: {
     summary: 'List wallet transactions',
     returns: 'transactions and pagination',
+  },
+  loyaltyProgramsGetAll: {
+    summary: 'List your loyalty programs',
+    returns: 'the programs',
+  },
+  loyaltyProgramsGetById: {
+    summary: 'Get a loyalty program',
+    returns: 'the program',
+  },
+  loyaltyMembersGetAll: {
+    summary: 'List loyalty members',
+    returns: 'members and pagination',
+  },
+  loyaltyMembersEnrol: {
+    summary: 'Enrol a traveller in a loyalty program',
+    returns: 'the member',
+    bodyType: 'LoyaltyMemberEnrolmentRequest',
+  },
+  loyaltyMembersSearch: {
+    summary: 'Find a loyalty member by email or your reference',
+    returns: 'the member',
+    bodyType: 'LoyaltyMemberSearchRequest',
+  },
+  loyaltyMembersGetById: {
+    summary: 'Get a loyalty member',
+    returns: 'the member and balances',
+  },
+  loyaltyMembersGetEntries: {
+    summary: 'List a member\'s ledger entries',
+    returns: 'entries and pagination',
+  },
+  loyaltyEntriesGetAll: {
+    summary: 'List loyalty ledger entries',
+    returns: 'entries and a cursor',
+  },
+  loyaltyEntriesReverse: {
+    summary: 'Reverse a sale earn or give back a redemption',
+    returns: 'the reversal entry',
+    bodyType: 'LoyaltyEntryReversalRequest',
+  },
+  loyaltyRedemptionsCreate: {
+    summary: 'Take a member\'s points for a reward you deliver',
+    returns: 'the redemption entry',
+    bodyType: 'LoyaltyRedemptionRequest',
+  },
+  loyaltyRedemptionsCheck: {
+    summary: 'Check whether a member can redeem units now',
+    returns: 'whether they can redeem and available units',
+    bodyType: 'LoyaltyRedemptionCheckRequest',
+  },
+  loyaltySalesRecord: {
+    summary: 'Record a sale so a member earns on it',
+    returns: 'the earn entry',
+    bodyType: 'LoyaltySaleRequest',
+  },
+  promoCodesGetAll: {
+    summary: 'List a site\'s promo codes',
+    returns: 'the codes',
+  },
+  promoCodesCreate: {
+    summary: 'Create a promo code on a site',
+    returns: 'the code',
+    bodyType: 'PromoCodeCreateRequest',
+  },
+  promoCodesGetById: {
+    summary: 'Get a promo code',
+    returns: 'the code',
+  },
+  promoCodesUpdate: {
+    summary: 'Replace a promo code\'s terms',
+    returns: 'the code',
+    bodyType: 'PromoCodeUpdateRequest',
+  },
+  promoCodesDelete: {
+    summary: 'Delete a promo code',
+    returns: 'confirmation that it was deleted',
+  },
+  promoCodesActivate: {
+    summary: 'Turn a promo code on',
+    returns: 'the code',
+  },
+  promoCodesDeactivate: {
+    summary: 'Turn a promo code off',
+    returns: 'the code',
   },
 };
 

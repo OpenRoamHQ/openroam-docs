@@ -1,6 +1,6 @@
 ---
 title: Orders
-description: Mixed orders, order and payment status, and what you can do with an order item after purchase.
+description: Mixed orders, order and payment status, and where to cancel or change an item after purchase.
 ---
 
 Every purchase becomes an order with one or more items. Place mixed orders, read status and payment, and see what you can change after delivery.
@@ -84,6 +84,8 @@ An order of another account answers `404 / 10004`, exactly like an unknown id.
 
 On an order a traveller paid by card on one of your hosted sites, `payment.amount` includes any tax the checkout added. `payment.checkoutTax` states that tax. It is already counted in `payment.amount`, so never add it again. It is null on every other payment. See [Taxes](/docs/taxes#checkout-tax-on-hosted-sites).
 
+When the traveller used a promo code, `promoCode` is `{ code, discount }` (the discount already taken off the selling price). When they paid with loyalty points on the site, `payment.loyalty` states the points and what they paid. Both are null or left out when unused. See [Storefront](/docs/storefront).
+
 ## Order items
 
 Each item carries:
@@ -98,45 +100,14 @@ A rejected item is refunded automatically and reported by the `order-item.refund
 
 ## After purchase
 
-All products share the same item routes. The item id is `items[].id` from the order.
-
-<Accordions multiple>
-<Accordion title="Cancel" id="orders-cancel">
-
-[`POST /v1/order-items/{id}/cancellation`](/docs/api-reference/order-items/cancellation) both quotes and confirms a cancellation. Choose the step with `operation` in the body. Needs the `manage` permission and an `Idempotency-Key` on each call.
-
-1. **Quote** — `{ "operation": "quote" }` changes nothing and returns `quote`: `penaltyAmount`, `cancellationFee`, `refundAmount`, `isRefundable`, `appliedPenalties` and `effectiveCancellationDate`, in the order currency.
-2. **Confirm** — `{ "operation": "confirm", "reason": "requestedByCustomer", "refundAmount": { ... } }` cancels the item. `reason` is `requestedByCustomer`, `duplicate`, `fraudulent`, or `fulfillmentFailed` (only when fulfillment failed). Send the exact `refundAmount` from the quote you accepted; if the amount would now differ, the call is `409 / 18008` (`CANCELLATION_QUOTE_CHANGED`) and nothing is cancelled—quote again.
-
-There is no whole-order cancellation. Quote and confirm each item you want to cancel.
-
-</Accordion>
-<Accordion title="Change" id="orders-change">
-
-[`POST /v1/order-items/{id}/changes`](/docs/api-reference/order-items/change) starts, confirms, declines or cancels a change. Send `operation` as `request`, `confirm`, `decline` or `cancel`, with an `Idempotency-Key` on each command.
-
-- **Request** — `inputs` holds the fields to change (product-specific). An immediate change returns `status: applied`. A priced change returns `awaitingConfirmation` with a quote, or `pendingReview` while a quote is prepared.
-- **Confirm / decline** — send `changeId` and `quoteId` from the quote you read. Optional `selectedOptionId`, `maxPrice` and `walletId` apply where the quote offers them.
-- **Cancel** — cancel a manual request before work starts.
-
-A priced change charges your wallet for a price rise and credits it for a price drop. Once it is `applied`, `settlement` states what moved: `charged` is what your wallet paid, and `credited` is what went back to it.
-
-The exception is an order a traveller paid OpenRoam by card on one of your hosted sites. Part of a price drop can go to their card instead of your wallet:
-
-- What your wallet paid for earlier changes to the item comes back to your wallet first, in `credited`.
-- From the rest, the traveller's share, with its tax, goes back to their card. `settlement.travellerRefund` states `amount`, `currency` and `status`: `pending`, `refunded`, or `failed` when the card refused it and our team settles it with the traveller.
-- Before you confirm, `travellerRefund` on a quote option states what would go to the card, when that can be stated.
-
-Read one change with [`GET /v1/order-items/{id}/changes/{changeId}`](/docs/api-reference/order-items/get-change), list an item's changes with [`GET /v1/order-items/{id}/changes`](/docs/api-reference/order-items/list-item-changes), or list across your account with [`GET /v1/changes`](/docs/api-reference/order-items/list-partner-changes). Progress is sent by [`order-item.change.status`](/docs/api-reference/webhooks/order-item-change-status).
-
-When a quote has to be prepared by OpenRoam, the request reads `pendingReview`; the quote is ready when the change reads `awaitingConfirmation`. See [Hotels](/docs/products/hotels) and [Flights](/docs/products/flights).
-
-</Accordion>
-<Accordion title="Availability and product support" id="orders-other-routes">
-
-Read one item with [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by-id) (`read` permission).
+All products share the same item routes. The item id is `items[].id` from the order. Read one item with [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by-id) (`read` permission).
 
 Check the item's `actions` first. `actions.cancellation` and `actions.change` each have an `availability` and a `reason`, and `change` also lists `requiredInputs` and `availableInputs`. `actions.amendment` and `actions.update` report the matching capabilities; they have no routes of their own. A call that is not available now is refused with a `409` from the `18001`-`18005` range; a kind of item that can never do it gives a `422`. See [Errors](/docs/errors#after-purchase).
+
+| Job | Guide |
+|---|---|
+| Quote and confirm a cancellation | [Cancel an order item](/docs/cancel) |
+| Request, confirm, decline or cancel a change | [Change an order item](/docs/change) |
 
 What each product supports:
 
@@ -147,10 +118,9 @@ What each product supports:
 | Hotels | By the cancellation terms of the booking | By automatic quote or manual review, depending on the booking |
 | Flights | By the rules of the fare | By automatic quote |
 
-The product guides explain the details: [Gift cards](/docs/products/gift-cards), [Hotels](/docs/products/hotels) and [Flights](/docs/products/flights).
+There is no whole-order cancellation. Quote and confirm each item you want to cancel.
 
-</Accordion>
-</Accordions>
+On a site that takes payment itself, report what you refunded the traveller so loyalty earn matches what they kept: [Storefront](/docs/storefront#report-a-traveller-refund).
 
 ## Resend a traveller email
 
@@ -158,6 +128,8 @@ For an order placed on one of your hosted sites, [`POST /v1/orders/{id}/emails/r
 
 ## Where to next
 
+- Cancel or change an item: [Cancel](/docs/cancel) and [Change](/docs/change).
+- Hosted sites: [Storefront](/docs/storefront).
 - Retry purchases: [Idempotency](/docs/idempotency).
 - Delivery events: [Webhooks](/docs/webhooks).
 - Refusal codes: [Errors](/docs/errors).

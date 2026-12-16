@@ -5,6 +5,17 @@ description: Dated list of Partner API and documentation changes that affect int
 
 Dated changes to the Partner API contract and to these docs. Read it when you upgrade SDKs, refresh an integration, or check whether a feature is on Sandbox, Production (Live), or both. Breaking API changes are announced here before they ship to Production (Live).
 
+## 2026-12
+
+- **SDKs `0.1.0-rc.8`.** Install that exact version. See [SDKs](/docs/sdks).
+- **Cancel and change how-tos.** Item cancellation and changes have dedicated guides: [Cancel an order item](/docs/cancel) and [Change an order item](/docs/change). The shared routes are unchanged: [`POST /v1/order-items/{id}/cancellation`](/docs/api-reference/order-items/cancellation) (`quote` / `confirm`) and [`POST /v1/order-items/{id}/changes`](/docs/api-reference/order-items/change) (`request` / `confirm` / `decline` / `cancel`).
+- **Storefront.** [Hosted sites](/docs/storefront) document browser sessions, checkout links, promo codes, loyalty, self-pay checkouts and traveller-refund reports.
+- **Promo codes.** [`GET/POST /v1/sites/{siteId}/promo-codes`](/docs/api-reference/promo-codes/get-all) lists and creates the codes travellers type at checkout. Replace terms with `PUT`, switch with activate/deactivate, delete with `version`. A duplicate code is `400 / 19010`; a site at its limit is `409 / 19011`. The discount comes out of your price adjustment; the order's `promoCode` states the code and amount. Confirming a self-pay checkout whose code has since been used up fails with `failure.reason` `promoCodeUsedUp`. See [Promo codes](/docs/promo-codes).
+- **Loyalty.** Programs stay in the dashboard. The API lists programs, enrols and searches members, reads ledgers, takes points for rewards you give yourself, records sales you made outside OpenRoam, and reverses those entries. Webhooks: `loyalty.entry.created`, `loyalty.balance.updated`, `loyalty.points.expiring`, `loyalty.spending.updated`, `loyalty.member.tier.updated`. See [Loyalty](/docs/loyalty).
+- **Traveller refunds.** [`POST /v1/order-items/{id}/traveller-refunds`](/docs/api-reference/order-items/report-traveller-refund) reports the total a self-pay site refunded its traveller for an item, so loyalty earn reversals match what they kept. A lower total than last reported is `409 / 10005` (`BELOW_REPORTED`).
+- **Hotel calendar and search sort.** [`GET /v1/hotels/properties/{id}/calendar`](/docs/api-reference/hotels/get-property-price-calendar) returns indicative cheapest prices per check-in date. Location search accepts `sortBy` (`recommended`, `starRating`, `distance`, `priceAsc`, `priceDesc`) and `sortOrigin`; a distance sort may include `distanceMeters`.
+- **Orders.** Optional `promoCode` and `payment.loyalty` on orders and checkouts from a hosted site.
+
 ## 2026-11
 
 - **Breaking: item properties moved out of `details`**, with no alias. Search, browse, one-item and quote responses now state them beside the common keys: airtime `phoneLookup` (search) and `estimatedDeliveredValue` (quote item); eSIM destination `destinationCode`, `region` and `coverage`; gift card `isRedeemableGlobally` and `redemptionInstructions`; utility biller `serviceType` and `deliveryType`, and quote item `deliveryType`; the hotel facts (also on the property page and in the catalog files, now line format 3), search `availableFilters` and the quote item fields; the flight itinerary, place and quote item fields. Offers, flight fare options, `purchasedProduct`, fulfillment results, webhooks and error details keep `details`.

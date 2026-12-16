@@ -1,0 +1,110 @@
+---
+title: Promo codes
+description: Create and manage the codes travellers type at checkout on a hosted site.
+---
+
+A promo code lowers the traveller's selling price on one of your [hosted sites](/docs/storefront). The discount comes out of your price adjustment, not out of what OpenRoam charges you. Travellers type the code at checkout. You create and edit the same codes in the partner dashboard or with these routes.
+
+The site is the route's `{siteId}`. Unknown members such as a `siteId` in the body are rejected.
+
+## List and read
+
+[`GET /v1/sites/{siteId}/promo-codes`](/docs/api-reference/promo-codes/get-all) returns every code of the site, newest first, without paging. `limit` is the most codes a site holds.
+
+Each code has `status`, `version`, `usage` (uses of paid checkouts, checkouts not yet paid, and the discounts given and sales made by the kept ones, by currency) and `pausedUntil`. `pausedUntil` is set while too many codes typed at checkout this hour were wrong: every code of the site is refused until then, and it ends on its own.
+
+[`GET /v1/sites/{siteId}/promo-codes/{id}`](/docs/api-reference/promo-codes/get-by-id) returns one code.
+
+## Create
+
+`code` is 3 to 32 letters, digits or hyphens, saved in capitals. Travellers may type it in any case. It cannot change once created. Words with numbers are guessed first: give a private code 10 or more random characters.
+
+A `percent` code sets `percent` (above 0, at most 100) and may cap its discount with `maxDiscount`. A `fixedAmount` code sets `fixedAmount`. Every amount is in the site's default currency.
+
+Needs an `Idempotency-Key`.
+
+<SdkGuideTabs
+  method="POST"
+  path="/v1/sites/01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90/promo-codes"
+  idempotencyKey="ffffffff-0000-1111-2222-333333333333"
+  body={{
+    code: 'WINTER-7QX4KD2M',
+    kind: 'percent',
+    percent: 15,
+    maxDiscount: { amount: 20, currency: 'USD' },
+    productTypes: ['esim'],
+    startsAt: '2026-12-01T00:00:00Z',
+    endsAt: '2027-01-01T00:00:00Z',
+    maxUses: 500,
+    maxUsesPerTraveller: 1,
+    minimumSpend: { amount: 20, currency: 'USD' },
+  }}
+  curl={`curl -X POST https://api.sandbox.openroam.com/v1/sites/01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90/promo-codes \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Idempotency-Key: $(uuidgen)" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "code": "WINTER-7QX4KD2M",
+    "kind": "percent",
+    "percent": 15,
+    "maxDiscount": { "amount": 20, "currency": "USD" },
+    "productTypes": ["esim"],
+    "startsAt": "2026-12-01T00:00:00Z",
+    "endsAt": "2027-01-01T00:00:00Z",
+    "maxUses": 500,
+    "maxUsesPerTraveller": 1,
+    "minimumSpend": { "amount": 20, "currency": "USD" }
+  }'`}
+/>
+
+| Field | Required | Rules |
+|---|---|---|
+| `code` | yes | 3 to 32 letters, digits or hyphens |
+| `kind` | yes | `percent` or `fixedAmount` |
+| `percent` | for `percent` | Above 0, at most 100 |
+| `fixedAmount` | for `fixedAmount` | In the site's default currency |
+| `maxDiscount` | no | For a `percent` code only: the most it takes off one checkout |
+| `productTypes` | no | The products the code lowers. Left out or empty, every product the site sells. Live values include `esim`, `airtime`, `utility`, `giftCard`, `hotel` and `flight` |
+| `startsAt`, `endsAt` | no | UTC instants. Left out, from creation and with no end |
+| `maxUses` | no | How many checkouts may use the code, all travellers together |
+| `maxUsesPerTraveller` | no | How many checkouts one traveller may use |
+| `minimumSpend` | no | Lowest selling total before the code applies |
+| `active` | no | Left out is `true` |
+
+A code the site already has is `400 / 19010` (`SITE_PROMO_CODE_ALREADY_EXISTS`). A site that holds as many codes as it may is `409 / 19011` (`SITE_PROMO_CODE_LIMIT_REACHED`): delete one first.
+
+Sending the same key and body again answers the code that request created, as it reads now.
+
+## Replace terms
+
+[`PUT /v1/sites/{siteId}/promo-codes/{id}`](/docs/api-reference/promo-codes/update) replaces every term as sent. A term left out is removed (no limit, no dates, every product), and `active` left out is `true`. The code's text stays. Send the `version` you read; an older one is `409 / 10005` (`STALE_VERSION`) at `version`: read the code again and resend.
+
+Checkouts already created keep the discount they were given. To switch a code on or off only, use activate and deactivate.
+
+## Activate, deactivate and delete
+
+- [`POST …/activate`](/docs/api-reference/promo-codes/activate) turns the code on. A code already on is answered as it is.
+- [`POST …/deactivate`](/docs/api-reference/promo-codes/deactivate) turns it off. Checkouts created from now on refuse it. Checkouts already created keep their discount. A code already off is answered as it is.
+- [`DELETE /v1/sites/{siteId}/promo-codes/{id}?version=`](/docs/api-reference/promo-codes/delete) removes the code. Send the `version` you read as a query parameter; left out is `400 / 10001`.
+
+<SdkGuideTabs
+  method="DELETE"
+  path="/v1/sites/01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90/promo-codes/22222222-3333-4444-5555-666666666666"
+  query={{ version: 1 }}
+  curl={`curl -X DELETE "https://api.sandbox.openroam.com/v1/sites/01a14329-9cc4-7d21-8b3e-5f4a6c7d8e90/promo-codes/22222222-3333-4444-5555-666666666666?version=1" \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY"`}
+/>
+
+## At checkout
+
+The code takes its discount off the traveller's selling total, before tax, shared over the covered items by selling price. A percent cap is shared the same way, and no item gets more than its percent.
+
+On the order, `promoCode` is `{ code, discount }` or `null`. See [Storefront](/docs/storefront#what-an-order-from-the-site-carries).
+
+When you [confirm a self-pay checkout](/docs/storefront#confirm-or-fail-a-self-pay-checkout), the code's limits are checked again. If other checkouts reached them since this one was created, confirm fails with `failure.reason` `promoCodeUsedUp`. Nothing is taken from your wallet. Give the traveller their payment back.
+
+## Where to next
+
+- Hosted sites: [Storefront](/docs/storefront).
+- Loyalty points: [Loyalty](/docs/loyalty).
+- API reference: [Promo codes](/docs/api-reference/promo-codes/get-all).

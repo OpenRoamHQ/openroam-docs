@@ -5,6 +5,7 @@ import { Step, Steps } from 'fumadocs-ui/components/steps';
 import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 import { SdkClientTabs, SdkGuideTabs, SdkWebhookTabs } from './sdk-guide-tabs';
 import {
+  Award,
   Bot,
   BookOpen,
   Code2,
@@ -16,6 +17,7 @@ import {
   Plane,
   Rocket,
   Smartphone,
+  Tag,
   Webhook,
   Wifi,
   Zap,
@@ -37,6 +39,7 @@ export function getMDXComponents(components?: MDXComponents) {
     SdkGuideTabs,
     SdkWebhookTabs,
     // Icons for <Card icon={<Rocket />} />, used on the docs index.
+    Award,
     Bot,
     BookOpen,
     Code2,
@@ -48,6 +51,7 @@ export function getMDXComponents(components?: MDXComponents) {
     Plane,
     Rocket,
     Smartphone,
+    Tag,
     Webhook,
     Wifi,
     Zap,

@@ -97,7 +97,7 @@ A `5xx` or a timeout does not prove that a purchase did not happen. Before buyin
 | 18007 | `EMAIL_NOT_AVAILABLE` | 409 | The email cannot be sent as the order reads now; `details[0].reason` says why |
 | 18008 | `CANCELLATION_QUOTE_CHANGED` | 409 | The refund amount no longer matches the quote you accepted. Quote again, then confirm with the new `refundAmount` |
 
-Read an item's `actions` before you call these routes: each action states its `availability` and `reason`. See [Orders](/docs/orders).
+Read an item's `actions` before you call these routes: each action states its `availability` and `reason`. See [Orders](/docs/orders). A lower traveller-refund total than last reported is `409 / 10005` (`BELOW_REPORTED`) at `refunded.amount`. See [Storefront](/docs/storefront#report-a-traveller-refund).
 
 </Accordion>
 <Accordion title="Browser sessions" id="browser-sessions">
@@ -107,11 +107,33 @@ Read an item's `actions` before you call these routes: each action states its `a
 | 19008 | `BROWSER_SESSION_LIMIT_REACHED` | 409 | The site already has 100 live browser sessions. Wait for one to expire, or revoke the site's sessions. See [Browser sessions](/docs/browser-sessions) |
 
 </Accordion>
+<Accordion title="Promo codes" id="promo-codes">
+
+| Code | Name | HTTP | What to do |
+|---|---|---|---|
+| 19010 | `SITE_PROMO_CODE_ALREADY_EXISTS` | 400 | The site already has this code text. Choose another |
+| 19011 | `SITE_PROMO_CODE_LIMIT_REACHED` | 409 | The site holds as many codes as it may. Delete one first |
+| 10005 | `CONFLICT` (`STALE_VERSION`) | 409 | The `version` you sent is older than the code. Read it again and resend |
+
+See [Promo codes](/docs/promo-codes). Confirming a self-pay checkout whose code has been used up since it was created fails with `failure.reason` `promoCodeUsedUp`: give the traveller their payment back.
+
+</Accordion>
+<Accordion title="Loyalty" id="loyalty">
+
+| Code | Name | HTTP | What to do |
+|---|---|---|---|
+| 20002 | `LOYALTY_BALANCE_TOO_LOW` | 422 | Fewer available units than asked for |
+| 20004 | `LOYALTY_MEMBER_CLOSED` | 409 | The member is closed or merged |
+| 20005 | `LOYALTY_PROGRAM_NOT_ACTIVE` | 409 | The program is not active |
+
+A paused spending program or a member whose spending is suspended is `409` with `LOYALTY_SPENDING_PAUSED`. An unknown member is `404` with `LOYALTY_MEMBER_NOT_FOUND`. Duplicate `reference` values and other ledger conflicts use `409` with a `details[].reason` such as `REFERENCE_IN_USE`. See [Loyalty](/docs/loyalty).
+
+</Accordion>
 </Accordions>
 
 ## Product codes
 
-Some products add their own codes, such as `20000` `AIRTIME_OPERATOR_CHANGED` (search again) and `22000` `ESIM_SMS_NOT_SUPPORTED` (do not retry). Hotels have a range of their own error codes. Each [product guide](/docs/products/esims) lists the codes to handle.
+Some products add their own codes, such as `20000` `AIRTIME_OPERATOR_CHANGED` (search again) and `22000` `ESIM_SMS_NOT_SUPPORTED` (do not retry). Hotels have a range of their own error codes. Loyalty uses `20002`–`20005`. Each [product guide](/docs/products/esims) lists the codes to handle.
 
 ## Failures inside a successful response
 

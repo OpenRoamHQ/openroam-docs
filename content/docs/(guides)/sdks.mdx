@@ -6,23 +6,23 @@ description: Install an official OpenRoam client library and call the Partner AP
 Official clients wrap the Partner API. They are generated from the same [OpenAPI specification](/openapi.json) as this site, ship under one version number, and switch Sandbox or Production (Live) with one setting.
 
 <Callout title="Release candidate">
-Every official client is a release candidate at `0.1.0-rc.7`. Install that exact version. Before 1.0 the client API can change between minor versions.
+Every official client is a release candidate at `0.1.0-rc.8`. Install that exact version. Before 1.0 the client API can change between minor versions.
 </Callout>
 
 ```bash tab="TypeScript"
-npm install @openroam/sdk@0.1.0-rc.7
+npm install @openroam/sdk@0.1.0-rc.8
 ```
 
 ```bash tab="Python"
-pip install openroam==0.1.0-rc.7
+pip install openroam==0.1.0-rc.8
 ```
 
 ```bash tab="Go"
-go get github.com/OpenRoamHQ/openroam-go@v0.1.0-rc.7
+go get github.com/OpenRoamHQ/openroam-go@v0.1.0-rc.8
 ```
 
 ```bash tab="PHP"
-composer require openroam/sdk:0.1.0-rc.7
+composer require openroam/sdk:0.1.0-rc.8
 ```
 
 ```xml tab="Java"
@@ -30,20 +30,20 @@ composer require openroam/sdk:0.1.0-rc.7
 <dependency>
   <groupId>com.openroam</groupId>
   <artifactId>openroam-sdk</artifactId>
-  <version>0.1.0-rc.7</version>
+  <version>0.1.0-rc.8</version>
 </dependency>
 ```
 
 ```bash tab=".NET"
-dotnet add package OpenRoam --version 0.1.0-rc.7
+dotnet add package OpenRoam --version 0.1.0-rc.8
 ```
 
 ```bash tab="Dart"
-dart pub add openroam:0.1.0-rc.7
+dart pub add openroam:0.1.0-rc.8
 ```
 
 ```bash tab="Ruby"
-gem install openroam -v 0.1.0-rc.7
+gem install openroam -v 0.1.0-rc.8
 ```
 
 | Language | Package |
@@ -318,7 +318,7 @@ rescue OpenRoam::Error => error
 end
 ```
 
-Each product is a client resource: `esims`, `airtime`, `utilities`, `giftCards`, `hotels` and `flights`, plus `orders`, `orderItems`, `wallets`, `account`, `browserSessions`, `checkouts`, `currencies`, `countries` and `mobileNetworks`. Python and Ruby use snake_case (`gift_cards`, `order_items`). Go and .NET use PascalCase (`GiftCards`, `OrderItems`). Java resources are methods: `esims()`, `giftCards()`.
+Each product is a client resource: `esims`, `airtime`, `utilities`, `giftCards`, `hotels` and `flights`, plus `orders`, `orderItems`, `wallets`, `account`, `browserSessions`, `checkouts`, `promoCodes`, `loyaltyPrograms`, `loyaltyMembers`, `loyaltyEntries`, `loyaltyRedemptions`, `loyaltySales`, `currencies`, `countries` and `mobileNetworks`. Python and Ruby use snake_case (`gift_cards`, `order_items`, `promo_codes`). Go and .NET use PascalCase (`GiftCards`, `OrderItems`, `PromoCodes`). Java resources are methods: `esims()`, `giftCards()`.
 
 ## Where to next
 

@@ -1,0 +1,89 @@
+---
+title: Storefront
+description: Sell on hosted sites you brand, and use the Partner API for sessions, checkout, promo codes and loyalty.
+---
+
+A **hosted site** is a shop OpenRoam runs for you, on your domain and with your brand. Travellers browse, quote and pay there. You set the site up in the partner dashboard. The Partner API does not create or style the site.
+
+Use the API to embed the catalog on a page of your own, send travellers into that shop, run promo codes and loyalty, and complete checkouts when travellers pay on your own payment page.
+
+<Callout title="Pre-release">
+[Browser sessions](/docs/browser-sessions) and [checkout links](/docs/checkout-links) are rolling out on Sandbox. They are not on Production (Live) yet. Promo codes, loyalty and checkouts follow the published contract in this specification. See [Environments](/docs/environments).
+</Callout>
+
+## What you can do
+
+<Cards>
+  <Card icon={<Globe />} title="Browser sessions" href="/docs/browser-sessions" description="Mint a short-lived token so a page on your site can browse and quote at traveller prices." />
+  <Card icon={<Rocket />} title="Checkout links" href="/docs/checkout-links" description="Send the traveller to your hosted site to book and pay." />
+  <Card icon={<Tag />} title="Promo codes" href="/docs/promo-codes" description="Create and manage the codes travellers type at checkout." />
+  <Card icon={<Award />} title="Loyalty" href="/docs/loyalty" description="Enrol members, redeem points and record sales in your program." />
+</Cards>
+
+| Job | Route |
+|---|---|
+| Browse and quote on your page | [Browser sessions](/docs/browser-sessions) |
+| Book on the hosted site | [Checkout links](/docs/checkout-links) |
+| Discount at checkout | [Promo codes](/docs/promo-codes) |
+| Points on the site or your own rewards | [Loyalty](/docs/loyalty) |
+| Traveller paid on your page | [`GET /v1/checkouts/{id}`](/docs/api-reference/checkouts/get-by-id), then [confirm](/docs/api-reference/checkouts/confirm) or [fail](/docs/api-reference/checkouts/fail) |
+| Report what you refunded a self-pay traveller | [`POST /v1/order-items/{id}/traveller-refunds`](/docs/api-reference/order-items/report-traveller-refund) |
+
+`siteId` is in the address of the site's pages in the partner dashboard. Use the same id for sessions, promo codes and (when you mint) checkout links.
+
+## How travellers pay
+
+A site takes payment in one of two ways, set in the dashboard:
+
+- **OpenRoam takes the card on the site.** You are charged the order total. The traveller's card payment and any checkout tax sit on `payment`. A later [change](/docs/change) that drops the price can send part of the drop back to their card (`settlement.travellerRefund`).
+- **The traveller pays on your own page.** You confirm or fail the checkout with that site's confirmation key (`orck_...`). A partner API key gets `403`. [`checkout.updated`](/docs/api-reference/webhooks/checkout-updated) reports the checkout. If you refund that traveller yourself, [report the total](#report-a-traveller-refund) so loyalty earn matches what they kept.
+
+## What an order from the site carries
+
+Orders from a hosted site use the same [order](/docs/orders) shape as API orders. Two extra fields matter for the shop:
+
+- `promoCode` — the code the traveller typed and the discount it took off the selling price. `null` when none was used. The discount comes out of your price adjustment, not out of `total`: what you were charged is the same with or without a code.
+- `payment.loyalty` — the points the traveller paid with, when the site took them. Left out when no points were used. `units` is the points, `amount` is what they paid in the order currency.
+
+`payment.checkoutTax` is the tax the site added when OpenRoam took the card. It is already counted in `payment.amount`. See [Taxes](/docs/taxes#checkout-tax-on-hosted-sites).
+
+## Report a traveller refund
+
+Optional, for an item sold on a site that takes payment itself. OpenRoam does not see that refund. Until you report it, loyalty points the item earned are taken back in proportion to OpenRoam's own refund to you (`order-item.refunded`), and those `earnReversal` entries read `provisional`.
+
+[`POST /v1/order-items/{id}/traveller-refunds`](/docs/api-reference/order-items/report-traveller-refund) sends `refunded`: the **total** your site refunded the traveller for this item so far, 0 or more, in the checkout's currency. Needs the `manage` permission and an `Idempotency-Key`.
+
+<SdkGuideTabs
+  method="POST"
+  path="/v1/order-items/11111111-2222-3333-4444-555555555555/traveller-refunds"
+  idempotencyKey="eeeeeeee-ffff-0000-1111-222222222222"
+  body={{ refunded: { amount: 12, currency: 'EUR' } }}
+  curl={`curl -X POST https://api.sandbox.openroam.com/v1/order-items/11111111-2222-3333-4444-555555555555/traveller-refunds \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Idempotency-Key: $(uuidgen)" \\
+  -H "Content-Type: application/json" \\
+  -d '{ "refunded": { "amount": 12, "currency": "EUR" } }'`}
+/>
+
+- Each report is a total, never an increment. The same total as your last report adds no report and answers that one.
+- A larger share of the item's price takes the difference back with a new earn reversal.
+- A smaller total is `409 / 10005` (`BELOW_REPORTED`) at `refunded.amount`. Points taken back are never given again.
+- Another currency than the checkout's, or more decimals than it has, is `400 / 10001`.
+
+See [Loyalty](/docs/loyalty) for `provisional` earn reversals.
+
+## Confirm or fail a self-pay checkout
+
+[`POST /v1/checkouts/{id}/confirm`](/docs/api-reference/checkouts/confirm) places the order after the traveller paid you. [`POST /v1/checkouts/{id}/fail`](/docs/api-reference/checkouts/fail) reports that payment failed: the checkout becomes `failed` with `paymentFailed`, the wallet hold is released, and you receive `checkout.updated`.
+
+A checkout that used a promo code checks the code's limits again on confirm. When other checkouts reached them since this one was created, it fails with `failure.reason` `promoCodeUsedUp`: nothing is taken from your wallet. Give the traveller their payment back. See [Promo codes](/docs/promo-codes).
+
+`checkouts.confirm` and `checkouts.fail` need the site's confirmation key, not your partner API key.
+
+## Where to next
+
+- Tokens: [Browser sessions](/docs/browser-sessions).
+- Book on the site: [Checkout links](/docs/checkout-links).
+- Codes: [Promo codes](/docs/promo-codes).
+- Points: [Loyalty](/docs/loyalty).
+- After purchase: [Cancel](/docs/cancel) and [Change](/docs/change).

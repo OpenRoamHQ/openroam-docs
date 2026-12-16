@@ -1,0 +1,137 @@
+---
+title: Change an order item
+description: Request a change, then confirm, decline or cancel it when a quote needs your action.
+---
+
+Change one purchased item with [`POST /v1/order-items/{id}/changes`](/docs/api-reference/order-items/change). Send `operation` as `request`, `confirm`, `decline` or `cancel`. Each command needs its own `Idempotency-Key`.
+
+Shared rules: [Orders](/docs/orders), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks).
+
+## Before you start
+
+1. The item id is `items[].id` from the order.
+2. Read the item and check `actions.change`. Call only when `availability` is `available`. `requiredInputs` and `availableInputs` list the fields that product accepts now.
+3. You need the `manage` permission.
+
+What each product supports:
+
+| Product | Change |
+|---|---|
+| Airtime, utility, eSIMs | no |
+| Gift cards | The gift recipient and message, on a delivered card |
+| Hotels | Dates, holder and room guests, by automatic quote or manual review |
+| Flights | Slices and cabin class, by automatic quote |
+
+Hotel booking changes are not available in Sandbox. Cancel and book a new stay. See [Hotels](/docs/products/hotels#testing-in-sandbox).
+
+## Request
+
+`inputs` holds the fields to change. The item's kind defines them. Omitted fields keep their booked value.
+
+A gift card update sends the gift email again:
+
+<SdkGuideTabs
+  method="POST"
+  path="/v1/order-items/11111111-2222-3333-4444-555555555555/changes"
+  idempotencyKey="cccccccc-dddd-eeee-ffff-000000000000"
+  body={{
+    operation: 'request',
+    inputs: {
+      recipientEmail: 'alex@example.com',
+      giftMessage: 'Enjoy your stay',
+    },
+  }}
+  curl={`curl -X POST https://api.sandbox.openroam.com/v1/order-items/11111111-2222-3333-4444-555555555555/changes \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Idempotency-Key: $(uuidgen)" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "operation": "request",
+    "inputs": {
+      "recipientEmail": "alex@example.com",
+      "giftMessage": "Enjoy your stay"
+    }
+  }'`}
+/>
+
+A hotel request can send `checkInDate`, `checkOutDate`, `holder` and `roomGuests` (1-based `roomIndex` and its `guests`). A flight request sends `requestedSlices` (`origin`, `destination`, `departureDate`) and optional `cabinClass`.
+
+The answer's `status` is:
+
+| Status | Meaning |
+|---|---|
+| `applied` | The change is done. Gift card recipient updates always return this. Nothing is charged |
+| `awaitingConfirmation` | A quote is ready. Confirm or decline it |
+| `pendingReview` | OpenRoam is preparing a quote. Wait for [`order-item.change.status`](/docs/api-reference/webhooks/order-item-change-status) |
+
+Only one change of an item runs at a time. A request while another is in progress answers `409`.
+
+## Confirm or decline
+
+Send `changeId` and `quoteId` from the quote you read. Optional `selectedOptionId`, `maxPrice` and `walletId` apply where the quote offers them.
+
+<SdkGuideTabs
+  method="POST"
+  path="/v1/order-items/11111111-2222-3333-4444-555555555555/changes"
+  idempotencyKey="dddddddd-eeee-ffff-0000-111111111111"
+  body={{
+    operation: 'confirm',
+    changeId: '55555555-6666-7777-8888-999999999999',
+    quoteId: 'qt_k3m7q2t5w4y6b2d4',
+  }}
+  curl={`curl -X POST https://api.sandbox.openroam.com/v1/order-items/11111111-2222-3333-4444-555555555555/changes \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Idempotency-Key: $(uuidgen)" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "operation": "confirm",
+    "changeId": "55555555-6666-7777-8888-999999999999",
+    "quoteId": "qt_k3m7q2t5w4y6b2d4"
+  }'`}
+/>
+
+Decline uses the same `changeId` and `quoteId` with `"operation": "decline"`.
+
+## Cancel a request
+
+`{ "operation": "cancel", "changeId": "..." }` cancels a manual request before work starts. It is not a booking cancellation. To cancel the booking, see [Cancel an order item](/docs/cancel).
+
+## Settlement
+
+A priced change charges your wallet for a price rise and credits it for a price drop. Once it is `applied`, `settlement` states what moved: `charged` is what your wallet paid, and `credited` is what went back to it.
+
+The exception is an order a traveller paid OpenRoam by card on one of your hosted sites. Part of a price drop can go to their card instead of your wallet:
+
+- What your wallet paid for earlier changes to the item comes back to your wallet first, in `credited`.
+- From the rest, the traveller's share, with its tax, goes back to their card. `settlement.travellerRefund` states `amount`, `currency` and `status`: `pending`, `refunded`, or `failed` when the card refused it and our team settles it with the traveller.
+- Before you confirm, `travellerRefund` on a quote option states what would go to the card, when that can be stated.
+
+A change never refunds more than your share of what you paid for the part it removes. OpenRoam's change fee, when the item's terms have one, is already included in each option's `amountToPay` and `amountToRefund`.
+
+## Read changes
+
+- One change: [`GET /v1/order-items/{id}/changes/{changeId}`](/docs/api-reference/order-items/get-change)
+- An item's changes: [`GET /v1/order-items/{id}/changes`](/docs/api-reference/order-items/list-item-changes)
+- Across your account: [`GET /v1/changes`](/docs/api-reference/order-items/list-partner-changes)
+
+Progress is sent by [`order-item.change.status`](/docs/api-reference/webhooks/order-item-change-status). An applied hotel or flight change shows in `fulfillment.result.details.booking`. A booking change sends no `order.fulfillment.updated` webhook, so read the order after each event.
+
+After a timeout or `5xx`, resend the **same** key and body. Do not mint a new key until you know no change exists (list the item's changes). Repeating an automatic confirmation can resume it. Once an automatic quote has expired unconfirmed, repeating its `request` answers `404 / 10004`: send a new request with a new key.
+
+## Hotels and flights
+
+Hotel `amendmentComposition` on the booking says what can change: guests, rooms, dates and holder. Some bookings of two or more rooms can lose a room: send `roomGuests` listing the rooms to keep, as booked. One room is removed per change, and the last room cannot be removed; [cancel](/docs/cancel) the booking instead. A change the booking does not allow returns `400 / 21114` (rooms and guests) or `400 / 21115` (dates and holder). The holder's `email` and `phone` are masked on reads: send one back as returned, or empty, to keep the booked one.
+
+Flight `inputs` are `requestedSlices` and optional `cabinClass` (`economy`, `premiumEconomy`, `business`, `first`).
+
+See [Hotels](/docs/products/hotels) and [Flights](/docs/products/flights).
+
+## Gift cards
+
+A recipient change never charges or refunds. At least one of `recipientEmail` or `giftMessage` is required. A card bought without a recipient needs `recipientEmail`. `actions.change` is `available` only for a delivered, unrefunded card whose codes can be shown and while no gift email is being sent. Otherwise the request returns `409 / 18005` with the reason `IN_PROGRESS` or `NOT_AVAILABLE`. See [Gift cards](/docs/products/gift-cards).
+
+## Where to next
+
+- Cancel a booking: [Cancel an order item](/docs/cancel).
+- Item shape and `actions`: [Orders](/docs/orders).
+- Hosted sites: [Storefront](/docs/storefront).

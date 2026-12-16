@@ -417,7 +417,7 @@ export const sdkMethodDocs: Record<string, SdkMethodDoc> = {
   },
   promoCodesDelete: {
     summary: 'Delete a promo code',
-    returns: 'confirmation that it was deleted',
+    returns: 'nothing (HTTP 204)',
   },
   promoCodesActivate: {
     summary: 'Turn a promo code on',

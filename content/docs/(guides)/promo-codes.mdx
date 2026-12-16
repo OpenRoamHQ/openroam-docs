@@ -7,6 +7,8 @@ A promo code lowers the traveller's selling price on one of your [hosted sites](
 
 The site is the route's `{siteId}`. Unknown members such as a `siteId` in the body are rejected.
 
+List and read need the `read` permission. Create, replace, activate, deactivate and delete need `manage`. A missing permission is `403 / 10003`. See [Authentication](/docs/authentication).
+
 ## List and read
 
 [`GET /v1/sites/{siteId}/promo-codes`](/docs/api-reference/promo-codes/get-all) returns every code of the site, newest first, without paging. `limit` is the most codes a site holds.

@@ -26,12 +26,12 @@ For a page of your own website, mint a [browser session](/docs/browser-sessions)
 
 ## Permissions
 
-Each key has order permissions. They apply to order, order-item and loyalty routes:
+Each key has order permissions. They apply to order, order-item, loyalty and promo-code routes:
 
 | Permission | Allows |
 |---|---|
-| `read` | Reading orders, order items, fulfillment status, item changes, loyalty programs, members and entries |
-| `manage` | Everything `read` allows, plus placing orders, cancelling and changing items, reporting traveller refunds, and loyalty enrol, redeem, sale and reverse. A key with `manage` always has `read` too |
+| `read` | Reading orders, order items, fulfillment status, item changes, loyalty programs, members and entries, and a site's promo codes |
+| `manage` | Everything `read` allows, plus placing orders, cancelling and changing items, reporting traveller refunds, loyalty enrol, redeem, sale and reverse, and creating, replacing, activating, deactivating or deleting promo codes. A key with `manage` always has `read` too |
 
 Search, browse, catalog and quote work with any valid key. A missing permission is `403 / 10003` (`FORBIDDEN`).
 

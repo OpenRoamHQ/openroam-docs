@@ -82,7 +82,7 @@ An order of another account answers `404 / 10004`, exactly like an unknown id.
 
 `payment.status` is `pending`, `authorized`, `completed`, `failed`, `partiallyRefunded`, `refunded` or `cancelled`. `total` is what was charged. `refunded` is what completed refunds returned.
 
-On an order a traveller paid by card on one of your hosted sites, `payment.amount` includes any tax the checkout added. `payment.checkoutTax` states that tax. It is already counted in `payment.amount`, so never add it again. It is null on every other payment. See [Taxes](/docs/taxes#checkout-tax-on-hosted-sites).
+On an order a traveller paid by card on one of your hosted sites, `payment.amount` is what the card was charged. Points they paid with are in `payment.loyalty`, not in `amount`. `payment.checkoutTax` is the tax the checkout added, already counted across `payment.amount` and `payment.loyalty.amount` together, so never add it again. It is null on every other payment. See [Taxes](/docs/taxes#checkout-tax-on-hosted-sites).
 
 When the traveller used a promo code, `promoCode` is `{ code, discount }` (the discount already taken off the selling price). When they paid with loyalty points on the site, `payment.loyalty` states the points and what they paid. Both are null or left out when unused. See [Storefront](/docs/storefront).
 

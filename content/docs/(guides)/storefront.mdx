@@ -45,7 +45,7 @@ Orders from a hosted site use the same [order](/docs/orders) shape as API orders
 - `promoCode` — the code the traveller typed and the discount it took off the selling price. `null` when none was used. The discount comes out of your price adjustment, not out of `total`: what you were charged is the same with or without a code.
 - `payment.loyalty` — the points the traveller paid with, when the site took them. Left out when no points were used. `units` is the points, `amount` is what they paid in the order currency.
 
-`payment.checkoutTax` is the tax the site added when OpenRoam took the card. It is already counted in `payment.amount`. See [Taxes](/docs/taxes#checkout-tax-on-hosted-sites).
+`payment.checkoutTax` is the tax the site added when OpenRoam took the card. It is already counted across `payment.amount` and `payment.loyalty.amount` together, however the traveller paid, so never add it again. See [Taxes](/docs/taxes#checkout-tax-on-hosted-sites).
 
 ## Report a traveller refund
 

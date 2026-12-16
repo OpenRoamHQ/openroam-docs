@@ -157,8 +157,8 @@ The card checkout states:
 
 On the order of a card checkout:
 
-- `payment.amount` includes the checkout tax.
-- `payment.checkoutTax` is the part of `payment.amount` that is that tax. It is already counted in `payment.amount`, so never add it again.
+- `payment.amount` is what the card was charged, including any of that tax the card paid. Points they paid with are in `payment.loyalty`, not here.
+- `payment.checkoutTax` is the part of `payment.amount` and `payment.loyalty.amount` together that is that tax, however it was paid. It is already counted in those amounts, so never add it again.
 - `payment.checkoutTax` is null when the checkout stated no tax, and on every other payment, such as a wallet payment.
 
 Your earnings are counted on selling prices. The checkout tax adds nothing to them. A release or refund takes no tax back from them.

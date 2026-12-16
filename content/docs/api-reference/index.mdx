@@ -21,12 +21,18 @@ Every error uses the body in [Errors](/docs/errors).
 |---|---|
 | [Account](/docs/api-reference/account/get-services) | Products enabled for your account |
 | [Orders](/docs/api-reference/orders/create-order) | Mixed orders and quotes, reading orders, email resend |
-| [Order items](/docs/api-reference/order-items/get-by-id) | Reading, cancelling and changing what you bought |
+| [Order items](/docs/api-reference/order-items/get-by-id) | Reading, cancelling and changing what you bought, and reporting traveller refunds |
 | [Wallets](/docs/api-reference/wallets/get-all) | Wallet balances, transactions and transfers |
 | [Currencies](/docs/api-reference/currencies/get-all) | Supported currencies and their rates |
 | [Reference data](/docs/api-reference/common/get-countries) | Countries and mobile network codes |
 | [Browser sessions](/docs/api-reference/browser-sessions/create) | Minting and revoking page tokens. See the [Browser sessions guide](/docs/browser-sessions) |
 | [Checkouts](/docs/api-reference/checkouts/get-by-id) | Reading, confirming and failing checkouts whose travellers pay on your payment page |
+| [Promo codes](/docs/api-reference/promo-codes/get-all) | Codes travellers type at checkout. See [Promo codes](/docs/promo-codes) |
+| [Loyalty programs](/docs/api-reference/loyalty-programs/get-all) | Programs you set up in the dashboard. See [Loyalty](/docs/loyalty) |
+| [Loyalty members](/docs/api-reference/loyalty-members/get-all) | Enrolment, search and balances |
+| [Loyalty entries](/docs/api-reference/loyalty-entries/get-all) | Ledgers and reversals of sales or redemptions you posted |
+| [Loyalty redemptions](/docs/api-reference/loyalty-redemptions/create) | Taking points for a reward you give yourself |
+| [Loyalty sales](/docs/api-reference/loyalty-sales/record) | Recording a sale you made outside OpenRoam |
 
 ## Products
 
@@ -46,5 +52,6 @@ Every error uses the body in [Errors](/docs/errors).
 ## Where to next
 
 - Start with [Quickstart](/docs/quickstart) and [Authentication](/docs/authentication).
-- Mint page tokens in [Browser sessions](/docs/browser-sessions) and [`POST /v1/browser-sessions`](/docs/api-reference/browser-sessions/create).
+- Hosted sites: [Storefront](/docs/storefront), [Browser sessions](/docs/browser-sessions) and [`POST /v1/browser-sessions`](/docs/api-reference/browser-sessions/create).
+- Cancel and change: [Cancel](/docs/cancel) and [Change](/docs/change).
 - Scan contract changes in the [Changelog](/docs/changelog).

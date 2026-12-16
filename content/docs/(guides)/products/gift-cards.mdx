@@ -353,18 +353,16 @@ code has not delivered anything. If the item stays pending longer than usual, `f
 
 ## After purchase
 
-Gift cards use the shared order-item routes, described in [Orders](/docs/orders).
+Gift cards use the shared order-item routes. Change the gift recipient in [Change an order item](/docs/change). An issued card cannot be cancelled: see [Cancel an order item](/docs/cancel).
 
-- **Change the gift recipient.** [`POST /v1/order-items/{id}/changes`](/docs/api-reference/order-items/change) with
-  `{ "operation": "request", "inputs": { "recipientEmail": "...", "giftMessage": "..." } }` changes who a delivered
-  gift card is sent to. It needs the `manage` permission and an `Idempotency-Key`, and never charges or refunds
-  anything. At least one input is required, a member you leave out keeps its current value, and a card bought without a
-  recipient needs `recipientEmail`. The answer is `status: applied` with the updated `item`. The gift email is sent
-  again and `delivery.status` starts at `pending` again. `actions.change` is `available` only for a delivered,
-  unrefunded card whose codes can be shown and while no gift email is being sent. Otherwise the request returns
-  `409 / 18005` with the reason `IN_PROGRESS` or `NOT_AVAILABLE`.
-- **Cancel.** An issued card cannot be cancelled: a [cancellation](/docs/api-reference/order-items/cancellation) quote or confirm answers
-  `422 / 18000` (`CANCELLATION_NOT_SUPPORTED`). While the card is still pending, cancellation answers `409 / 18001`.
+- **Change the gift recipient.** `{ "operation": "request", "inputs": { "recipientEmail": "...", "giftMessage": "..." } }`
+  changes who a delivered gift card is sent to. It never charges or refunds anything. At least one input is required, a
+  member you leave out keeps its current value, and a card bought without a recipient needs `recipientEmail`. The answer
+  is `status: applied` with the updated `item`. The gift email is sent again and `delivery.status` starts at `pending`
+  again. `actions.change` is `available` only for a delivered, unrefunded card whose codes can be shown and while no gift
+  email is being sent. Otherwise the request returns `409 / 18005` with the reason `IN_PROGRESS` or `NOT_AVAILABLE`.
+- **Cancel.** An issued card cannot be cancelled: a cancellation quote or confirm answers `422 / 18000`
+  (`CANCELLATION_NOT_SUPPORTED`). While the card is still pending, cancellation answers `409 / 18001`.
 - **Rejected cards are refunded.** If fulfillment is rejected, the item is refunded in full automatically and the
   [`order-item.refunded`](/docs/api-reference/webhooks/order-item-refunded) webhook reports it. Confirming a
   cancellation with the reason `fulfillmentFailed` returns that refund.

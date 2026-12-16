@@ -34,7 +34,8 @@ No real API keys or secrets. Use `$OPENROAM_API_KEY`.
 | quickstart | Tutorial |
 | product guides | How-to + product reference (keep both; separate clearly) |
 | authentication, environments, orders, idempotency, errors, webhooks, taxes | Explanation + reference tables |
-| browser-sessions, checkout-links | How-to |
+| cancel, change | How-to |
+| browser-sessions, checkout-links, storefront, promo-codes, loyalty | How-to |
 | sdks, mcp | How-to |
 | changelog | Reference (dated list) |
 | index (Introduction), api-reference/index | Explanation + navigation |

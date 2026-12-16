@@ -1,0 +1,110 @@
+---
+title: Cancel an order item
+description: Quote a cancellation, then confirm it with the refund amount you accepted.
+---
+
+Cancel one purchased item at a time. There is no whole-order cancellation. Quote first, then confirm with the exact `refundAmount` from that quote.
+
+Shared rules: [Orders](/docs/orders), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks).
+
+## Before you start
+
+1. The item id is `items[].id` from the order.
+2. Read the item and check `actions.cancellation`. Call only when `availability` is `available`.
+3. You need the `manage` permission and a new `Idempotency-Key` for each step. A quote and its confirm have different bodies, so they need different keys.
+
+What each product supports:
+
+| Product | Cancel |
+|---|---|
+| Airtime, utility, eSIMs | Not after delivery (`422 / 18000`). A rejected item is refunded automatically |
+| Gift cards | Not after delivery (`422 / 18000`). While the card is still pending, the call is `409 / 18001` |
+| Hotels | By the cancellation terms of the booking |
+| Flights | By the rules of the fare |
+
+The product guides cover hotel and flight terms: [Hotels](/docs/products/hotels) and [Flights](/docs/products/flights).
+
+## Quote
+
+[`POST /v1/order-items/{id}/cancellation`](/docs/api-reference/order-items/cancellation) with `{ "operation": "quote" }` changes nothing.
+
+<SdkGuideTabs
+  method="POST"
+  path="/v1/order-items/11111111-2222-3333-4444-555555555555/cancellation"
+  idempotencyKey="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+  body={{ operation: 'quote' }}
+  curl={`curl -X POST https://api.sandbox.openroam.com/v1/order-items/11111111-2222-3333-4444-555555555555/cancellation \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Idempotency-Key: $(uuidgen)" \\
+  -H "Content-Type: application/json" \\
+  -d '{ "operation": "quote" }'`}
+/>
+
+The answer's `quote` is in the order currency:
+
+| Field | Meaning |
+|---|---|
+| `penaltyAmount` | What the booking terms keep |
+| `cancellationFee` | OpenRoam's cancellation fee, when the item has one |
+| `refundAmount` | What would go back if you confirm this quote |
+| `isRefundable` | `false` means the penalty alone keeps everything that was paid. That is not an error |
+| `appliedPenalties` | The penalty bands that produced those amounts |
+| `effectiveCancellationDate` | The date the terms used |
+
+Amounts are measured on what was paid for the item, changes included.
+
+Repeating the same key and body prices the cancellation again and returns a fresh quote.
+
+## Confirm
+
+Send the exact `refundAmount` from the quote you accepted, with a **new** `Idempotency-Key`.
+
+<SdkGuideTabs
+  method="POST"
+  path="/v1/order-items/11111111-2222-3333-4444-555555555555/cancellation"
+  idempotencyKey="bbbbbbbb-cccc-dddd-eeee-ffffffffffff"
+  body={{
+    operation: 'confirm',
+    reason: 'requestedByCustomer',
+    refundAmount: { amount: 120, currency: 'USD' },
+  }}
+  curl={`curl -X POST https://api.sandbox.openroam.com/v1/order-items/11111111-2222-3333-4444-555555555555/cancellation \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Idempotency-Key: $(uuidgen)" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "operation": "confirm",
+    "reason": "requestedByCustomer",
+    "refundAmount": { "amount": 120, "currency": "USD" }
+  }'`}
+/>
+
+`reason` is `requestedByCustomer`, `duplicate`, `fraudulent`, or `fulfillmentFailed` (only when fulfillment failed).
+
+If the amount would now differ, the call is `409 / 18008` (`CANCELLATION_QUOTE_CHANGED`) and nothing is cancelled. Quote again, then confirm with the new `refundAmount`.
+
+The money goes back to the wallet that paid. [`order-item.refunded`](/docs/api-reference/webhooks/order-item-refunded) reports the refund, and [`order.fulfillment.updated`](/docs/api-reference/webhooks/order-fulfillment-updated) reports the cancelled item.
+
+Repeating the same key and body after a completed confirm returns that cancellation as it reads now. Nothing runs again.
+
+<include cwd>content/includes/idempotency-key.mdx</include>
+
+## When confirm is refused
+
+- A hotel whose penalty keeps everything that was paid is not cancelled on confirm: confirm answers `400 / 10001`, and `actions.cancellation.availability` is `notAvailable`.
+- A non-refundable flight that would refund nothing cannot be cancelled: the quote answers `isRefundable: false` and confirm answers `400 / 10001`. A refundable fare can always be cancelled, even when nothing comes back. A fee that takes the whole refund still cancels the flight with a refund of 0.
+- When a flight cancellation would be refunded as a voucher or airline credit, or its refund has not been paid yet, both calls answer `400 / 10001`.
+- When the airline cannot answer while pricing a flight cancellation, the quote, and confirm before any refund exists, answer `503 / 10007`. Nothing is cancelled: retry later.
+
+See [Errors](/docs/errors#after-purchase) for `18000`–`18008`.
+
+## Whole trip
+
+To cancel every item of an order, quote and confirm each one.
+
+## Where to next
+
+- Change dates, guests or a gift recipient: [Change an order item](/docs/change).
+- Item shape and `actions`: [Orders](/docs/orders).
+- Hotel terms: [Hotels](/docs/products/hotels).
+- Flight fares: [Flights](/docs/products/flights).

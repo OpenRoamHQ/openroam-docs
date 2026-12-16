@@ -1,9 +1,9 @@
 ---
 title: Webhooks
-description: Receive signed events when orders are delivered, refunded or changed, and when eSIMs update.
+description: Receive signed events when orders are delivered, refunded or changed, when eSIMs update, and when loyalty ledgers move.
 ---
 
-Register an HTTPS endpoint in the partner dashboard to receive signed JSON events when orders, refunds, item changes, eSIMs or wallet balances update. Sandbox and Production (Live) each have their own webhooks and signing secrets. Choose the events when you create a webhook. For `order.fulfillment.updated` you can also filter by order origin (`api`, `dashboard`, or both).
+Register an HTTPS endpoint in the partner dashboard to receive signed JSON events when orders, refunds, item changes, eSIMs, loyalty ledgers or wallet balances update. Sandbox and Production (Live) each have their own webhooks and signing secrets. Choose the events when you create a webhook. For `order.fulfillment.updated` you can also filter by order origin (`api`, `dashboard`, or both).
 
 ## Events
 
@@ -16,6 +16,11 @@ Register an HTTPS endpoint in the partner dashboard to receive signed JSON event
 | [`esim.usage.updated`](/docs/api-reference/webhooks/esim-usage-updated) | An eSIM's data usage crosses a threshold |
 | [`partner.balance.low`](/docs/api-reference/webhooks/partner-balance-low) | A wallet balance falls into a lower configured threshold band |
 | [`checkout.updated`](/docs/api-reference/webhooks/checkout-updated) | A checkout of one of your sites whose travellers pay on your own payment page was ordered, completed, expired, cancelled or failed |
+| [`loyalty.entry.created`](/docs/api-reference/webhooks/loyalty-entry-created) | An entry was added to the ledger of a member of one of your loyalty programs |
+| [`loyalty.balance.updated`](/docs/api-reference/webhooks/loyalty-balance-updated) | A member's loyalty balances changed: an entry was added, or pending units became available |
+| [`loyalty.points.expiring`](/docs/api-reference/webhooks/loyalty-points-expiring) | A member's available units will expire soon unless the member has activity first |
+| [`loyalty.spending.updated`](/docs/api-reference/webhooks/loyalty-spending-updated) | Paying with points in one of your loyalty programs was stopped or resumed |
+| [`loyalty.member.tier.updated`](/docs/api-reference/webhooks/loyalty-member-tier-updated) | The tier a member of one of your loyalty programs holds changed |
 
 The [API reference](/docs/api-reference/webhooks/order-fulfillment-updated) documents the body of each event.
 

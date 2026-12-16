@@ -1,0 +1,182 @@
+---
+title: Loyalty
+description: Enrol members, read balances, redeem points and record sales in a program you set up in the dashboard.
+---
+
+A loyalty program is set up in the partner dashboard: currencies, earning, spending and tiers. The Partner API enrols members, reads ledgers, takes points for rewards you give yourself, and records sales you made outside OpenRoam.
+
+A member is named by its `mbr_` id. The traveller's email is hashed on arrival and never stored. Balances are summed from the member's entries when you read them; `balanceVersion` only grows, so keep the highest one you have seen.
+
+Shared rules: [Storefront](/docs/storefront), [Idempotency](/docs/idempotency), [Errors](/docs/errors), [Webhooks](/docs/webhooks).
+
+## Programs
+
+[`GET /v1/loyalty/programs`](/docs/api-reference/loyalty-programs/get-all) lists your programs. [`GET /v1/loyalty/programs/{programId}`](/docs/api-reference/loyalty-programs/get-by-id) returns one. Needs the `read` permission.
+
+| Field | Meaning |
+|---|---|
+| `status` | `draft`, `active`, `paused` or `closed` |
+| `baseCurrency` | The currency unit values, limits and amounts are written in |
+| `earning`, `spending`, `tierMode` | Who runs that part: `off`, `openRoam` or `partner` |
+| `currencies` | The program's point currencies, such as `points` |
+
+A program that is not active answers `409` with `LOYALTY_PROGRAM_NOT_ACTIVE` (`20005`) on enrol, redeem and sale.
+
+## Enrol and find members
+
+Enrol needs the `manage` permission and an `Idempotency-Key`. Search and reads need `read`.
+
+<SdkGuideTabs
+  method="POST"
+  path="/v1/loyalty/members"
+  idempotencyKey="12121212-3434-5656-7878-909090909090"
+  body={{
+    programId: '01a2b7c0-5e1a-7d34-9b2f-0c6a1e3d5f71',
+    email: 'ana@example.com',
+    externalReference: 'crm-1001',
+  }}
+  curl={`curl -X POST https://api.sandbox.openroam.com/v1/loyalty/members \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Idempotency-Key: $(uuidgen)" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "programId": "01a2b7c0-5e1a-7d34-9b2f-0c6a1e3d5f71",
+    "email": "ana@example.com",
+    "externalReference": "crm-1001"
+  }'`}
+/>
+
+Enrol by email returns the member that email already has, or creates one. `externalReference` is your own id for the traveller. It is attached when the member has none. One that names another member answers `409` with reason `REFERENCE_IN_USE`. One that differs from the member's own answers `409` with reason `EXTERNAL_REFERENCE_MISMATCH`. An erased or closed traveller is `409` with `LOYALTY_MEMBER_CLOSED` (`20004`).
+
+Find a member with [`POST /v1/loyalty/members/search`](/docs/api-reference/loyalty-members/search): send `programId` and exactly one of `email` or `externalReference`.
+
+List with [`GET /v1/loyalty/members`](/docs/api-reference/loyalty-members/get-all) (`programId`, `externalReference`, `status`, `page`, `limit`). Read one with [`GET /v1/loyalty/members/{memberId}`](/docs/api-reference/loyalty-members/get-by-id). Another account's member answers `404` with `LOYALTY_MEMBER_NOT_FOUND`.
+
+`status` is `active`, `suspended`, `closed` or `merged`. `mergedIntoMemberId` is set when `status` is `merged`. `spendingSuspended` stops that member spending even when the program's spending is on.
+
+## Entries and balances
+
+Each balance has `available`, `pending`, `lifetime` and optional `availableValue`. `pending` units are not yet past `availableAt`.
+
+Entries are never changed or removed: a correction is a new entry. `kind` is `earn`, `earnReversal`, `redeem`, `redeemReturn`, `expiry`, `closure`, `adjustment`, `transfer`, `earnMove` or `writeOff`. Read any other value as `other`. `units` is positive when it adds and negative when it takes.
+
+- A member's entries: [`GET /v1/loyalty/members/{memberId}/entries`](/docs/api-reference/loyalty-members/get-entries) (`kind`, `currency`, `from`, `to`, `page`, `limit`)
+- Every program's entries: [`GET /v1/loyalty/entries`](/docs/api-reference/loyalty-entries/get-all) (`programId`, `createdSince`, `cursor`, `limit`)
+
+`provisional` is true for an `earnReversal` on a site that takes payment itself while it follows only OpenRoam's refund to you. Send what you refunded the traveller to [`POST /v1/order-items/{id}/traveller-refunds`](/docs/api-reference/order-items/report-traveller-refund). A larger refund takes more back with a new entry. The flag reads false once a report for its item follows it. See [Storefront](/docs/storefront#report-a-traveller-refund).
+
+## Redeem points
+
+OpenRoam pays nothing for the reward: you deliver it, and the units leave the member's balance at once. Check first if you want a dry run.
+
+[`POST /v1/loyalty/redemptions/checks`](/docs/api-reference/loyalty-redemptions/check) answers `canRedeem`, the first `reason` a redemption of these units would be refused for now, and the member's `available` units. Nothing is reserved: the redemption you send after it is checked again. Needs `read`.
+
+[`POST /v1/loyalty/redemptions`](/docs/api-reference/loyalty-redemptions/create) takes the units. Needs `manage` and an `Idempotency-Key`.
+
+<SdkGuideTabs
+  method="POST"
+  path="/v1/loyalty/redemptions"
+  idempotencyKey="13131313-1414-1515-1616-171717171717"
+  body={{
+    memberId: 'mbr_3kq9x2vmw8nbt0azr5ypqe7hjd',
+    currency: 'points',
+    units: 2000,
+    reference: 'reward-lounge-311',
+    productType: 'hotel',
+  }}
+  curl={`curl -X POST https://api.sandbox.openroam.com/v1/loyalty/redemptions \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Idempotency-Key: $(uuidgen)" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "memberId": "mbr_3kq9x2vmw8nbt0azr5ypqe7hjd",
+    "currency": "points",
+    "units": 2000,
+    "reference": "reward-lounge-311",
+    "productType": "hotel"
+  }'`}
+/>
+
+`reference` names the redemption in the program. Sent again for the same member, currency and units, it answers the entry it made. Otherwise `409` with reason `REFERENCE_IN_USE`.
+
+Fewer available units than asked for is `422` with `LOYALTY_BALANCE_TOO_LOW` (`20002`). A program whose spending is `off`, or a member whose spending is suspended, is `409` with `LOYALTY_SPENDING_PAUSED`.
+
+Optional `productType` is for your own reporting. Leave it out for a reward that is none of the documented product types.
+
+On a hosted-site order, points the traveller spent at checkout are `payment.loyalty`. You do not post that redemption yourself.
+
+## Record a sale
+
+When you run earning (`earning` is `partner`), record a sale you made outside OpenRoam so the member earns on it.
+
+<SdkGuideTabs
+  method="POST"
+  path="/v1/loyalty/sales"
+  idempotencyKey="14141414-1515-1616-1717-181818181818"
+  body={{
+    memberId: 'mbr_3kq9x2vmw8nbt0azr5ypqe7hjd',
+    reference: 'shop-order-7781',
+    amount: { amount: 50, currency: 'EUR' },
+  }}
+  curl={`curl -X POST https://api.sandbox.openroam.com/v1/loyalty/sales \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY" \\
+  -H "Idempotency-Key: $(uuidgen)" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "memberId": "mbr_3kq9x2vmw8nbt0azr5ypqe7hjd",
+    "reference": "shop-order-7781",
+    "amount": { "amount": 50, "currency": "EUR" }
+  }'`}
+/>
+
+The sale earns by the program's rule whose `source` is `sale`, in force now: `amount` in the program's base currency times the rule's rate times the member's tier multiplier, floored and cut to the rules' per-order limit. It is pending for the earned currency's extra days and counts towards tiers from then.
+
+No rule is `409` with reason `SALE_RULE_MISSING`. Earning paused is `409` with reason `EARNING_PAUSED`. The same `reference` for the same member and amount answers the entry it made; another amount is `409` with reason `REFERENCE_IN_USE`.
+
+## Reverse a sale or a redemption
+
+[`POST /v1/loyalty/entries/{entryId}/reversals`](/docs/api-reference/loyalty-entries/reverse) reverses the earn of a sale you recorded, or gives back a redemption you made, whole. `entryId` is the entry your sale or redemption answered with. Needs `manage` and an `Idempotency-Key`.
+
+A sale's earn is taken back in proportion to `amount` (what was refunded with this reversal) over the sale's amount, in the sale's currency. The whole earn once the reversals add up to the sale, and never more (`409`, reason `ABOVE_SALE_AMOUNT`). A redemption is given back whole, once, with no `amount`; a second reversal with another reference is `409` with reason `ALREADY_REVERSED`. Any other entry is `409` with reason `NOT_REVERSIBLE`.
+
+```json
+{
+  "reference": "shop-refund-7781-1",
+  "amount": { "amount": 20, "currency": "EUR" }
+}
+```
+
+## Webhooks
+
+Choose these events when you create a webhook. See [Webhooks](/docs/webhooks).
+
+| Event | Sent when |
+|---|---|
+| [`loyalty.entry.created`](/docs/api-reference/webhooks/loyalty-entry-created) | An entry was added to a member's ledger |
+| [`loyalty.balance.updated`](/docs/api-reference/webhooks/loyalty-balance-updated) | A member's balances changed: an entry was added, or pending units became available |
+| [`loyalty.points.expiring`](/docs/api-reference/webhooks/loyalty-points-expiring) | A member's available units will expire soon unless the member has activity first |
+| [`loyalty.spending.updated`](/docs/api-reference/webhooks/loyalty-spending-updated) | Paying with points in a program was stopped or resumed |
+| [`loyalty.member.tier.updated`](/docs/api-reference/webhooks/loyalty-member-tier-updated) | The tier a member holds changed |
+
+## Errors
+
+| HTTP | Name | What to do |
+|---|---|---|
+| `409` / `20005` | `LOYALTY_PROGRAM_NOT_ACTIVE` | The program is not active |
+| `409` / `20004` | `LOYALTY_MEMBER_CLOSED` | The member is closed or merged |
+| `422` / `20002` | `LOYALTY_BALANCE_TOO_LOW` | Fewer available units than asked for |
+| `409` | `LOYALTY_SPENDING_PAUSED` | Program spending is `off`, or this member's spending is suspended |
+| `404` | `LOYALTY_MEMBER_NOT_FOUND` | Unknown id, or another account's member |
+| `409` | reason `REFERENCE_IN_USE` | That `reference` already names a different entry |
+| `409` | reason `EXTERNAL_REFERENCE_MISMATCH` | `externalReference` does not match the member |
+| `409` | reason `SALE_RULE_MISSING` | The program has no `sale` earn rule in force |
+| `409` | reason `EARNING_PAUSED` | Earning is paused |
+| `409` | reason `ABOVE_SALE_AMOUNT` | Reversals would exceed the sale |
+| `409` | reason `ALREADY_REVERSED` | That redemption was already given back |
+| `409` | reason `NOT_REVERSIBLE` | That entry cannot be reversed |
+
+## Where to next
+
+- Hosted sites: [Storefront](/docs/storefront).
+- Promo codes: [Promo codes](/docs/promo-codes).
+- Orders from the site: [Orders](/docs/orders).

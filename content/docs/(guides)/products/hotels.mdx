@@ -3,7 +3,7 @@ title: Hotels
 description: Search hotel stays, quote a rate, book it for named guests, and manage cancellations and changes.
 ---
 
-Search by place or hotel id, quote a rate before its `publicId` expires, and order with guest and holder details.
+Search by place or hotel id. Quote the selected rate, review the terms with the guest and book with the **new `publicId` from the quote**.
 
 ## What you can sell
 
@@ -32,15 +32,17 @@ Reference data routes:
 - [`GET /v1/hotels/catalog/files`](/docs/api-reference/hotels/get-catalog-files) links downloadable files of the whole
   hotel catalog, so you can build hotel pages up front. The files hold content only, never prices.
 
-Four differences from the other products:
+**Sandbox booking rules.** Quote every hotel item before you order, including in [mixed orders](/docs/orders).
+A search `publicId` works for a quote only. Sending it to order returns `400 / 11004`, even with `inputs.maxPrice`.
+A quote reserves nothing and charges nothing.
 
-- **Search is a POST with a JSON body.** Rooms with child ages do not fit a query string. It is the one route that
-  does not browse with GET.
-- **Offers expire.** An offer's `publicId` (`rate_...`) is accepted until `details.expiresAt`, at most 30 minutes after
-  the search.
-- **Quote returns a new `publicId`.** It prices the rate again and returns a fresh `publicId` at the quoted price. A
-  quote reserves nothing and charges nothing.
-- **A price cap protects the order.** See [Price cap at order](#price-cap-at-order).
+| Step | Which id to use | Deadline (UTC) |
+|---|---|---|
+| Quote | `items[].offers[].publicId` from search | `details.expiresAt`, up to 15 minutes after search |
+| Order | `items[].publicId` from quote | `items[].expiresAt`, up to 30 minutes after quote |
+
+Use the returned deadlines. An offer can expire sooner if the rate expires or the cancellation penalty
+is about to rise. See [Held rate](#held-rate).
 
 Every route needs your partner key and hotels enabled for your account. Only `order` also needs the `manage`
 permission and an `Idempotency-Key`.
@@ -94,12 +96,20 @@ On a location search with `sortBy: distance`, each hotel may include `distanceMe
 
 Coordinates search uses `radiusKm` from 1 to 150 km. There is no free-text name search on this route: use
 [`GET /v1/hotels/destinations?q=`](/docs/api-reference/hotels/get-destinations) to turn a name into a `geoNodeId`.
-Place ids are stable, so resolve one once and keep it. Every object of the body rejects an unknown member with
+Place ids are stable, so resolve one once and keep it. A destination's `logoUrl` can contain its country flag URL.
+Allow for `null` when no flag is available.
+
+Send `Accept-Language` to localize descriptions, street addresses and the cancellation summary on search offers.
+The first choice by language preference applies, ignoring the region. Missing translations fall back to English
+field by field. Hotel and offer names stay unchanged. Quotes, orders and catalog files use English.
+
+Every object of the body rejects an unknown member with
 `400 / 10001` at its JSON path.
 
 Filter details:
 
 - `boardTypes` takes `roomOnly`, `breakfast`, `halfBoard`, `fullBoard` or `allInclusive`.
+  A result can also have `boardType: "unknown"`. Display the returned name and leave `unknown` out of the filter.
 - `cancellationTypes` takes `fullyRefundable`, `partiallyRefundable` or `nonRefundable`, matched against the offer's
   `details.terms.cancellation.type`. It is judged on the terms stated now: a free window that has already closed does
   not count.
@@ -123,25 +133,12 @@ market and currency.
 A hotel `id` from the OpenRoam catalog is stable. A hotel outside the catalog gets a temporary id that stops working
 after 30 minutes, so do not store it.
 
-## Price calendar
-
-[`GET /v1/hotels/properties/{id}/calendar`](/docs/api-reference/hotels/get-property-price-calendar) returns one hotel's cheapest known price per check-in date, for 31 dates. It is indicative: a search prices the stay. No live availability request is made.
-
-<SdkGuideTabs
-  method="GET"
-  path="/v1/hotels/properties/hotel_k3m7q2t5w4y6b2d4f6h3j5n7/calendar"
-  query={{ from: '2027-03-01', currency: 'USD' }}
-  curl={`curl "https://api.sandbox.openroam.com/v1/hotels/properties/hotel_k3m7q2t5w4y6b2d4f6h3j5n7/calendar?from=2027-03-01&currency=USD" \\
-  -H "X-Partner-Key: $OPENROAM_API_KEY"`}
-/>
-
-The answer is `{ id, currency, nights, rooms, days }`. Each `days` entry is a check-in date from `from`, the cheapest price seen for a stay of `nights` nights in `rooms` (1 night, 1 room, 2 adults) checking in that day, and when it was seen. A date without a price seen in the last 24 hours has `price` null.
-
-- `from` is a date (`YYYY-MM-DD`) from today (UTC) to 365 days ahead; today when not sent or blank.
-- `currency` is ISO 4217; your API key's currency when not sent or blank.
-- An invalid value, or any other query parameter, is `400 / 10001`. An id the catalog does not list is `404 / 10004`.
+Search omits rates already known to require a request. If the hotel has no other matching rate, it drops out of
+the results. Always check `availability` on the quote.
 
 ### Response
+
+The following example shows one offer from a search by hotel id.
 
 ```json
 {
@@ -174,7 +171,8 @@ The answer is `{ id, currency, nights, rooms, days }`. Each `days` entry is a ch
             ]
           },
           "details": {
-            "expiresAt": "2027-02-01T10:30:00Z",
+            "expiresAt": "2027-02-01T10:15:00Z",
+            "cancellationSummary": "Free cancellation until 8 Mar 2027, 20:00 UTC. After that, USD 642.10 is charged to cancel.",
             "rooms": [
               {
                 "roomIndex": 1, "roomGroupKey": "4c8e3ae1d379f759bc372243", "name": "Deluxe King",
@@ -183,7 +181,7 @@ The answer is `{ id, currency, nights, rooms, days }`. Each `days` entry is a ch
                 "adultsCount": 2, "childrenCount": 1, "childrenAges": [7]
               }
             ],
-            "board": { "code": "BB", "name": "Bed and breakfast", "boardType": "breakfast" },
+            "board": { "code": "BB", "name": "Bed and breakfast", "boardType": "breakfast", "includedGuests": 3 },
             "terms": {
               "payment": { "type": "payNow", "dueNow": { "amount": 642.10, "currency": "USD" }, "dueLater": null, "dueLaterAt": null },
               "cancellation": {
@@ -196,8 +194,7 @@ The answer is `{ id, currency, nights, rooms, days }`. Each `days` entry is a ch
                     "from": "2027-03-08T20:00:00Z", "fromLocalTime": "2027-03-09T00:00:00",
                     "refund": { "amount": 0.00, "currency": "USD" }, "penalty": { "amount": 642.10, "currency": "USD" }
                   }
-                ],
-                "fee": null
+                ]
               },
               "changes": { "allowed": true, "fee": null }
             },
@@ -235,29 +232,60 @@ Offer fields you use most:
 
 | Field | Meaning |
 |---|---|
-| `publicId` | The offer id you quote and order with, until `details.expiresAt`. It names the rate, not the hotel. |
+| `publicId` | Quote this rate before `details.expiresAt`. Use the new id from the quote to order. |
 | `price` | The price of the whole stay in the search currency, with your pricing rules applied. It is indicative: quote and order price the rate again. |
 | `taxes` | The taxes of `price`. `treatment` is `included`: the taxes paid with the booking are in `price`. `amount` is their complete total, or null when the rate does not state it. `lines` lists each tax, taxes the guest pays at the hotel (`payableAt: onSite`) included. See [Taxes](/docs/taxes). |
-| `details.rooms` | One room per searched room, with `roomGroupKey`, which is equal for every rate of the same physical room. |
+| `details.rooms` | One entry per requested room. Compare non-null `roomGroupKey` values to group rates for the same room. Keep each `roomIndex` when booking. |
 | `details.board` | `code` (`RO`, `BB`, `HB`, `FB`, `AI` or `OTHER`) and `boardType` (`roomOnly`, `breakfast`, `halfBoard`, `fullBoard`, `allInclusive` or `unknown`). |
-| `details.terms` | The [booking terms](#booking-terms): payment, cancellation and changes. |
-| `details.surcharges` | Fees outside the room rate, such as a resort fee or a deposit. A tax paid at the hotel is an `onSite` line of `taxes` instead. See [Surcharges](#surcharges). |
+| `details.rooms[].board` | Optional meal plan for this `roomIndex`. Check each room when the rate says `Mixed meal plans`. |
+| `details.groupKey` | Compare non-null keys to group offers with the same terms. Show terms separately when the key is null. |
+| `details.terms` | The [booking terms](#booking-terms) for payment, cancellation and changes. |
+| `details.cancellationSummary` | Localized text for display on search results only. Use `terms.cancellation` for deadlines and amounts. |
+| `details.surcharges` | Charges such as a resort fee, city tax or deposit. See [Surcharges](#surcharges). |
+| `details.unresolvedPropertyCharges` | Optional list of charges that need clarification. [Quote again before checkout](#unresolved-charges). |
 | `details.minimumSellingPrice` | When present, the lowest price at which you may resell the stay. See below. |
 | `details.amendabilityStatus` | `yes`, `no` or `unknown`: whether the booking can be changed. |
 | `details.guestNameRules` | What the booking accepts as a first and last name, so your form can validate before ordering. |
 | `details.allowsSpecialRequests`, `details.specialRequestOptions` | When stated, whether requests are accepted and the `{ code, name }` options to send as `specialRequestCodes`. |
 
-A rate that OpenRoam does not sell to you is not listed. Rates paid at the property or that need a deposit
-are not sold at the moment. They are left out of search and refused at quote and order with `409 / 11003`.
+**Meal plans.** If `board.includedGuests` is present, it counts guests covered across the whole rate.
+For example, breakfast for two on a two-room rate covers two guests in total. A room's own `board.includedGuests`
+applies to that room only. For mixed plans, the rate has `code: "OTHER"` and `name: "Mixed meal plans"`.
+Show each room's plan separately. If only the rate has a plan, show it once for the booking.
+
+Only `payNow` rates are sold. Search excludes rates where the room price is due at the hotel or paid by deposit.
+Quote and order reject them with `409 / 11003`. A prepaid stay can still require a separate deposit at check-in.
 
 **Minimum selling price.** When `details.minimumSellingPrice` is set, you must not sell the stay to the traveller below
 that amount. It covers the whole stay and is separate from `price`. A null value means no minimum can be stated, not
 that you may ignore a retail restriction. The quote returns the refreshed amount at
 `items[].rate.minimumSellingPrice`. Check it again before you sell.
 
+## Price calendar
+
+[`GET /v1/hotels/properties/{id}/calendar`](/docs/api-reference/hotels/get-property-price-calendar) returns one hotel's cheapest known price per check-in date, for 31 dates. It is indicative: a search prices the stay. No live availability request is made.
+
+<SdkGuideTabs
+  method="GET"
+  path="/v1/hotels/properties/hotel_k3m7q2t5w4y6b2d4f6h3j5n7/calendar"
+  query={{ from: '2027-03-01', currency: 'USD' }}
+  curl={`curl "https://api.sandbox.openroam.com/v1/hotels/properties/hotel_k3m7q2t5w4y6b2d4f6h3j5n7/calendar?from=2027-03-01&currency=USD" \\
+  -H "X-Partner-Key: $OPENROAM_API_KEY"`}
+/>
+
+The answer is `{ id, currency, nights, rooms, days }`. Each `days` entry is a check-in date from `from`, the cheapest price seen for a stay of `nights` nights in `rooms` (1 night, 1 room, 2 adults) checking in that day, and when it was seen. A date without a price seen in the last 24 hours has `price` null.
+
+- `from` is a date (`YYYY-MM-DD`) from today (UTC) to 365 days ahead; today when not sent or blank.
+- `currency` is ISO 4217; your API key's currency when not sent or blank.
+- An invalid value, or any other query parameter, is `400 / 10001`. An id the catalog does not list is `404 / 10004`.
+
 ## Quote and order
 
-Quote and order take the same body. A quote may leave `inputs` out; an order needs them.
+Send this body to [`POST /v1/hotels/quote`](/docs/api-reference/hotels/quote). You can omit `inputs` for a
+price check. Include them to validate guest details and the price cap before you order.
+
+For a mixed order, use [`POST /v1/orders/quote`](/docs/api-reference/orders/quote-order) with `productType: "hotel"`
+on each hotel item. Replace each search id with its corresponding quoted id before calling `POST /v1/orders`.
 
 ```json
 {
@@ -289,9 +317,10 @@ Quote and order take the same body. A quote may leave `inputs` out; an order nee
 
 - `items` holds 1 to 5 items. `quantity` must be 1: an item books one rate, which covers every searched room. Book
   another rate as another item.
-- `publicId` is an offer's id from search, or the newer one a quote returned. A hotel's own `id` is not an offer.
+- To refresh a quote, send its `publicId` to the quote route again. A property's `id` is only for finding the hotel.
 - The stay dates, rooms and child ages come from the offer, so you do not send them.
-- `currency` defaults to your API key's currency. An order must be in the currency the offer was priced in.
+- `currency` defaults to your API key's currency. To switch currency, request a fresh quote in the new currency.
+  Use that currency for `inputs.maxPrice` and the order. Changing currency at order gives `400 / 11005`.
 - `referenceId` is your own reference, unique per partner, at most 128 characters.
 
 ### Inputs
@@ -311,6 +340,13 @@ A guest has `title` (`Mr`, `Mrs`, `Ms`, `Miss` or `Dr`), `firstName`, `lastName`
 17 is a child. Each room's guests must match its searched adults and children with the same child ages, in any order.
 Names must follow the offer's `details.guestNameRules`. Some rates require `nationality` and `countryOfResidence` to
 match the market the rate was priced for.
+
+Keep one entry per `roomIndex` even when two rooms share a category. Moving a child between rooms requires a new search.
+
+For a special request, check `allowsSpecialRequests` and use only codes listed in `specialRequestOptions`
+on the offer's `details` or the quote's `rate`. For example, send `["baby_cot"]` only if the rate offers it.
+Send the code unchanged. Repeated, invalid or unavailable codes give `400 / 10001` at `inputs.specialRequestCodes`.
+Requests depend on availability at check-in.
 
 Hotel stays have no monetary value, so `inputs.value` is not accepted.
 
@@ -332,17 +368,20 @@ Hotel stays have no monetary value, so `inputs.value` is not accepted.
       "checkOutDate": "2027-03-13",
       "requestedRooms": [ { "adults": 2, "children": 1, "childrenAges": [7] } ],
       "terms": { "payment": { "...": "..." }, "cancellation": { "...": "..." }, "changes": { "...": "..." } },
-      "rate": { "rooms": [], "board": {}, "surcharges": [], "rateConditions": [], "...": "..." }
+      "rate": {
+        "rooms": [ { "roomIndex": 1, "name": "Deluxe King", "...": "..." } ],
+        "board": { "code": "BB", "name": "Bed and breakfast", "boardType": "breakfast", "includedGuests": 3 },
+        "surcharges": [], "rateConditions": [], "...": "..."
+      }
     }
   ],
   "total": { "amount": 648.90, "currency": "USD" }
 }
 ```
 
-- `publicId` is a new offer id for the rate at the quoted `price`. It is accepted until the item's `expiresAt`, at most 30
-  minutes after the quote. The id you quoted keeps the price it was returned with.
-- `availability` is `confirmed` when the rate can be booked now, or `onRequest` when it can only be held on
-  request. An order refuses an `onRequest` rate with `409 / 11003`.
+- Use the new `publicId` before `expiresAt`. The previous id keeps its original price and expiry.
+- Check `availability`. For `onRequest`, choose another rate. Ordering this one gives `409 / 11003`.
+  For `confirmed`, also check [unresolved charges](#unresolved-charges) before enabling checkout.
 - `terms` are the terms you are buying, stated at the time of the quote on the quoted `price`.
 - `taxes` are the rate's taxes on the quoted `price`, in the same shape as in search. See [Taxes](/docs/taxes).
 - `rate` holds the rate in detail. Its `surcharges` list is the binding one.
@@ -363,13 +402,40 @@ again with a `maxPrice` you accept. A refused order creates and charges nothing.
 
 ### Held rate
 
-Where a rate can be held, the order holds it before charging. If you order a `publicId` that a quote returned and the
-cancellation terms on the hold are stricter than the quote's (a larger share kept, or kept from an earlier instant),
-the order fails with `409 / 11006` and the reason `TERMS_CHANGED` at `items[i]` before any money moves. Quote the rate
-again, check its terms, and order the new `publicId`. Terms that only moved on with the clock, such as a `freeUntil` that
-has passed, are not a change.
+OpenRoam checks the rate again before payment and holds it where possible. A price cap only covers
+the booking price. Even if the price stays the same, these changes can stop the order with
+`409 / 11006` (`TERMS_CHANGED`) at `items[i]`.
+
+| Check | What can stop the order |
+|---|---|
+| Cancellation | A higher penalty or an earlier deadline |
+| Rooms | A changed or unverifiable room, including a lost bed or room size guarantee |
+| Meals | A different or unverifiable plan, or a change in the number of guests covered |
+| Payments at the hotel | A new, higher or unresolved charge, a currency change or a prepaid tax now due at check-in |
+
+Compare rooms by `roomIndex` and charges in their original currencies. A change to an estimated conversion
+alone does not change the terms. Request another quote, show the guest what changed and get their agreement
+before ordering with the new id. If the room type has already changed or cannot be identified at quote,
+the quote returns `409 / 11003`. Select another rate.
+
+**Payment deadline.** Search and quote ids expire at least five seconds before the next increase in the
+cancellation penalty. This includes the end of free cancellation. `expiresAt` already includes that margin.
+For example, if the penalty rises at midnight UTC, the id expires by 23:59:55 UTC. The cancellation schedule
+still shows midnight.
+
+The earliest deadline across all items and refreshed rates applies to the whole wallet payment. If it expires
+during validation, the order fails with `400 / 11004` without a debit. Search and quote again.
+If you lost the order response, retry with the same body and `Idempotency-Key` to recover the order.
+
+If a penalty rises or a new, higher or unverifiable hotel charge appears after payment but before booking,
+OpenRoam rejects and refunds the affected item when no reservation was sent. If a reservation may already
+have been sent, wait for the outcome before making another booking.
 
 ### Place the order
+
+For the curl example, save the quote request as `order.json`, include `inputs` and replace the search id with
+`rate_example2234567890abcdefgh` from the example response. In your integration, use the actual `items[0].publicId`
+from the accepted quote.
 
 <SdkGuideTabs
   method="POST"
@@ -380,7 +446,7 @@ has passed, are not a change.
     referenceId: 'partner-booking-42',
     items: [
       {
-        publicId: 'rate_example1234567890abcdefgh',
+        publicId: 'rate_example2234567890abcdefgh',
         quantity: 1,
         inputs: {
           holder: {
@@ -427,8 +493,8 @@ OpenRoam's fees already included.
 - **Cancellation.** `cancellation.type` is `fullyRefundable` (a full refund until `freeUntil`), `partiallyRefundable`
   (a share is always kept, for example because a fee applies) or `nonRefundable`. `schedule` lists steps, each
   `{ from, fromLocalTime, refund, penalty }`: cancelling at or after `from`, and before the next step, gives back
-  `refund` and keeps `penalty`. `fee` is OpenRoam's cancellation fee, or null; it is already included in every penalty
-  and turns a free window into a `partiallyRefundable` one.
+  `refund` and keeps `penalty`. Each penalty includes any cancellation fee. There is no separate
+  `cancellation.fee`. A fee turns a free window into a `partiallyRefundable` one.
 - **Changes.** `changes.allowed` says whether the booking can be changed, and `changes.fee` is OpenRoam's fee per
   change, or null.
 - The offer's `name` follows the cancellation type: `Free cancellation` only for `fullyRefundable`, `Non-refundable`
@@ -449,8 +515,8 @@ whatever the date has `from` set to `0001-01-01T00:00:00Z` and a null clock.
 ### Surcharges
 
 An offer's `details.surcharges` (a quote item's `rate.surcharges`) lists fees outside the room rate, such as a resort fee or a deposit. Each entry is
-`{ type, description, price, approxPrice, includedInTotal, payableAt }`. A tax that the rate states as paid at the
-hotel is not a surcharge: it is an `onSite` line of the offer's or item's `taxes`.
+`{ type, description, price, approxPrice, includedInTotal, payableAt }`. Check both `taxes.lines` and
+`surcharges`. A hotel can list a local payment such as City Tax as a surcharge.
 
 - Never add a surcharge to the offer's `price`. With `includedInTotal: false` the fee is not money OpenRoam charges, and
   with `true` it is already in the price. Most are paid by the guest at the hotel (`payableAt: property`).
@@ -460,10 +526,27 @@ hotel is not a surcharge: it is an `onSite` line of the offer's or item's `taxes
 - An empty list does not mean the hotel charges nothing: a location search leaves it empty, and the quote returns the
   binding list. Nothing says whether a fee is refundable, so do not promise money back.
 
-Show the `onSite` lines of `taxes` on their own, whatever `surcharges` holds: a rate with only such taxes, and every
-rate of a location search, has an empty `surcharges` list. Treat them as surcharges are treated above: never add one to
-the price or fold it into a total for the stay, keep its own currency, label `approxAmount` as approximate, and show
-one line per entry. See [Taxes](/docs/taxes#hotels).
+Show each `onSite` line of [`taxes`](/docs/taxes#hotels) and each `property` surcharge with
+`includedInTotal: false` separately from the booking price. For example, a 1,000 USD stay with an 80 USD
+city tax and a 100 USD resort fee due at check-in still costs 1,000 USD to book. The guest pays 180 USD at the hotel.
+
+### Unresolved charges
+
+Check `details.unresolvedPropertyCharges` on a search offer and `rate.unresolvedPropertyCharges` on a quote item.
+The field is absent when all charges are clear. Each entry has a `description`, a `reason` and, when known, a `currency`.
+
+| Reason | What is unclear |
+|---|---|
+| `unknownAmount` | No amount was given |
+| `invalidAmount` | The amount could not be used |
+| `unknownCurrency` | The currency is missing or invalid |
+| `unknownPayableAt` | Whether the price includes the charge or the guest pays it at the hotel |
+| `missing` | A previously listed charge could no longer be confirmed |
+
+Keep showing known charges. Show each unresolved charge without a price. For example, a resort fee that disappears
+from a later quote may still be due. Keep checkout disabled while any entries remain, even for a `confirmed` rate.
+Quote again with the latest `publicId` and review the updated charges with the guest. An order with unresolved
+charges returns `409 / 11006`.
 
 ## What the order item contains
 
@@ -475,15 +558,24 @@ Read it with [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by
   "id": "019a2b5c-4d7e-7f10-8a2b-3c4d5e6f7081",
   "orderId": "019a2b5c-4d6a-7c33-9e15-7f2a8b4c6d10",
   "productType": "hotel",
-  "price": { "amount": 642.10, "currency": "USD" },
-  "taxes": { "treatment": "included", "amount": { "amount": 41.20, "currency": "USD" }, "lines": [ { "...": "..." } ] },
+  "price": { "amount": 648.90, "currency": "USD" },
+  "taxes": { "treatment": "included", "amount": { "amount": 41.64, "currency": "USD" }, "lines": [ { "...": "..." } ] },
   "purchasedProduct": {
     "name": "Hotel Example · Deluxe King, Breakfast, Free cancellation",
     "countryCode": "AE",
     "logoUrl": "https://cdn.example.com/hotel.jpg",
     "inputs": {
       "holder": { "title": "Ms", "firstName": "Ana", "lastName": "Garcia", "email": "a***@example.com", "phone": "+34***3456" },
-      "roomGuests": [ { "roomIndex": 1, "guests": [ { "title": "Ms", "firstName": "Ana", "lastName": "Garcia", "middleName": null, "age": 34, "nationality": null, "countryOfResidence": null } ] } ],
+      "roomGuests": [
+        {
+          "roomIndex": 1,
+          "guests": [
+            { "title": "Ms", "firstName": "Ana", "lastName": "Garcia", "age": 34, "...": "..." },
+            { "title": "Mr", "firstName": "Luis", "lastName": "Garcia", "age": 36, "...": "..." },
+            { "title": "Miss", "firstName": "Sofia", "lastName": "Garcia", "age": 7, "...": "..." }
+          ]
+        }
+      ],
       "specialRequests": "Late arrival"
     },
     "details": {
@@ -492,7 +584,11 @@ Read it with [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by
       "requestedRooms": [ { "adults": 2, "children": 1, "childrenAges": [7] } ],
       "hotel": { "name": "Hotel Example", "starRating": 5, "address": { "...": "..." }, "coordinates": { "...": "..." }, "description": "<p>...</p>", "imageUrls": [], "amenityGroups": [], "contact": null },
       "terms": { "payment": { "...": "..." }, "cancellation": { "...": "..." }, "changes": { "...": "..." } },
-      "rate": { "rooms": [], "board": {}, "nightlyPrices": [], "surcharges": [], "amendabilityStatus": "yes", "...": "..." }
+      "rate": {
+        "rooms": [ { "roomIndex": 1, "name": "Deluxe King", "...": "..." } ],
+        "board": { "code": "BB", "name": "Bed and breakfast", "boardType": "breakfast", "includedGuests": 3 },
+        "surcharges": [], "amendabilityStatus": "yes", "...": "..."
+      }
     }
   },
   "fulfillment": {
@@ -529,7 +625,7 @@ Read it with [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by
     "update": { "availability": "notAvailable", "reason": null }
   },
   "createdAt": "2027-02-01T10:31:07.214Z",
-  "effectivePaidAmount": { "amount": 642.10, "currency": "USD" }
+  "effectivePaidAmount": { "amount": 648.90, "currency": "USD" }
 }
 ```
 
@@ -549,10 +645,13 @@ Read it with [`GET /v1/order-items/{id}`](/docs/api-reference/order-items/get-by
 
 | Field | Meaning |
 |---|---|
-| `bookingStatus` | `confirmed`, `pending`, `onRequest`, `cancelled` or `failed`. |
+| `bookingStatus` | `confirmed`, `pending`, `cancelled` or `failed`. A booking awaiting the hotel's answer is `pending`. |
 | `hotelConfirmationNumber` | The hotel's own confirmation number, the one the guest gives at the front desk. Null until the hotel issues one, and it can arrive after the item is `fulfilled`. |
 | `amendmentComposition` | What a change may alter in the booking: guests, rooms, dates and holder. It is decided per booking. When OpenRoam cannot tell, every value is `false`. |
 | `booking` | The stay as booked now, always filled: `checkInDate`, `checkOutDate`, `holder` and `roomGuests`. It reads as the stay bought until a change is applied. Show the stay from `booking`. |
+
+An older webhook delivered or retried today can still contain `bookingStatus: "onRequest"`. Treat it as
+`pending`. A quote's `availability: "onRequest"` still means that you cannot order the rate.
 
 A hotel confirmation number that arrives after fulfillment creates a new `fulfillmentVersion`, and an
 `order.fulfillment.updated` webhook carries the number, once per new number. A booking change alters what a read returns
@@ -563,9 +662,16 @@ without sending that webhook, so read the order again after
 
 Quote and confirm a cancellation in [Cancel an order item](/docs/cancel). Request dates, holder or guests in [Change an order item](/docs/change). Hotel `inputs` may include `checkInDate`, `checkOutDate`, `holder` and `roomGuests` (1-based `roomIndex` and its `guests`).
 
-A booking whose penalty keeps everything that was paid is not cancelled on confirm: confirm answers `400 / 10001`, and
-`actions.cancellation.availability` is `notAvailable`. Confirm prices the cancellation again with the band in effect at
-that moment.
+Check `actions.cancellation.availability` first. When cancellation is available, the quote's `penaltyAmount`
+includes any fee. Together, `penaltyAmount` and `refundAmount` equal the amount paid, including changes.
+
+**A zero refund can still cancel a booking.** Even with `isRefundable: false`, tell the guest that the full
+price will be kept. If they agree, send the quoted `refundAmount` with amount `0` and the order currency.
+The booking becomes `cancelled` and the item stays `fulfilled`.
+
+Confirm checks the terms again. If the refund changed, `409 / 18008` leaves the stay in place. Quote again.
+If cancellation is prohibited or the terms are missing or unreadable, confirm returns `400 / 10001`
+and the booking stays unchanged.
 
 To cancel a whole trip, such as a hotel and a flight in one order, quote and confirm each item.
 
@@ -604,25 +710,31 @@ replacement map, and replace your previous map instead of appending to it.
 
 ## Testing in Sandbox
 
-Sandbox uses the same routes, validation, pricing and webhooks as Production (Live) with a synthetic
-catalog and test wallet funds. See [Environments](/docs/environments). Search issues fresh, stay-specific offers each
-time. Availability does not run out.
+Use [Sandbox](/docs/environments) to book fictional hotels with test wallet funds. Each search issues
+new offers for the requested stay. Bookings do not reduce availability.
 
 <Accordions multiple>
 <Accordion title="Destinations, stays and changes" id="hotels-sandbox-catalog">
 
-- **Destinations.** There are 103 synthetic hotels in 16 destinations. Search by `cityCode` or coordinates:
+- **Destinations.** Search 103 fictional hotels in 16 destinations by coordinates or `cityCode`.
   `GYD` (Baku), `DXB` (Dubai), `AUH` (Abu Dhabi), `TYO` (Tokyo), `PAR` (Paris), `KUL` (Kuala Lumpur), `BKK` (Bangkok),
   `HKT` (Phuket), `CNX` (Chiang Mai), `KBV` (Krabi), `LON` (London), `IST` (Istanbul), `SIN` (Singapore),
   `NYC` (New York), `ROM` (Rome) and `DPS` (Bali). The destination lookup and the catalog files are not populated in
   Sandbox.
-- **Stays.** Normal validation applies: 1 to 9 rooms and 1 to 30 nights. Every hotel has a standard room-only rate paid
-  now, and a standard cancellation: free until check-in at 00:00 UTC, the full price from then.
-- **Changes.** Booking changes are not available in Sandbox. Cancel and book a new stay.
+- **Stays.** Use 1 to 9 rooms and 1 to 30 nights. Every hotel has a standard room-only rate paid
+  now. On that standard rate the full penalty starts at 00:00 UTC on check-in day. Account fees can apply earlier.
+- **Rate choices.** Try The Meridia Downtown Dubai for a deluxe room with half board or Azure Crescent Resort
+  The Palm for a villa with full board or all-inclusive meals. Search again by hotel id to see the alternatives.
+  The cheapest matching offer in a location search may be non-refundable.
+- **Changes.** Booking changes are unavailable in Sandbox. Check the cancellation terms before rebooking.
 
-Baku walkthrough: search `GYD` with `guestNationality` `AZ`, `currency` `USD`, future dates and `rooms` of
-`[{"adults":2}]`. Find Sandbox Baku City Hotel and copy its `id`, then search again with
-`searchCriteria.hotelIds` and the same stay to see all its rates. Choose by `details.board.boardType`:
+</Accordion>
+<Accordion title="Compare rooms and meal plans in Baku" id="hotels-sandbox-baku">
+
+Search `GYD` with `guestNationality` `AZ`, `currency` `USD`, future dates and `rooms` of
+`[{"adults":2}]`. Find Shirvan Gate Hotel Baku and copy its `id`, then search again with
+`searchCriteria.hotelIds` and the same stay to see all its rates. Compare `details.rooms[].roomGroupKey`
+to find the same room with different meals. These cancellation rules apply before any account fees.
 
 | `boardType` | Room | Cancellation |
 |---|---|---|
@@ -633,14 +745,36 @@ Baku walkthrough: search `GYD` with `guestNationality` `AZ`, `currency` `USD`, f
 | `fullBoard` | Deluxe room | Non-refundable from purchase |
 | `allInclusive` | Suite | Free until 00:00 UTC one day before check-in, 100% kept from then |
 
-Ways to exercise the edge cases:
+Try these checks in Sandbox.
 
 - Book the half-board rate with check-in two UTC days away to enter the 25% band right away, then quote a cancellation
   with `{ "operation": "quote" }` on `POST /v1/order-items/{id}/cancellation`.
+- Quote the full-board rate, book with the quoted id and check the cancellation quote for a zero refund.
+- Try ordering with the search id to get `400 / 11004`. Quote it and use the returned id for the next order.
 - Send an `inputs.maxPrice` one minor unit below the quoted price to get `409 / 11002`.
-- Reuse an offer after its `details.expiresAt` to see an expired offer, then search again for a fresh one.
-- Sandbox Baku Guesthouse has a half-board Family room whose quote returns `availability: "onRequest"`; ordering it
-  returns `409 / 11003` before any charge.
+- Quote a search offer after `details.expiresAt` to get `400 / 11004`. Search again for a fresh offer.
+- Search for Khazar Courtyard Guesthouse. Only the room-only rate appears. Its half-board rate is available
+  on request only, so search omits it.
+
+</Accordion>
+<Accordion title="Check taxes and hotel charges" id="hotels-sandbox-taxes">
+
+Search by `cityCode` with one room. Copy the property's `id` into `searchCriteria.hotelIds` and repeat
+the search with the same dates and guests. Location results include tax lines but omit surcharges.
+Check both lists on the quote before ordering.
+
+| City | Hotel | What to check |
+|---|---|---|
+| `GYD` | Shirvan Gate Hotel Baku | City tax of AZN 3.50 per stay in `taxes.lines` and a separate AZN 200 deposit. The Brunch package has no prepaid tax amount. |
+| `DXB` | Marsa Pearl Hotel Dubai Marina | Prepaid tax plus a City Tax surcharge of AED 20 per night. |
+| `DXB` | Canal View Residences Business Bay | Prepaid tax plus a City Tax surcharge of AED 15 per night. |
+| `DXB` | Creekline Inn Dubai | `taxes.amount` is `null`. City Tax is still AED 10 per night. |
+| `AUH` | Saadiyat Dunes Resort | A separate AED 300 deposit per stay. |
+| `LON` | Wexcombe House Kensington | Compare the non-refundable room-only rate with the other rates. Only that rate omits the prepaid tax amount. |
+| `ROM` | Hotel Cortile San Michele | An `onSite` city tax of EUR 7 per night. |
+| `NYC` | The Marquee Row Times Square | The USD 22.96 resort fee is included. The guest pays USD 5.45 at the hotel. |
+
+A `null` prepaid tax amount means the total is unknown. Keep showing any known charges.
 
 </Accordion>
 <Accordion title="Scenarios" id="hotels-sandbox-scenarios">
@@ -664,7 +798,7 @@ guaranteed delay. Even with `success`, a booking takes from about 20 to 60 secon
 or wait for the webhook.
 
 A rejected booking is refunded automatically, and confirming a cancellation with the reason `fulfillmentFailed` returns
-that refund. Use the same cancellation route to cancel a refundable confirmed booking.
+that refund. Use the same cancellation route when a confirmed booking allows cancellation.
 
 </Accordion>
 </Accordions>
@@ -683,11 +817,11 @@ support.
 | `400 / 10001` | `MAX_STAY_EXCEEDED` | The stay is longer than 30 nights, at `checkOut`. |
 | `400 / 10001` | `REQUIRED` | An order item without `inputs`, at `items[i].inputs`. |
 | `400 / 10001` | `NOT_SUPPORTED` | A currency OpenRoam does not support, at `currency`. |
-| `400 / 11004` | `EXPIRED_OR_INVALID` | An unknown, expired or foreign offer id, a hotel's own `id`, or another product's offer. Search again for a fresh offer. |
-| `409 / 11003` | `UNAVAILABLE` | The rate is no longer sold, or it can only be held on request. Pick another offer. |
+| `400 / 11004` | `EXPIRED_OR_INVALID` | If you sent a search id to order, quote it first. For an expired, wrong or unknown id, search and quote again. |
+| `409 / 11003` | `UNAVAILABLE` | The rate is unavailable, requires a request at order, or the room changed or cannot be identified at quote. Pick another offer. |
 | `409 / 11002` | `PRICE_CHANGED` | The fresh price is above your cap or above the price returned with the `publicId`. Nothing is charged. Quote again. |
-| `409 / 11006` | `TERMS_CHANGED` | The cancellation terms got stricter than the quote's. Quote again and check the terms. |
-| `400 / 11005` | `CURRENCY_MISMATCH` | The offer was priced in another currency than the order. Search or quote in the order currency. |
+| `409 / 11006` | `TERMS_CHANGED` | Check [rooms, meals, cancellation and hotel charges](#held-rate). Quote again and get the guest's approval. |
+| `400 / 11005` | `CURRENCY_MISMATCH` | The offer was priced in another currency than the order. Request a new quote in the order currency. |
 | `403 / 10003` | `SERVICE_NOT_ENABLED` | Hotels are not enabled for your account. |
 | `404 / 10004` | none | `GET /v1/hotels/properties/{id}` with an id of no catalog hotel. |
 | `400 / 21000` | `HOTEL_ID_INVALID` | A `hotelIds` entry that is not a hotel id. |

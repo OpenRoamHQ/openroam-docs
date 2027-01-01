@@ -44,14 +44,15 @@ The answer's `quote` is in the order currency:
 
 | Field | Meaning |
 |---|---|
-| `penaltyAmount` | What the booking terms keep |
-| `cancellationFee` | OpenRoam's cancellation fee, when the item has one |
+| `penaltyAmount` | The total kept, including any cancellation fee |
 | `refundAmount` | What would go back if you confirm this quote |
 | `isRefundable` | `false` means the penalty alone keeps everything that was paid. That is not an error |
 | `appliedPenalties` | The penalty bands that produced those amounts |
 | `effectiveCancellationDate` | The date the terms used |
 
-Amounts are measured on what was paid for the item, changes included.
+`penaltyAmount` plus `refundAmount` equals what you paid for the item, including changes.
+For example, on a 110 USD booking with a 55 USD penalty and a 5 USD fee, the quote shows
+`penaltyAmount` of 60 USD and `refundAmount` of 50 USD. The fee is already included.
 
 Repeating the same key and body prices the cancellation again and returns a fresh quote.
 
@@ -91,7 +92,7 @@ Repeating the same key and body after a completed confirm returns that cancellat
 
 ## When confirm is refused
 
-- A hotel whose penalty keeps everything that was paid is not cancelled on confirm: confirm answers `400 / 10001`, and `actions.cancellation.availability` is `notAvailable`.
+- A hotel booking can allow cancellation even with `isRefundable: false`. If cancellation is available, explain that the guest gets nothing back and confirm with the quoted zero `refundAmount` only if they agree. If the terms are missing, unreadable or prohibit cancellation, confirm returns `400 / 10001` and the booking stays unchanged.
 - A non-refundable flight that would refund nothing cannot be cancelled: the quote answers `isRefundable: false` and confirm answers `400 / 10001`. A refundable fare can always be cancelled, even when nothing comes back. A fee that takes the whole refund still cancels the flight with a refund of 0.
 - When a flight cancellation would be refunded as a voucher or airline credit, or its refund has not been paid yet, both calls answer `400 / 10001`.
 - When the airline cannot answer while pricing a flight cancellation, the quote, and confirm before any refund exists, answer `503 / 10007`. Nothing is cancelled: retry later.

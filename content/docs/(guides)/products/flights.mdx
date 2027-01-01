@@ -133,7 +133,7 @@ carrier lists) are fields of the item itself; each offer keeps its own facts und
             "fare": { "fareBasisCode": "OXZ0RO", "brandName": "Basic", "fareFamily": "Economy Basic", "validatingCarrier": "EX" },
             "terms": {
               "payment": { "type": "payNow", "dueNow": { "amount": 1184.20, "currency": "USD" }, "dueLater": null, "dueLaterAt": null },
-              "cancellation": { "type": "nonRefundable", "freeUntil": null, "freeUntilLocalTime": null, "timezone": "Europe/London", "schedule": [], "fee": null },
+              "cancellation": { "type": "nonRefundable", "freeUntil": null, "freeUntilLocalTime": null, "timezone": "Europe/London", "schedule": [] },
               "changes": { "allowed": true, "fee": null }
             },
             "includedBaggage": [ { "type": "carryOn", "quantity": 1, "weightKg": null, "description": null } ],
@@ -429,7 +429,7 @@ as hotels: `{ payment, cancellation, changes }`. Money is in the response curren
 - **Cancellation.** `cancellation.type` comes from the fare's refund rule before departure: `fullyRefundable` (a full refund
   until `freeUntil`, the first departure in UTC), `partiallyRefundable` or `nonRefundable`. `schedule` lists
   `{ from, fromLocalTime, refund, penalty }` steps from now and from departure. After the first departure, cancelling keeps
-  everything. `fee` is OpenRoam's cancellation fee, already included in every penalty. A refund that the fare allows
+  everything. Each penalty includes any cancellation fee. A refund that the fare allows
   without a stated penalty promises nothing, so it reads `nonRefundable`.
 - **Changes.** `changes.allowed` follows the airline's change rule before departure, and `changes.fee` is OpenRoam's fee
   per change, or null.

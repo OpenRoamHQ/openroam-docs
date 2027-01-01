@@ -121,9 +121,9 @@ They state nothing about tax:
 - `treatment` is `included`: the taxes paid with the booking are in `price`.
 - `amount` is their total when the rate states it complete, and null otherwise.
 - `lines` lists the taxes the rate states one by one. A `prepaid` line is in `price`. An `onSite` line is a tax the guest pays at the hotel, never in `price` or `amount`.
-- A tax paid at the hotel is an `onSite` line, not a surcharge. A fee paid at the hotel that is not stated as a tax, such as a resort fee or a deposit, is a [surcharge](/docs/products/hotels#surcharges).
+- Check [surcharges](/docs/products/hotels#surcharges) too. A hotel can list a local charge such as City Tax there. Show each payment once, in its original currency.
 - Never fold `onSite` lines into a total for the stay.
-- A location search keeps every line of an offer's `taxes`, taxes paid at the hotel included.
+- A location search keeps every tax line but omits surcharges. Check the quote's `rate.surcharges` and [unresolved charges](/docs/products/hotels#unresolved-charges) before checkout. A tax moving from `prepaid` to `onSite` requires a fresh quote and the guest's agreement.
 - An order item's `taxes` are the rate's taxes as bought. An `onSite` line's `approxAmount` is worked out again on every read, in the order's currency.
 
 See [Hotels](/docs/products/hotels) for the full responses.

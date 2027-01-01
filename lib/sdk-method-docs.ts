@@ -18,6 +18,33 @@ export const sdkMethodDocs: Record<string, SdkMethodDoc> = {
     summary: 'List the products enabled for your account',
     returns: 'each product and whether it is enabled',
   },
+  activitiesGetPlaces: {
+    summary: 'Find activity places',
+    returns: 'matching places',
+  },
+  activitiesGetCatalog: {
+    summary: 'Activity catalog',
+    returns: 'a page of activities',
+  },
+  activitiesGetActivity: {
+    summary: 'Get an activity',
+    returns: 'the activity',
+  },
+  activitiesSearch: {
+    summary: 'Search activities',
+    returns: 'matching activities and offers',
+    bodyType: 'ActivitySearchRequest',
+  },
+  activitiesQuote: {
+    summary: 'Quote activities',
+    returns: 'the current price',
+    bodyType: 'ActivityOrderRequest',
+  },
+  activitiesCreateOrder: {
+    summary: 'Order activities',
+    returns: 'the accepted order',
+    bodyType: 'ActivityOrderRequest',
+  },
   airtimeCatalog: {
     summary: 'List airtime catalog pages',
     returns: 'catalog items and a cursor for the next page',

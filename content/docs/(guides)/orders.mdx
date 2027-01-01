@@ -52,6 +52,7 @@ Order through a product's own route, such as [`POST /v1/esims/order`](/docs/api-
 
 - An order has 1 to 5 items, with a total quantity of at most 5. Airtime, utility, eSIM top-ups, hotels and flights take quantity 1.
 - `inputs` carries the offer's required inputs plus two standard fields where the product takes them: `value` (the amount to deliver, for range offers) and `maxPrice` (the highest unit price you accept).
+- For every [hotel item](/docs/products/hotels#quote-and-order), replace the search `publicId` with the new `items[].publicId` from the quote. A search id gives `400 / 11004` even with a price cap. Pay in the quote currency before the earliest item deadline.
 - `maxTotal` (mixed orders only) is the highest order total you accept. A higher total is `409 / 11002` and nothing is charged.
 - `referenceId` is your own reference, kept with the order.
 

@@ -59,11 +59,11 @@ A `5xx` or a timeout does not prove that a purchase did not happen. Before buyin
 
 | Code | Name | HTTP | What to do |
 |---|---|---|---|
-| 11002 | `OFFER_PRICE_CHANGED` | 409 | The price rose above `inputs.maxPrice` or `maxTotal`, or above the searched price for hotels and flights. Quote again and confirm the new price |
+| 11002 | `OFFER_PRICE_CHANGED` | 409 | The price exceeded your cap, the hotel quote or the flight offer price. Quote again and confirm the new price |
 | 11003 | `OFFER_UNAVAILABLE` | 409 | The offer is no longer sold. Search again |
-| 11004 | `OFFER_EXPIRED_OR_INVALID` | 400 | The `publicId` expired or is not an offer. Search or quote again |
+| 11004 | `OFFER_EXPIRED_OR_INVALID` | 400 | Quote a hotel search id before ordering. For expired or invalid ids, search and quote again |
 | 11005 | `OFFER_CURRENCY_MISMATCH` | 400 | Get an offer in the order currency |
-| 11006 | `OFFER_TERMS_CHANGED` | 409 | The cancellation terms changed. Quote again and confirm the new terms |
+| 11006 | `OFFER_TERMS_CHANGED` | 409 | Review the [hotel terms](/docs/products/hotels#held-rate), including rooms, meals, cancellation and charges due at the hotel. Quote again and confirm the new terms |
 
 </Accordion>
 <Accordion title="Idempotency" id="idempotency">

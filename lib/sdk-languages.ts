@@ -383,6 +383,15 @@ const nestedType: Record<string, Record<string, string>> = {
   GiftCardOrderRequest: { items: 'GiftCardOrderRequestItem' },
   GiftCardOrderRequestItem: { inputs: 'GiftCardInputs' },
   GiftCardInputs: { value: 'MoneyInput', maxPrice: 'MoneyInput' },
+  ActivitySearchRequest: { coordinates: 'ActivitySearchCoordinates', travellers: 'ActivitySearchTraveller' },
+  ActivityOrderRequest: { items: 'ActivityOrderRequestItem' },
+  ActivityOrderRequestItem: { inputs: 'ActivityInputs' },
+  ActivityInputs: {
+    leadTraveller: 'ActivityLeadTravellerInput',
+    travellers: 'ActivityTravellerInput',
+    answers: 'ActivityAnswerInput',
+    maxPrice: 'MoneyInput',
+  },
   HotelOrderRequest: { items: 'HotelOrderRequestItem' },
   HotelOrderRequestItem: { inputs: 'HotelInputs' },
   HotelInputs: {
@@ -425,6 +434,7 @@ const nestedType: Record<string, Record<string, string>> = {
   EsimMixedOrderRequestItem: { inputs: 'EsimInputs' },
   UtilityMixedOrderRequestItem: { inputs: 'UtilityInputs' },
   GiftCardMixedOrderRequestItem: { inputs: 'GiftCardInputs' },
+  ActivityMixedOrderRequestItem: { inputs: 'ActivityInputs' },
   HotelMixedOrderRequestItem: { inputs: 'HotelInputs' },
   FlightMixedOrderRequestItem: { inputs: 'FlightInputs' },
   CheckoutConfirmRequest: { amount: 'MoneyInput' },
@@ -444,6 +454,7 @@ const MIXED_ITEM: Record<string, { itemType: string; inputsType: string }> = {
   airtime: { itemType: 'AirtimeMixedOrderRequestItem', inputsType: 'AirtimeInputs' },
   utility: { itemType: 'UtilityMixedOrderRequestItem', inputsType: 'UtilityInputs' },
   giftCard: { itemType: 'GiftCardMixedOrderRequestItem', inputsType: 'GiftCardInputs' },
+  activity: { itemType: 'ActivityMixedOrderRequestItem', inputsType: 'ActivityInputs' },
   hotel: { itemType: 'HotelMixedOrderRequestItem', inputsType: 'HotelInputs' },
   flight: { itemType: 'FlightMixedOrderRequestItem', inputsType: 'FlightInputs' },
 };

@@ -5,9 +5,17 @@ description: Dated list of Partner API and documentation changes that affect int
 
 Dated changes to the Partner API contract and to these docs. Read it when you upgrade SDKs, refresh an integration, or check whether a feature is on Sandbox, Production (Live), or both. Breaking API changes are announced here before they ship to Production (Live).
 
+## 2027-01
+
+- **[SDKs `0.1.0-rc.9`](/docs/sdks#hotel-bookings-in-010-rc9).** The updated models cover hotel meals and charges. Older booking events remain readable. The new `activities` methods are unavailable in Sandbox.
+- **Breaking change for [hotels in Sandbox](/docs/products/hotels#quote-and-order).** Quote every stay and order with its new `publicId`. A search id now gives `400 / 11004` on order. Search offers last up to 15 minutes and quotes up to 30 minutes. Both expire before the next cancellation penalty increase.
+- **Hotel checkout.** Check [rooms, meals and payments due at the hotel](/docs/products/hotels#held-rate) before charging. Resolve `unresolvedPropertyCharges` even when availability is `confirmed`. Try the [Sandbox examples](/docs/products/hotels#testing-in-sandbox).
+- **Hotel status.** A booking awaiting confirmation now reads `pending`. Treat `onRequest` in older booking events as `pending`. Quote availability still uses `onRequest`.
+- **[Cancellation](/docs/cancel).** Penalties include the fee. Read `penaltyAmount` without adding a separate fee. A hotel booking can allow cancellation with a zero refund.
+
 ## 2026-12
 
-- **SDKs `0.1.0-rc.8`.** Install that exact version. See [SDKs](/docs/sdks).
+- **SDKs `0.1.0-rc.8`.** See [SDKs](/docs/sdks).
 - **Cancel and change how-tos.** Item cancellation and changes have dedicated guides: [Cancel an order item](/docs/cancel) and [Change an order item](/docs/change). The shared routes are unchanged: [`POST /v1/order-items/{id}/cancellation`](/docs/api-reference/order-items/cancellation) (`quote` / `confirm`) and [`POST /v1/order-items/{id}/changes`](/docs/api-reference/order-items/change) (`request` / `confirm` / `decline` / `cancel`).
 - **Storefront.** [Hosted sites](/docs/storefront) document browser sessions, checkout links, promo codes, loyalty, self-pay checkouts and traveller-refund reports.
 - **Promo codes.** [`GET/POST /v1/sites/{siteId}/promo-codes`](/docs/api-reference/promo-codes/get-all) lists and creates the codes travellers type at checkout. Replace terms with `PUT`, switch with activate/deactivate, delete with `version`. A duplicate code is `400 / 19010`; a site at its limit is `409 / 19011`. The discount comes out of your price adjustment; the order's `promoCode` states the code and amount. Confirming a self-pay checkout whose code has since been used up fails with `failure.reason` `promoCodeUsedUp`. See [Promo codes](/docs/promo-codes).

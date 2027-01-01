@@ -51,7 +51,7 @@ Sell on a hosted site you brand. Mint a page token, send travellers to checkout,
 
 ### Search
 
-Find what to sell. Search returns **items** (an operator, a biller, a gift card brand, an eSIM destination, a hotel or a flight itinerary). Each item lists the **offers** you can buy. Order with an offer's `publicId`.
+Find what to sell. Search returns **items** (an operator, a biller, a gift card brand, an eSIM destination, a hotel or a flight itinerary). Each item lists the **offers** you can buy. Send the selected offer's `publicId` to quote.
 
 </Step>
 <Step>
@@ -65,7 +65,7 @@ Send the offer and the customer's inputs to the product's `quote` route. The quo
 
 ### Order
 
-Send the quoted body to the product's `order` route — or to `POST /v1/orders` to mix products — with an `Idempotency-Key`. Use the `publicId` the quote returned. For hotels, flights and gift cards it can differ from search. OpenRoam charges your wallet and delivers the product. Track delivery with an order read or the `order.fulfillment.updated` webhook.
+Send the quoted body to the product's `order` route — or to `POST /v1/orders` to mix products — with an `Idempotency-Key`. Use the `publicId` the quote returned. [Hotels](/docs/products/hotels#quote-and-order) require a new id from the quote for each stay. Flights and gift cards can also return a different id. OpenRoam charges your wallet and delivers the product. Track delivery with an order read or the `order.fulfillment.updated` webhook.
 
 </Step>
 </Steps>
